@@ -15,6 +15,17 @@ type saved map[string]entry
 type entry struct {
 	URL     string `json:"url"`
 	Enabled bool   `json:"enabled"`
+
+	// macOS: HTTP ve HTTPS proxy. PAC okumayan programlar (Discord'un
+	// kurucusu gibi) bunlara bakar.
+	Web    *hostPort `json:"web,omitempty"`
+	Secure *hostPort `json:"secure,omitempty"`
+}
+
+type hostPort struct {
+	Enabled bool   `json:"enabled"`
+	Server  string `json:"server"`
+	Port    string `json:"port"`
 }
 
 func statePath() (string, error) {

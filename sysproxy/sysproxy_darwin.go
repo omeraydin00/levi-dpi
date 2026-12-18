@@ -4,6 +4,8 @@ package sysproxy
 
 import (
 	"fmt"
+	"net"
+	"net/url"
 	"os/exec"
 	"strings"
 )
@@ -28,26 +30,40 @@ func services() ([]string, error) {
 	return list, nil
 }
 
+// fields, networksetup'ın "Anahtar: değer" satırlarını okur.
+func fields(args ...string) (map[string]string, error) {
+	out, err := exec.Command(networksetup, args...).Output()
+	if err != nil {
+		return nil, err
+	}
+	m := map[string]string{}
+	for _, line := range strings.Split(string(out), "\n") {
+		if k, v, ok := strings.Cut(line, ":"); ok {
+			m[strings.TrimSpace(k)] = strings.TrimSpace(v)
+		}
+	}
+	return m, nil
+}
+
 func current(service string) (entry, error) {
-	out, err := exec.Command(networksetup, "-getautoproxyurl", service).Output()
+	m, err := fields("-getautoproxyurl", service)
 	if err != nil {
 		return entry{}, err
 	}
 	var e entry
-	for _, line := range strings.Split(string(out), "\n") {
-		k, v, ok := strings.Cut(line, ":")
-		if !ok {
-			continue
+	if v := m["URL"]; v != "(null)" {
+		e.URL = v
+	}
+	e.Enabled = m["Enabled"] == "Yes"
+	for _, p := range []struct {
+		get string
+		dst **hostPort
+	}{{"-getwebproxy", &e.Web}, {"-getsecurewebproxy", &e.Secure}} {
+		m, err := fields(p.get, service)
+		if err != nil {
+			return entry{}, err
 		}
-		v = strings.TrimSpace(v)
-		switch strings.TrimSpace(k) {
-		case "URL":
-			if v != "(null)" {
-				e.URL = v
-			}
-		case "Enabled":
-			e.Enabled = v == "Yes"
-		}
+		*p.dst = &hostPort{Enabled: m["Enabled"] == "Yes", Server: m["Server"], Port: m["Port"]}
 	}
 	return e, nil
 }
@@ -76,13 +92,47 @@ func enable(pacURL string) (saved, error) {
 	if len(prev) == 0 {
 		return nil, fmt.Errorf("etkin ağ servisi bulunamadı")
 	}
+	// PAC'ı okumayan programlar için aynı proxy, HTTP ve HTTPS proxy olarak
+	// da yazılır. PAC'taki yerel adres istisnaları sistemin istisna
+	// listesinde zaten var; proxy yerel adreslere de doğrudan bağlanır.
+	host, port := proxyAddr(pacURL)
 	for svc := range prev {
-		if err := run("-setautoproxyurl", svc, pacURL); err != nil {
+		err := run("-setautoproxyurl", svc, pacURL)
+		if err == nil && host != "" {
+			if err = run("-setwebproxy", svc, host, port); err == nil {
+				err = run("-setsecurewebproxy", svc, host, port)
+			}
+		}
+		if err != nil {
 			restore(prev)
 			return nil, err
 		}
 	}
 	return prev, nil
+}
+
+// proxyAddr, PAC adresinden proxy'nin adresini çıkarır; PAC'ı sunan
+// sunucu proxy'nin kendisidir.
+func proxyAddr(pacURL string) (host, port string) {
+	u, err := url.Parse(pacURL)
+	if err != nil {
+		return "", ""
+	}
+	host, port, err = net.SplitHostPort(u.Host)
+	if err != nil {
+		return "", ""
+	}
+	return host, port
+}
+
+func restoreHostPort(svc, set, state string, p *hostPort) error {
+	if p != nil && p.Server != "" {
+		if err := run(set, svc, p.Server, p.Port); err != nil || p.Enabled {
+			return err
+		}
+	}
+	// Eski kayıtta bilgi yoksa ya da kapalıysa kapat.
+	return run(state, svc, "off")
 }
 
 func restore(prev saved) error {
@@ -97,6 +147,12 @@ func restore(prev saved) error {
 			// Adresi boşaltmanın tek yolu boşluk vermek; sonra kapat.
 			run("-setautoproxyurl", svc, " ")
 			err = run("-setautoproxystate", svc, "off")
+		}
+		if err2 := restoreHostPort(svc, "-setwebproxy", "-setwebproxystate", e.Web); err == nil {
+			err = err2
+		}
+		if err2 := restoreHostPort(svc, "-setsecurewebproxy", "-setsecurewebproxystate", e.Secure); err == nil {
+			err = err2
 		}
 		if err != nil && firstErr == nil {
 			firstErr = err
