@@ -26,6 +26,10 @@ Cihazını seç; indirme düğmesi ve o cihazın kurulum adımları açılır. H
 </p>
 
 <p align="center">
+  <img src="docs/ekran-windows.webp" alt="Windows'ta saatin yanındaki ikon ve sağ tık menüsü" width="100%">
+</p>
+
+<p align="center">
   <img src="docs/ekran-mac.webp" alt="macOS'ta menü çubuğundan açılan panel" width="100%">
 </p>
 
