@@ -138,6 +138,15 @@
   .ico { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 20px;
     background: linear-gradient(135deg, rgba(124, 92, 255, .28), rgba(22, 200, 176, .18)); border: 1px solid rgba(255, 255, 255, .12); }
   .ico svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  /* Özellik kartlarının üstündeki küçük çizimler */
+  .art { display: block; width: 100%; height: auto; margin-bottom: 22px; border-radius: 16px; background: rgba(0, 0, 0, .26); border: 1px solid var(--line); }
+  .art text { font-size: 11px; font-weight: 600; fill: var(--muted); text-anchor: middle; }
+  .art .knob { transform: translateX(40px); animation: sw-knob 5.5s var(--ease) infinite; }
+  .art .off { opacity: 0; animation: sw-off 5.5s var(--ease) infinite; }
+  .art .go { animation: go 2.4s ease-in-out infinite; }
+  @keyframes sw-knob { 0%, 16% { transform: none; } 28%, 80% { transform: translateX(40px); } 92%, 100% { transform: none; } }
+  @keyframes sw-off { 0%, 16% { opacity: 1; } 28%, 80% { opacity: 0; } 92%, 100% { opacity: 1; } }
+  @keyframes go { 0% { transform: none; opacity: 0; } 12%, 88% { opacity: 1; } 100% { transform: translateX(160px); opacity: 0; } }
   .step .n { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; margin-bottom: 20px; font-weight: 800; font-size: 19px;
     background: linear-gradient(#10121B, #10121B) padding-box, var(--grad) border-box; border: 2px solid transparent; box-shadow: 0 0 24px rgba(64, 132, 246, .35); }
   .after { color: var(--muted); margin: 22px 4px 0; max-width: 760px; }
@@ -292,7 +301,12 @@
 
   <section class="cards" aria-label="Özellikler">
     <div class="card reveal" style="--i:0">
-      <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></div>
+      <svg class="art" viewBox="0 0 252 112" aria-hidden="true">
+        <defs><linearGradient id="fg1" gradientUnits="userSpaceOnUse" x1="84" y1="0" x2="168" y2="0"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/></linearGradient><linearGradient id="fg2" gradientUnits="userSpaceOnUse" x1="44" y1="0" x2="208" y2="0"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/></linearGradient></defs>
+        <rect x="84" y="34" width="84" height="44" rx="22" fill="url(#fg1)"/>
+        <rect class="off" x="83" y="33" width="86" height="46" rx="23" fill="#262B3A"/>
+        <circle class="knob" cx="106" cy="56" r="17" fill="#fff"/>
+      </svg>
       <h3>Tek düğme</h3><p>Aç, kapat. Başka ayar yok.</p>
     </div>
     <div class="card reveal" style="--i:1">
