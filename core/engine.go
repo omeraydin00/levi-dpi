@@ -134,11 +134,26 @@ func (e *Engine) Dial(ctx context.Context, network, addr string) (net.Conn, erro
 // sayfası adresleridir. Tünel açılmadan önce önbelleğe girmiş bir yanıt
 // yüzünden uygulama buraya bağlanmaya çalışabilir.
 var blockPages = map[string]bool{
-	"195.175.254.2": true, // Türk Telekom
+	"195.175.254.2":        true, // Türk Telekom
+	"2a01:358:4014:a00::3": true, // Türk Telekom, IPv6
 }
 
 // IsBlockPage, adresin bilinen bir engel sayfası olup olmadığını söyler.
 func IsBlockPage(ip string) bool { return blockPages[ip] }
+
+// BlockPages, bilinen engel sayfası adresleridir.
+func BlockPages() []string {
+	out := make([]string, 0, len(blockPages))
+	for ip := range blockPages {
+		out = append(out, ip)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// SiteKey, bir adın ait olduğu siteyi verir: www.discord.com ve
+// gateway.discord.gg gibi alt adlar discord.com ve discord.gg olur.
+func SiteKey(name string) string { return learnKey(name) }
 
 // prefixConn, önceden okunmuş veriyi yeniden okutur.
 type prefixConn struct {
