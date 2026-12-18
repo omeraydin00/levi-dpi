@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
+</linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#7C5CFF" stop-opacity=".45"/><stop offset=".55" stop-color="#4084F6" stop-opacity=".12"/><stop offset="1" stop-color="#4084F6" stop-opacity="0"/></radialGradient>
+<clipPath id="card"><rect width="1200" height="420" rx="32"/></clipPath>
+</defs>
+<g clip-path="url(#card)">
+<rect width="1200" height="420" fill="#0B0D14"/>
+<circle cx="940" cy="210" r="330" fill="url(#glow)"/>
+<circle cx="940" cy="210" r="112" fill="none" stroke="url(#g)" stroke-width="3" opacity="0">
+  <animate attributeName="r" values="112;242" dur="2.8s" begin="0.00s" repeatCount="indefinite"/>
+  <animate attributeName="opacity" values=".55;0" dur="2.8s" begin="0.00s" repeatCount="indefinite"/>
+</circle>
+<circle cx="940" cy="210" r="112" fill="none" stroke="url(#g)" stroke-width="3" opacity="0">
+  <animate attributeName="r" values="112;242" dur="2.8s" begin="0.93s" repeatCount="indefinite"/>
+  <animate attributeName="opacity" values=".55;0" dur="2.8s" begin="0.93s" repeatCount="indefinite"/>
+</circle>
+<circle cx="940" cy="210" r="112" fill="none" stroke="url(#g)" stroke-width="3" opacity="0">
+  <animate attributeName="r" values="112;242" dur="2.8s" begin="1.86s" repeatCount="indefinite"/>
+  <animate attributeName="opacity" values=".55;0" dur="2.8s" begin="1.86s" repeatCount="indefinite"/>
+</circle>
+<circle cx="940" cy="210" r="112" fill="url(#g)"/>
+<g transform="translate(787.45,62.64) scale(0.2930)" fill="none" stroke="#fff" stroke-width="76" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/>
+  <path d="M434.22,589.78 L759.49,264.51"/>
+  <path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/>
+</g>
+<text x="78" y="168" font-size="92" font-weight="800" fill="#F2F4F8" letter-spacing="-2">levi-dpi</text>
+<text x="80" y="222" font-size="29" fill="#8D94A5">Discord ve engelli siteleri açar.</text>
+<text x="80" y="262" font-size="29" fill="#8D94A5">Tek düğme, hesap ve ayar yok.</text>
+<rect x="80" y="304" width="92" height="38" rx="19" fill="#151923" stroke="#272C3A"/><text x="126.0" y="329" font-size="17" font-weight="600" fill="#8D94A5" text-anchor="middle">macOS</text>
+<rect x="184" y="304" width="112" height="38" rx="19" fill="#151923" stroke="#272C3A"/><text x="240.0" y="329" font-size="17" font-weight="600" fill="#8D94A5" text-anchor="middle">Windows</text>
+<rect x="308" y="304" width="106" height="38" rx="19" fill="#151923" stroke="#272C3A"/><text x="361.0" y="329" font-size="17" font-weight="600" fill="#8D94A5" text-anchor="middle">Android</text>
+<rect x="426" y="304" width="64" height="38" rx="19" fill="#151923" stroke="#272C3A"/><text x="458.0" y="329" font-size="17" font-weight="600" fill="#8D94A5" text-anchor="middle">iOS</text>
+</g>
+<rect x=".5" y=".5" width="1199" height="419" rx="32" fill="none" stroke="#272C3A"/>
+</svg>

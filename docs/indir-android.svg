@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 84" width="360" height="84" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2=".35">
+  <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
+</linearGradient></defs>
+<rect width="360" height="84" rx="42" fill="url(#g)"/>
+<g fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M52,26 V50"/><path d="M41,40 L52,51 L63,40"/><path d="M38,59 H66"/>
+</g>
+<text x="90" y="40" font-size="22" font-weight="700" fill="#fff">Android için indir</text>
+<text x="90" y="62" font-size="15" fill="#fff" opacity=".85">Android 8 ve üzeri</text>
+</svg>
