@@ -32,7 +32,7 @@
   img { max-width: 100%; height: auto; display: block; }
   main { max-width: 1000px; margin: 0 auto; padding: 0 22px 72px; }
 
-  /* Zemin: yavaşça gezinen ışıklar, ince ızgara, hafif kumlanma */
+  /* Zemin: yavaşça gezinen ışıklar, hafif kumlanma */
   .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
   .bg i { position: absolute; border-radius: 50%; will-change: transform; }
   .bg i:nth-child(1) { width: 80vmax; height: 80vmax; left: 38%; top: -46vmax;
@@ -41,10 +41,6 @@
     background: radial-gradient(closest-side, rgba(64, 132, 246, .22), transparent); animation: drift-b 30s ease-in-out infinite alternate; }
   .bg i:nth-child(3) { width: 76vmax; height: 76vmax; right: -36vmax; bottom: -40vmax;
     background: radial-gradient(closest-side, rgba(22, 200, 176, .20), transparent); animation: drift-a 34s ease-in-out infinite alternate-reverse; }
-  .bg::before { content: ""; position: absolute; inset: 0;
-    background-image: linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
-    background-size: 60px 60px; background-position: center top;
-    -webkit-mask-image: radial-gradient(ellipse 75% 55% at 50% 0, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 75% 55% at 50% 0, #000 20%, transparent 75%); }
   .bg::after { content: ""; position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
   @keyframes drift-a { to { transform: translate3d(-9vmax, 7vmax, 0) scale(1.12); } }
@@ -79,10 +75,6 @@
 
   /* Giriş bölümü */
   .hero { text-align: center; padding: 72px 0 0; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; color: #C9CEDB; padding: 7px 16px 7px 12px; border-radius: 999px;
-    border: 1px solid var(--line); background: rgba(255, 255, 255, .04); margin: 0 0 26px; }
-  .eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 0 rgba(22, 200, 176, .6); animation: ping 2.4s ease-out infinite; }
-  @keyframes ping { to { box-shadow: 0 0 0 9px rgba(22, 200, 176, 0); } }
   h1 { font-size: clamp(40px, 8vw, 76px); line-height: 1.03; letter-spacing: -.04em; font-weight: 800; margin: 0 0 22px; text-wrap: balance;
     background: linear-gradient(180deg, #fff 30%, #B9C0D4); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
   h1 span { background: linear-gradient(100deg, var(--purple), var(--blue), var(--teal), var(--blue), var(--purple)); background-size: 250% 100%;
@@ -124,12 +116,13 @@
   .phones figure:last-child { --r: 5deg; animation-delay: -3.5s; }
   .phones img { filter: drop-shadow(0 34px 44px rgba(0, 0, 0, .55)); }
   @keyframes float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-14px) rotate(var(--r, 0deg)); } }
-  .laptop { max-width: min(900px, 100%); margin: 0 auto; animation: float 8s ease-in-out infinite; filter: drop-shadow(0 40px 50px rgba(0, 0, 0, .5)); }
+  .laptop { max-width: min(900px, 100%); margin: 0 auto; filter: drop-shadow(0 40px 50px rgba(0, 0, 0, .5)); }
+  /* Dizüstü görselleri sabit durur; süzülme ve eğim yalnızca telefonlarda */
+  body:not([data-os="android"]) .tilt { transform: none; }
+  body:not([data-os="android"]) .stage::before { animation: none; }
 
   /* Bölümler */
   section { margin-top: 112px; }
-  .kicker { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 12px;
-    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; }
   h2 { font-size: clamp(28px, 4.6vw, 42px); line-height: 1.1; letter-spacing: -.03em; font-weight: 800; margin: 0 0 30px; text-wrap: balance; }
   .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .card { position: relative; overflow: hidden; border-radius: 26px; padding: 28px; border: 1px solid var(--line);
@@ -239,7 +232,6 @@
 
 <main>
   <header class="hero">
-    <p class="eyebrow rise" style="--i:1">Ücretsiz ve açık kaynak</p>
     <h1 class="rise" style="--i:2">Discord ve engelli siteleri <span>tek düğmeyle</span> aç.</h1>
     <p class="lead rise" style="--i:3">Hesap ya da ayar istemez. VPN değildir, internetini yavaşlatmaz.</p>
 
@@ -284,7 +276,6 @@
 
   <section class="demo reveal" id="dene">
     <div>
-      <p class="kicker">Nasıl kullanılır</p>
       <h2>Hepsi tek bir düğme.</h2>
       <p>Açmak için bas, kapatmak için bir daha bas. Hesap, sunucu seçimi ya da ayar yok.</p>
       <p class="hint">Düğmeye basıp dene. Bu yalnızca bir önizleme, uygulamadaki düğme de aynen böyle çalışır.</p>
@@ -316,7 +307,6 @@
 
   <!-- Android -->
   <section data-for="android">
-    <p class="kicker reveal">Kurulum</p>
     <h2 class="reveal">Android'e üç adımda kur.</h2>
     <div class="cards">
       <div class="card step reveal" style="--i:0"><span class="n">1</span><h3>İndir</h3><p>Yukarıdaki düğmeyle levi-dpi.apk dosyasını indir, inince dosyaya dokun.</p></div>
@@ -327,7 +317,6 @@
   </section>
 
   <section data-for="android">
-    <p class="kicker reveal">Discord</p>
     <h2 class="reveal">Discord uygulamasını da kurar.</h2>
     <div class="discord reveal">
       <img src="discord-kart.png" width="760" height="460" alt="levi-dpi içindeki Discord kartı: Önce indir ve Sonra seç düğmeleri">
@@ -345,7 +334,6 @@
 
   <!-- Windows -->
   <section data-for="windows">
-    <p class="kicker reveal">Kurulum</p>
     <h2 class="reveal">Windows'a üç adımda kur.</h2>
     <div class="cards">
       <div class="card step reveal" style="--i:0"><span class="n">1</span><h3>İndir</h3><p>Yukarıdaki düğmeyle levi-dpi.exe dosyasını indir. Kurulum yok, dosyanın kendisi program.</p></div>
@@ -357,7 +345,6 @@
 
   <!-- macOS -->
   <section data-for="mac">
-    <p class="kicker reveal">Kurulum</p>
     <h2 class="reveal">Mac'e üç adımda kur.</h2>
     <div class="cards">
       <div class="card step reveal" style="--i:0"><span class="n">1</span><h3>İndir</h3><p>Yukarıdaki düğmeyle zip dosyasını indir, çift tıklayıp aç ve çıkan levi-dpi'yi Uygulamalar klasörüne sürükle.</p></div>
@@ -368,7 +355,6 @@
   </section>
 
   <section>
-    <p class="kicker reveal">Merak edilenler</p>
     <h2 class="reveal">Sık sorulanlar</h2>
     <div class="reveal">
       <details><summary>Güvenli mi?</summary><p>Bütün kaynak kodu GitHub'da açık. Uygulamanın kendi sunucusu yok; hesap açtırmaz, veri toplamaz. Site adlarını çözmek için Cloudflare, Google ve Quad9'un herkese açık DNS hizmetlerini kullanır.</p></details>
