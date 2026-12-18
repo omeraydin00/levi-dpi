@@ -24,7 +24,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/ekranlar.webp" alt="Android'de kapalı ve açık durum, macOS paneli" width="100%">
+  <img src="docs/ekran-telefon.webp" alt="Android'de kapalı ve açık durum" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/ekran-mac.webp" alt="macOS'ta menü çubuğundan açılan panel" width="100%">
 </p>
 
 ## Kurulum
