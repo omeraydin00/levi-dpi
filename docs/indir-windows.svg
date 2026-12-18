@@ -1,11 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 84" width="360" height="84" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2=".35">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 232" width="384" height="232" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
   <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
-</linearGradient></defs>
-<rect width="360" height="84" rx="42" fill="url(#g)"/>
-<g fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M52,26 V50"/><path d="M41,40 L52,51 L63,40"/><path d="M38,59 H66"/>
+</linearGradient>
+<linearGradient id="gh" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
+</linearGradient>
+<radialGradient id="glow" cx=".15" cy="0" r="1"><stop offset="0" stop-color="#7C5CFF" stop-opacity=".22"/><stop offset=".7" stop-color="#4084F6" stop-opacity="0"/></radialGradient>
+<clipPath id="c"><rect width="384" height="232" rx="28"/></clipPath></defs>
+<g clip-path="url(#c)"><rect width="384" height="232" fill="#151923"/><rect width="384" height="232" fill="url(#glow)"/></g>
+<rect x=".5" y=".5" width="383" height="231" rx="28" fill="none" stroke="#272C3A"/>
+<rect x="28" y="28" width="72" height="72" rx="20" fill="url(#g)"/>
+<g transform="translate(28,28)"><g fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="15" width="50" height="33" rx="5"/><path d="M36,48 V58 M26,58 H46"/></g></g>
+<text x="120" y="60" font-size="30" font-weight="800" fill="#F2F4F8">Windows</text>
+<text x="120" y="88" font-size="17" fill="#8D94A5">Windows 10 ve 11</text>
+<rect x="28" y="132" width="328" height="68" rx="34" fill="url(#gh)"/>
+<g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(64,146)">
+  <path d="M14,2 V24"/><path d="M4,15 L14,25 L24,15"/><path d="M2,34 H26"/>
 </g>
-<text x="90" y="40" font-size="22" font-weight="700" fill="#fff">Windows için indir</text>
-<text x="90" y="62" font-size="15" fill="#fff" opacity=".85">Windows 10 ve 11</text>
+<text x="108" y="162" font-size="21" font-weight="700" fill="#fff">İndir</text>
+<text x="108" y="184" font-size="14" fill="#fff" opacity=".85">levi-dpi.exe</text>
 </svg>

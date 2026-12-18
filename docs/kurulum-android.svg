@@ -1,28 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 286" width="1200" height="286" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
   <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
+</linearGradient>
+<linearGradient id="gh" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
 </linearGradient></defs>
-<rect x="0.5" y=".5" width="375" height="299" rx="28" fill="#151923" stroke="#272C3A"/>
-<g transform="translate(32,34)"><g fill="none" stroke="#F2F4F8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M48,18 V58"/><path d="M30,42 L48,60 L66,42"/><path d="M20,66 V76 H76 V66"/></g></g>
-<circle cx="322" cy="56" r="22" fill="#0B0D14" stroke="#272C3A"/><text x="322" y="64" font-size="22" font-weight="700" fill="#8D94A5" text-anchor="middle">1</text>
-<text x="34" y="188" font-size="30" font-weight="700" fill="#F2F4F8">İndir</text>
-<text x="34" y="228" font-size="20" fill="#8D94A5">levi-dpi.apk dosyasını</text>
-<text x="34" y="258" font-size="20" fill="#8D94A5">telefona indir.</text>
-<rect x="412.5" y=".5" width="375" height="299" rx="28" fill="#151923" stroke="#272C3A"/>
-<g transform="translate(444,34)"><g fill="none" stroke="#F2F4F8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="28" y="10" width="40" height="76" rx="9"/><path d="M39,50 L46,57 L58,43" stroke="#16C8B0"/></g></g>
-<circle cx="734" cy="56" r="22" fill="#0B0D14" stroke="#272C3A"/><text x="734" y="64" font-size="22" font-weight="700" fill="#8D94A5" text-anchor="middle">2</text>
-<text x="446" y="188" font-size="30" font-weight="700" fill="#F2F4F8">Kur</text>
-<text x="446" y="228" font-size="20" fill="#8D94A5">Dosyaya dokun. Telefon izin</text>
-<text x="446" y="258" font-size="20" fill="#8D94A5">isterse bu kaynağa izin ver.</text>
-<rect x="824.5" y=".5" width="375" height="299" rx="28" fill="#151923" stroke="#272C3A"/>
-<g transform="translate(856,34)"><circle cx="48" cy="48" r="40" fill="url(#g)"/><g transform="translate(-4.88,-3.09) scale(0.1016)" fill="none" stroke="#fff" stroke-width="76" stroke-linecap="round" stroke-linejoin="round">
+<rect x="0.5" y=".5" width="375" height="285" rx="28" fill="#151923" stroke="#272C3A"/>
+<rect x="30" y="30" width="72" height="72" rx="20" fill="#0B0D14" stroke="#272C3A"/>
+<g transform="translate(30,30)"><g fill="none" stroke="#F2F4F8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M36,16 V44"/><path d="M24,33 L36,45 L48,33"/><path d="M18,50 V56 H54 V50"/></g></g>
+<text x="344" y="96" font-size="84" font-weight="800" fill="url(#g)" text-anchor="end" opacity=".9">1</text>
+<text x="32" y="162" font-size="30" font-weight="800" fill="#F2F4F8">İndir</text>
+<text x="32" y="202" font-size="20" fill="#8D94A5">levi-dpi.apk dosyasını</text>
+<text x="32" y="232" font-size="20" fill="#8D94A5">telefona indir.</text>
+<path d="M389.0,133.0 L399.0,143.0 L389.0,153.0" fill="none" stroke="#8D94A5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="412.5" y=".5" width="375" height="285" rx="28" fill="#151923" stroke="#272C3A"/>
+<rect x="442" y="30" width="72" height="72" rx="20" fill="#0B0D14" stroke="#272C3A"/>
+<g transform="translate(442,30)"><g fill="none" stroke="#F2F4F8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="10" width="28" height="52" rx="7"/><path d="M29,37 L34,42 L43,32" stroke="#16C8B0"/></g></g>
+<text x="756" y="96" font-size="84" font-weight="800" fill="url(#g)" text-anchor="end" opacity=".9">2</text>
+<text x="444" y="162" font-size="30" font-weight="800" fill="#F2F4F8">Kur</text>
+<text x="444" y="202" font-size="20" fill="#8D94A5">Dosyaya dokun. Telefon izin</text>
+<text x="444" y="232" font-size="20" fill="#8D94A5">isterse bu kaynağa izin ver.</text>
+<path d="M801.0,133.0 L811.0,143.0 L801.0,153.0" fill="none" stroke="#8D94A5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="824.5" y=".5" width="375" height="285" rx="28" fill="#151923" stroke="#272C3A"/>
+<rect x="854" y="30" width="72" height="72" rx="20" fill="#0B0D14" stroke="#272C3A"/>
+<g transform="translate(854,30)"><circle cx="36" cy="36" r="27" fill="url(#g)"/><g transform="translate(0.41,1.62) scale(0.0684)" fill="none" stroke="#fff" stroke-width="76" stroke-linecap="round" stroke-linejoin="round">
   <path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/>
   <path d="M434.22,589.78 L759.49,264.51"/>
   <path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/>
 </g></g>
-<circle cx="1146" cy="56" r="22" fill="#0B0D14" stroke="#272C3A"/><text x="1146" y="64" font-size="22" font-weight="700" fill="#8D94A5" text-anchor="middle">3</text>
-<text x="858" y="188" font-size="30" font-weight="700" fill="#F2F4F8">Aç</text>
-<text x="858" y="228" font-size="20" fill="#8D94A5">Ortadaki düğmeye dokun,</text>
-<text x="858" y="258" font-size="20" fill="#8D94A5">bağlantı iznini onayla.</text>
+<text x="1168" y="96" font-size="84" font-weight="800" fill="url(#g)" text-anchor="end" opacity=".9">3</text>
+<text x="856" y="162" font-size="30" font-weight="800" fill="#F2F4F8">Aç</text>
+<text x="856" y="202" font-size="20" fill="#8D94A5">Ortadaki düğmeye dokun,</text>
+<text x="856" y="232" font-size="20" fill="#8D94A5">bağlantı iznini onayla.</text>
 
 </svg>

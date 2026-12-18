@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 150" width="1200" height="150" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
+</linearGradient>
+<linearGradient id="gh" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
+</linearGradient></defs>
+<rect x="0.5" y=".5" width="375" height="149" rx="26" fill="#151923" stroke="#272C3A"/>
+<rect x="34" y="36" width="6" height="78" rx="3" fill="url(#g)"/>
+<text x="60" y="70" font-size="30" font-weight="800" fill="#F2F4F8">Tek düğme</text>
+<text x="60" y="106" font-size="20" fill="#8D94A5">Aç, kapat. Başka ayar yok.</text>
+<rect x="412.5" y=".5" width="375" height="149" rx="26" fill="#151923" stroke="#272C3A"/>
+<rect x="446" y="36" width="6" height="78" rx="3" fill="url(#g)"/>
+<text x="472" y="70" font-size="30" font-weight="800" fill="#F2F4F8">VPN değil</text>
+<text x="472" y="106" font-size="20" fill="#8D94A5">Bağlantı doğrudan, hız düşmez.</text>
+<rect x="824.5" y=".5" width="375" height="149" rx="26" fill="#151923" stroke="#272C3A"/>
+<rect x="858" y="36" width="6" height="78" rx="3" fill="url(#g)"/>
+<text x="884" y="70" font-size="30" font-weight="800" fill="#F2F4F8">Hesap yok</text>
+<text x="884" y="106" font-size="20" fill="#8D94A5">Kayıt, giriş ve reklam yok.</text>
+
+</svg>

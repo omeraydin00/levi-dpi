@@ -1,24 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 286" width="1200" height="286" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
   <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
+</linearGradient>
+<linearGradient id="gh" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
 </linearGradient></defs>
-<rect x="0.5" y=".5" width="375" height="299" rx="28" fill="#151923" stroke="#272C3A"/>
-<g transform="translate(32,34)"><g fill="none" stroke="#F2F4F8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12,28 a6,6 0 0 1 6,-6 h18 l8,9 h34 a6,6 0 0 1 6,6 v33 a6,6 0 0 1 -6,6 h-60 a6,6 0 0 1 -6,-6 z"/><path d="M48,44 V62"/><path d="M39,54 L48,63 L57,54"/></g></g>
-<circle cx="322" cy="56" r="22" fill="#0B0D14" stroke="#272C3A"/><text x="322" y="64" font-size="22" font-weight="700" fill="#8D94A5" text-anchor="middle">1</text>
-<text x="34" y="188" font-size="30" font-weight="700" fill="#F2F4F8">İndir</text>
-<text x="34" y="228" font-size="20" fill="#8D94A5">Zip dosyasını aç, levi-dpi'yi</text>
-<text x="34" y="258" font-size="20" fill="#8D94A5">Uygulamalar'a sürükle.</text>
-<rect x="412.5" y=".5" width="375" height="299" rx="28" fill="#151923" stroke="#272C3A"/>
-<g transform="translate(444,34)"><g fill="none" stroke="#F2F4F8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M48,12 L78,24 V46 C78,64 66,78 48,84 C30,78 18,64 18,46 V24 Z"/><path d="M36,48 L45,57 L61,40" stroke="#16C8B0"/></g></g>
-<circle cx="734" cy="56" r="22" fill="#0B0D14" stroke="#272C3A"/><text x="734" y="64" font-size="22" font-weight="700" fill="#8D94A5" text-anchor="middle">2</text>
-<text x="446" y="188" font-size="30" font-weight="700" fill="#F2F4F8">İlk açılış</text>
-<text x="446" y="228" font-size="20" fill="#8D94A5">Uyarı çıkarsa Sistem Ayarları,</text>
-<text x="446" y="258" font-size="20" fill="#8D94A5">Gizlilik ve Güvenlik, Yine de Aç.</text>
-<rect x="824.5" y=".5" width="375" height="299" rx="28" fill="#151923" stroke="#272C3A"/>
-<g transform="translate(856,34)"><g fill="none" stroke="#F2F4F8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="22" width="80" height="22" rx="7"/><rect x="30" y="50" width="46" height="34" rx="7" opacity=".5"/></g><circle cx="62" cy="33" r="7" fill="url(#g)"/></g>
-<circle cx="1146" cy="56" r="22" fill="#0B0D14" stroke="#272C3A"/><text x="1146" y="64" font-size="22" font-weight="700" fill="#8D94A5" text-anchor="middle">3</text>
-<text x="858" y="188" font-size="30" font-weight="700" fill="#F2F4F8">Hazır</text>
-<text x="858" y="228" font-size="20" fill="#8D94A5">Menü çubuğundaki ikona</text>
-<text x="858" y="258" font-size="20" fill="#8D94A5">tıkla, düğmeyle aç ya da kapat.</text>
+<rect x="0.5" y=".5" width="375" height="285" rx="28" fill="#151923" stroke="#272C3A"/>
+<rect x="30" y="30" width="72" height="72" rx="20" fill="#0B0D14" stroke="#272C3A"/>
+<g transform="translate(30,30)"><g fill="none" stroke="#F2F4F8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11,22 a5,5 0 0 1 5,-5 h13 l6,7 h21 a5,5 0 0 1 5,5 v22 a5,5 0 0 1 -5,5 h-40 a5,5 0 0 1 -5,-5 z"/><path d="M36,32 V46"/><path d="M29,40 L36,47 L43,40"/></g></g>
+<text x="344" y="96" font-size="84" font-weight="800" fill="url(#g)" text-anchor="end" opacity=".9">1</text>
+<text x="32" y="162" font-size="30" font-weight="800" fill="#F2F4F8">İndir</text>
+<text x="32" y="202" font-size="20" fill="#8D94A5">Zip dosyasını aç, levi-dpi'yi</text>
+<text x="32" y="232" font-size="20" fill="#8D94A5">Uygulamalar'a sürükle.</text>
+<path d="M389.0,133.0 L399.0,143.0 L389.0,153.0" fill="none" stroke="#8D94A5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="412.5" y=".5" width="375" height="285" rx="28" fill="#151923" stroke="#272C3A"/>
+<rect x="442" y="30" width="72" height="72" rx="20" fill="#0B0D14" stroke="#272C3A"/>
+<g transform="translate(442,30)"><g fill="none" stroke="#F2F4F8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M36,10 L58,19 V35 C58,48 49,58 36,63 C23,58 14,48 14,35 V19 Z"/><path d="M27,36 L33,42 L45,29" stroke="#16C8B0"/></g></g>
+<text x="756" y="96" font-size="84" font-weight="800" fill="url(#g)" text-anchor="end" opacity=".9">2</text>
+<text x="444" y="162" font-size="30" font-weight="800" fill="#F2F4F8">İlk açılış</text>
+<text x="444" y="202" font-size="20" fill="#8D94A5">Uyarı çıkarsa Sistem Ayarları,</text>
+<text x="444" y="232" font-size="20" fill="#8D94A5">Gizlilik ve Güvenlik, Yine de Aç.</text>
+<path d="M801.0,133.0 L811.0,143.0 L801.0,153.0" fill="none" stroke="#8D94A5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="824.5" y=".5" width="375" height="285" rx="28" fill="#151923" stroke="#272C3A"/>
+<rect x="854" y="30" width="72" height="72" rx="20" fill="#0B0D14" stroke="#272C3A"/>
+<g transform="translate(854,30)"><g fill="none" stroke="#F2F4F8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="16" width="56" height="16" rx="6"/><rect x="26" y="38" width="32" height="22" rx="6" opacity=".5"/></g><circle cx="46" cy="24" r="5" fill="url(#g)"/></g>
+<text x="1168" y="96" font-size="84" font-weight="800" fill="url(#g)" text-anchor="end" opacity=".9">3</text>
+<text x="856" y="162" font-size="30" font-weight="800" fill="#F2F4F8">Hazır</text>
+<text x="856" y="202" font-size="20" fill="#8D94A5">Menü çubuğundaki ikona</text>
+<text x="856" y="232" font-size="20" fill="#8D94A5">tıkla, düğmeyle aç ya da kapat.</text>
 
 </svg>

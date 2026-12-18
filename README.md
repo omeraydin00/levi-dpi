@@ -1,29 +1,30 @@
 <p align="center">
-  <img src="docs/baslik.svg" alt="levi-dpi" width="100%">
+  <img src="docs/baslik.svg" alt="levi-dpi: Discord ve engelli siteleri açar" width="100%">
 </p>
 
-Türkiye'de Discord gibi engelli sitelere ve uygulamalara girmek için yazdığım küçük bir araç. Tek düğmeyle açılıp kapanıyor, hesap ya da ayar istemiyor.
+<p align="center">
+  Türkiye'de Discord gibi engelli sitelere ve uygulamalara girmek için yazdığım küçük bir araç.<br>
+  Tek düğmeyle açılıp kapanıyor, hesap ya da ayar istemiyor.
+</p>
 
-VPN değil. Trafiğin başka bir sunucuya gitmiyor, bağlantı doğrudan siteye kuruluyor; o yüzden hız düşmüyor.
+<p align="center">
+  <img src="docs/ozellikler.svg" alt="Tek düğme, VPN değil, hesap yok" width="100%">
+</p>
 
 ## İndir
 
 <p align="center">
-  <a href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.apk"><img src="docs/indir-android.svg" alt="Android için indir" width="250"></a>
-  &nbsp;
-  <a href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.exe"><img src="docs/indir-windows.svg" alt="Windows için indir" width="250"></a>
-  &nbsp;
-  <a href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi-mac.zip"><img src="docs/indir-mac.svg" alt="macOS için indir" width="250"></a>
+  <a href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.apk"><img src="docs/indir-android.svg" alt="Android için indir" width="32%"></a>
+  <a href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.exe"><img src="docs/indir-windows.svg" alt="Windows için indir" width="32%"></a>
+  <a href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi-mac.zip"><img src="docs/indir-mac.svg" alt="macOS için indir" width="32%"></a>
 </p>
 
-iPhone için hazır uygulama yok, [aşağıda](#iphone) geçici bir yol var. Bütün dosyalar [sürümler sayfasında](https://github.com/omeraydin00/levi-dpi/releases/latest) da duruyor.
+<p align="center">
+  Bütün dosyalar <a href="https://github.com/omeraydin00/levi-dpi/releases/latest">sürümler sayfasında</a> da duruyor.
+</p>
 
 <p align="center">
-  <img src="docs/android-kapali.png" alt="Android, kapalı" width="230">
-  &nbsp;&nbsp;
-  <img src="docs/android-acik.png" alt="Android, açık" width="230">
-  &nbsp;&nbsp;
-  <img src="docs/mac-panel.png" alt="macOS paneli" width="250">
+  <img src="docs/ekranlar.webp" alt="Android'de kapalı ve açık durum, macOS paneli" width="100%">
 </p>
 
 ## Kurulum
@@ -45,7 +46,7 @@ Açıkken bildirim çubuğunda anahtar simgesi görünür. Kapatmak için aynı 
 Discord Türkiye'de Play Store'dan indirilemiyor. levi-dpi bunu da hallediyor: kurulum dosyasını sen indiriyorsun, kurulumu uygulama yapıyor.
 
 <p align="center">
-  <img src="docs/discord-kart.png" alt="levi-dpi içindeki Discord kartı" width="420">
+  <img src="docs/discord-kart.png" alt="levi-dpi içindeki Discord kartı" width="440">
 </p>
 
 1. levi-dpi'de en alttaki Discord kartında **Önce indir**'e dokun. Açılan sayfadan Discord'un kurulum dosyasını indir. Birden fazla seçenek varsa kartta yazan işlemci türünü (çoğu telefonda arm64-v8a) seç.
@@ -78,28 +79,41 @@ Windows sürümünü henüz gerçek bir bilgisayarda deneyemedim. Tarayıcıda �
 
 Uyarının nedeni, uygulamayı Apple'a ücretli geliştirici hesabıyla onaylatmamış olmam.
 
-### iPhone
-
-Apple bu tür uygulamalara yalnızca ücretli geliştirici hesabıyla izin verdiği için hazır bir iPhone uygulaması yok. Evde Mac'in ya da Windows bilgisayarın varsa şu yol var (henüz iPhone'da deneyemedim):
-
-1. Bilgisayarda levi-dpi'yi aç ve "Aynı Wi-Fi'daki telefonlara da aç" seçeneğini işaretle. Altında bir adres belirir.
-2. iPhone'da Ayarlar > Wi-Fi'da bağlı olduğun ağın yanındaki (i) simgesine dokun, en altta Proxy'yi Yapılandır > Otomatik'i seç ve o adresi yaz.
-
-Yalnızca aynı Wi-Fi'dayken ve bilgisayar açıkken çalışır.
-
 ## Sık sorulanlar
 
-**Güvenli mi?** Bütün kaynak kodu bu sayfada. Uygulamanın kendi sunucusu yok; hesap açtırmaz, veri toplamaz. Site adlarını çözmek için Cloudflare, Google ve Quad9'un herkese açık DNS hizmetlerini kullanır.
+<details>
+<summary><b>Güvenli mi?</b></summary>
+<br>
+Bütün kaynak kodu bu sayfada. Uygulamanın kendi sunucusu yok; hesap açtırmaz, veri toplamaz. Site adlarını çözmek için Cloudflare, Google ve Quad9'un herkese açık DNS hizmetlerini kullanır.
+</details>
 
-**İnternetim yavaşlar mı?** Hayır. Araya sunucu girmediği için hız aynı kalır. Engelli olmayan sitelere hiç dokunmaz.
+<details>
+<summary><b>VPN'den farkı ne?</b></summary>
+<br>
+VPN bütün trafiğini başka bir ülkedeki sunucudan geçirir. levi-dpi'de trafiğin hiçbir yere uğramaz, bağlantı doğrudan siteye kurulur; değişen tek şey bağlantının ilk paketinin gönderiliş biçimi. O yüzden hız düşmez, konumun da değişmez.
+</details>
 
-**Hangi sağlayıcılarda çalışıyor?** Ben Türk Telekom hattında denedim. Diğerlerinde tutan yöntemi kendisi arayıp bulur; açılmayan bir site olursa [yaz](https://github.com/omeraydin00/levi-dpi/issues).
+<details>
+<summary><b>İnternetim yavaşlar mı?</b></summary>
+<br>
+Hayır. Araya sunucu girmediği için hız aynı kalır. Engelli olmayan sitelere hiç dokunmaz.
+</details>
 
-**Program kapanırsa internetim kesilir mi?** Hayır. Bilgisayarda proxy'ye ulaşılamazsa bağlantılar doğrudan kurulur.
+<details>
+<summary><b>Hangi sağlayıcılarda çalışıyor?</b></summary>
+<br>
+Ben Türk Telekom hattında denedim. Diğerlerinde tutan yöntemi kendisi arayıp bulur; açılmayan bir site olursa <a href="https://github.com/omeraydin00/levi-dpi/issues">yaz</a>.
+</details>
+
+<details>
+<summary><b>Program kapanırsa internetim kesilir mi?</b></summary>
+<br>
+Hayır. Bilgisayarda proxy'ye ulaşılamazsa bağlantılar doğrudan kurulur.
+</details>
 
 ## Nasıl çalışıyor
 
-Sağlayıcı engeli iki yerden uyguluyor: DNS'te ve bağlantının ilk paketinde (TLS ClientHello) yazan site adında. levi-dpi adları sağlayıcının DNS'i yerine DoH ile çözüyor, ilk paketi de sağlayıcının tanıyamayacağı biçimde gönderiyor. Fikir [GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI) ve [GoodbyeDPI-Turkey](https://github.com/cagritaskn/GoodbyeDPI-Turkey) ile aynı. Farkı, tek bir Go çekirdeğinin macOS, Windows, Android ve iOS'ta çalışması ve hangi yöntemin tutacağını kendisinin bulması.
+Sağlayıcı engeli iki yerden uyguluyor: DNS'te ve bağlantının ilk paketinde (TLS ClientHello) yazan site adında. levi-dpi adları sağlayıcının DNS'i yerine DoH ile çözüyor, ilk paketi de sağlayıcının tanıyamayacağı biçimde gönderiyor. Fikir [GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI) ve [GoodbyeDPI-Turkey](https://github.com/cagritaskn/GoodbyeDPI-Turkey) ile aynı. Farkı, tek bir Go çekirdeğinin macOS, Windows ve Android'de çalışması ve hangi yöntemin tutacağını kendisinin bulması.
 
 Her bağlantı önce olduğu gibi denenir. Sunucudan tek bayt gelmeden kesilirse (RST ya da zaman aşımı) aynı ClientHello sıradaki yöntemle yeniden gönderilir; uygulama bu denemeleri görmez. Tutan yöntem o site için hatırlanır.
 
@@ -138,13 +152,11 @@ Sistem proxy ayarını okumayan bir uygulama varsa ona proxy'yi elle göster. Ch
 | macOS | Türk Telekom hattında denendi: tarayıcıda Discord'a giriş ve sesli sohbet çalışıyor |
 | Android | Emülatörde (Android 15) ve bir Samsung telefonda denendi: Discord'a giriş ve uygulama içinden Discord kurulumu çalışıyor, sesli sohbet henüz denenmedi |
 | Windows | Derleniyor, henüz gerçek makinede denenmedi |
-| iOS | Kaynak yazıldı, henüz derlenmedi ve denenmedi |
 
 Bilinen eksikler:
 
 - Masaüstünde proxy kipi var, tünel kipi yok. Sistem proxy'sini yok sayan uygulamalar (Windows'taki Discord istemcisi böyle olabilir) kapsam dışında kalır.
-- Telefonlarda QUIC (UDP 443) geri çevrilir ki uygulamalar TCP'ye dönsün; diğer UDP trafiği değiştirilmeden geçer.
-- Yalnızca IPv6 veren mobil hatlarda iOS denenmedi.
+- Telefonda QUIC (UDP 443) geri çevrilir ki uygulamalar TCP'ye dönsün; diğer UDP trafiği değiştirilmeden geçer.
 
 ## Derleme
 
@@ -155,20 +167,18 @@ make test       # birim testleri
 make mac        # dist/levi-dpi ve dist/levi-dpi.app
 make windows    # dist/levi-dpi-cli.exe ve dist/levi-dpi.exe
 make android    # dist/levi-dpi.apk (Android SDK, NDK ve gomobile gerekir)
-make ios-lib    # ios/Frameworks/Mobile.xcframework (tam Xcode gerekir)
 ```
-
-iOS için `make ios-lib` sonrasında `ios/project.yml` içine takım kimliğini yaz, `cd ios && xcodegen` ile projeyi üret ve Xcode'da aç. Paket tüneli yetkisi yalnızca ücretli Apple Developer hesabında veriliyor.
 
 ## Dizinler
 
 - `core/` yöntemler, DoH çözücü, bağlantı motoru, HTTP/SOCKS5 proxy
-- `tunnel/` TUN arayüzünden gelen paketleri motora veren katman (telefonlar için)
+- `tunnel/` TUN arayüzünden gelen paketleri motora veren katman (telefon için)
 - `mobile/` Kotlin ve Swift'e açılan arayüz
 - `desktop/`, `sysproxy/` masaüstünde proxy oturumu ve sistem ayarı
 - `cmd/levi-dpi`, `cmd/levi-dpi-tray` komut satırı ve Windows tepsi uygulaması
 - `mac/` macOS menü çubuğu uygulaması (Swift arayüz + Go çekirdeğine köprü)
-- `android/`, `ios/` telefon uygulamaları
+- `android/` Android uygulaması
+- `ios/` iPhone uygulaması için başlangıç, henüz bitmedi
 
 ## Lisans
 
