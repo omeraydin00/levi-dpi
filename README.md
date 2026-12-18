@@ -39,4 +39,4 @@ Nasıl çalıştığı, komut satırı ve derleme adımları [teknik notlarda](d
 
 ## Lisans
 
-MIT
+MIT. Windows sürümünün içindeki [WinDivert](https://github.com/basil00/WinDivert) sürücüsü kendi lisansıyla (LGPLv3) gelir.

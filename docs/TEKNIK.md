@@ -23,6 +23,8 @@ levi-dpi test discord.com
 
 Masaüstünde `127.0.0.1:1923` üzerinde bir proxy açılır ve sistemin otomatik proxy (PAC) ayarı ona çevrilir; kapatınca eski ayar geri gelir. Telefonda yerel bir VPN arayüzü kurulur, paketler telefonun içinde işlenir.
 
+Windows'ta Discord istemcisi sistem proxy'sine uymadığı için yönetici izniyle bir de derin kip açılır (`divert/`). [WinDivert](https://github.com/basil00/WinDivert) ile sağlayıcının DNS yanıtları izlenir; engel sayfası dönen adlar DoH ile yeniden çözülür ve yanıtta yalnızca IPv4 adresleri bırakılır. Bu adreslere ya da bağlantısı RST ile kesilen adreslere giden 443 bağlantıları, WinDivert'in streamdump örneğindeki gibi yansıtılarak aynı motora verilir. Motorun kendi bağlantıları TTL 117 ile işaretlenir, filtreler onları yakalamaz. Diğer trafiğe dokunulmaz.
+
 ### Komut satırı
 
 ```
@@ -40,11 +42,12 @@ Sistem proxy ayarını okumayan bir uygulama varsa ona proxy'yi elle göster. Ch
 |---|---|
 | macOS | Türk Telekom hattında denendi: tarayıcıda Discord'a giriş ve sesli sohbet çalışıyor |
 | Android | Emülatörde (Android 15) ve bir Samsung telefonda denendi: Discord'a giriş ve uygulama içinden Discord kurulumu çalışıyor, sesli sohbet henüz denenmedi |
-| Windows | Derleniyor, henüz gerçek makinede denenmedi |
+| Windows | Tepsi uygulaması gerçek bir bilgisayarda açıldı, Discord uygulaması için derin kip henüz denenmedi |
 
 Bilinen eksikler:
 
-- Masaüstünde proxy kipi var, tünel kipi yok. Sistem proxy'sini yok sayan uygulamalar (Windows'taki Discord istemcisi böyle olabilir) kapsam dışında kalır.
+- macOS'ta yalnızca proxy kipi var. Sistem proxy'sini yok sayan uygulamalar kapsam dışında kalır.
+- Windows'ta derin kip yalnızca IPv4 bağlantılarını çeviriyor. Kaspersky ve ESET WinDivert sürücüsünü engelleyebilir.
 - Telefonda QUIC (UDP 443) geri çevrilir ki uygulamalar TCP'ye dönsün; diğer UDP trafiği değiştirilmeden geçer.
 
 ## Derleme
@@ -64,6 +67,7 @@ make android    # dist/levi-dpi.apk (Android SDK, NDK ve gomobile gerekir)
 - `tunnel/` TUN arayüzünden gelen paketleri motora veren katman (telefon için)
 - `mobile/` Kotlin ve Swift'e açılan arayüz
 - `desktop/`, `sysproxy/` masaüstünde proxy oturumu ve sistem ayarı
+- `divert/` Windows derin kipi (WinDivert)
 - `cmd/levi-dpi`, `cmd/levi-dpi-tray` komut satırı ve Windows tepsi uygulaması
 - `mac/` macOS menü çubuğu uygulaması (Swift arayüz + Go çekirdeğine köprü)
 - `android/` Android uygulaması
