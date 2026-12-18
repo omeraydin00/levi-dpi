@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>levi-dpi: Discord ve engelli siteleri açar</title>
+<meta name="description" content="Türkiye'de Discord gibi engelli sitelere ve uygulamalara girmek için küçük, ücretsiz bir araç. Tek düğme, hesap ve ayar yok.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="levi-dpi">
+<meta property="og:description" content="Discord ve engelli siteleri açar. Tek düğme, hesap ve ayar yok.">
+<meta property="og:image" content="https://omeraydin00.github.io/levi-dpi/og.png">
+<meta property="og:url" content="https://omeraydin00.github.io/levi-dpi/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0D14">
+<link rel="icon" href="ikon.png">
+<style>
+  :root {
+    --purple: #7C5CFF; --blue: #4084F6; --teal: #16C8B0;
+    --bg: #0B0D14; --surface: #151923; --outline: #272C3A;
+    --text: #F2F4F8; --muted: #8D94A5;
+    --grad: linear-gradient(100deg, var(--purple), var(--blue) 50%, var(--teal));
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(60vw 50vh at 85% -5%, rgba(124, 92, 255, .30), transparent 70%),
+      radial-gradient(50vw 45vh at -10% 20%, rgba(64, 132, 246, .16), transparent 70%),
+      radial-gradient(55vw 50vh at 100% 100%, rgba(22, 200, 176, .14), transparent 70%);
+  }
+  main { max-width: 920px; margin: 0 auto; padding: 28px 22px 64px; }
+  a { color: #6FA8FF; }
+  img { max-width: 100%; height: auto; display: block; }
+
+  /* Cihaza göre göster: seçili olmayan cihazın bölümleri gizlenir. Betik
+     çalışmazsa hiçbiri gizlenmez, sayfa bütün cihazları alt alta gösterir. */
+  body[data-os="android"] [data-for]:not([data-for~="android"]),
+  body[data-os="windows"] [data-for]:not([data-for~="windows"]),
+  body[data-os="mac"] [data-for]:not([data-for~="mac"]),
+  body[data-os="other"] [data-for]:not([data-for~="other"]),
+  body:not([data-os]) [data-for~="other"] { display: none; }
+
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; }
+  .brand svg { width: 34px; height: 34px; border-radius: 10px; }
+  .brand a { margin-left: auto; font-size: 15px; font-weight: 500; color: var(--muted); text-decoration: none; }
+  .brand a:hover { color: var(--text); }
+
+  .hero { text-align: center; padding: 56px 0 8px; }
+  h1 { font-size: clamp(36px, 7.4vw, 64px); line-height: 1.06; letter-spacing: -.03em; font-weight: 800; margin: 0 0 18px; text-wrap: balance; }
+  h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--muted); font-size: clamp(17px, 2.4vw, 21px); max-width: 560px; margin: 0 auto 30px; text-wrap: balance; }
+  .note { color: var(--muted); background: var(--surface); border: 1px solid var(--outline); border-radius: 18px; padding: 14px 18px; max-width: 520px; margin: 0 auto 24px; }
+
+  .cta { display: inline-flex; align-items: center; gap: 14px; text-align: left; text-decoration: none; color: #fff;
+         background: var(--grad); border-radius: 999px; padding: 15px 34px 15px 26px; font-weight: 700; font-size: 20px;
+         box-shadow: 0 14px 40px rgba(64, 132, 246, .35); transition: transform .15s, box-shadow .15s; }
+  .cta:hover { transform: translateY(-2px); box-shadow: 0 18px 48px rgba(64, 132, 246, .45); }
+  .cta small { display: block; font-weight: 500; font-size: 13.5px; opacity: .88; }
+  .cta svg { width: 26px; height: 26px; flex: none; }
+
+  .pick { margin: 30px 0 0; color: var(--muted); font-size: 14.5px; }
+  .tabs { display: inline-flex; gap: 4px; margin-top: 10px; padding: 5px; background: var(--surface); border: 1px solid var(--outline); border-radius: 999px; }
+  .tabs button { font: inherit; font-size: 15.5px; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 8px 18px; cursor: pointer; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-pressed="true"] { color: #fff; background: #2A3146; }
+  .tabs button:focus-visible, .cta:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+  .shots { display: flex; justify-content: center; gap: clamp(4px, 4vw, 44px); margin: 44px auto 0; max-width: 640px; }
+  .shots figure { margin: 0; flex: 1; text-align: center; color: var(--muted); font-size: 14.5px; }
+  .shot-wide { margin: 44px 0 0; }
+
+  h2 { font-size: clamp(25px, 4vw, 32px); letter-spacing: -.02em; margin: 72px 0 22px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--outline); border-radius: 24px; padding: 24px; }
+  .card h3 { margin: 0 0 6px; font-size: 21px; }
+  .card p { margin: 0; color: var(--muted); font-size: 16px; }
+  .features { margin-top: 64px; }
+  .features .card { position: relative; padding-left: 38px; }
+  .features .card::before { content: ""; position: absolute; left: 18px; top: 24px; bottom: 24px; width: 5px; border-radius: 3px; background: linear-gradient(var(--purple), var(--teal)); }
+  .step .n { font-size: 46px; line-height: 1; font-weight: 800; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; margin-bottom: 14px; }
+  .after { color: var(--muted); margin: 20px 4px 0; }
+
+  .discord { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
+  .discord img { border-radius: 18px; }
+  ol { margin: 0; padding-left: 22px; }
+  ol li { margin-bottom: 10px; }
+  ol li::marker { color: var(--muted); font-weight: 700; }
+
+  details { background: var(--surface); border: 1px solid var(--outline); border-radius: 18px; padding: 0 20px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 650; padding: 16px 0; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--muted); font-weight: 400; font-size: 22px; line-height: 1; }
+  details[open] summary::after { content: "−"; }
+  details p { margin: 0 0 18px; color: var(--muted); }
+
+  footer { margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--outline); color: var(--muted); font-size: 15px; text-align: center; }
+
+  @media (max-width: 720px) {
+    .cards, .discord { grid-template-columns: 1fr; }
+    .hero { padding-top: 40px; }
+    .step { display: grid; grid-template-columns: 46px 1fr; column-gap: 8px; }
+    .step .n { grid-row: span 2; font-size: 40px; margin: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .cta { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <svg viewBox="0 0 1024 1024" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/></linearGradient></defs>
+      <rect width="1024" height="1024" fill="url(#g)"/>
+      <g transform="translate(153.6,153.6) scale(.7) translate(-8.7,9)" fill="none" stroke="#fff" stroke-width="76" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/><path d="M434.22,589.78 L759.49,264.51"/><path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/>
+      </g>
+    </svg>
+    levi-dpi
+    <a href="https://github.com/omeraydin00/levi-dpi">GitHub</a>
+  </div>
+
+  <header class="hero">
+    <h1>Discord ve engelli siteleri <span>tek düğmeyle</span> aç.</h1>
+    <p class="lead">Ücretsiz ve açık kaynak. Hesap ya da ayar istemez. VPN değildir, internetini yavaşlatmaz.</p>
+
+    <p class="note" data-for="other">Bu cihaz için henüz sürüm yok. Aşağıdan başka bir cihaz seçersen onun indirme düğmesini ve kurulum adımlarını görürsün.</p>
+
+    <a class="cta" data-for="android" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.apk">
+      <svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14,2 V24"/><path d="M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg>
+      <span>Android için indir<small>levi-dpi.apk, Android 8 ve üzeri</small></span>
+    </a>
+    <a class="cta" data-for="windows" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.exe">
+      <svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14,2 V24"/><path d="M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg>
+      <span>Windows için indir<small>levi-dpi.exe, Windows 10 ve 11</small></span>
+    </a>
+    <a class="cta" data-for="mac" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi-mac.zip">
+      <svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14,2 V24"/><path d="M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg>
+      <span>macOS için indir<small>levi-dpi-mac.zip, macOS 12 ve üzeri</small></span>
+    </a>
+
+    <p class="pick">Başka bir cihaz için</p>
+    <div class="tabs" role="group" aria-label="Cihaz seç">
+      <button type="button" data-os="android">Android</button>
+      <button type="button" data-os="windows">Windows</button>
+      <button type="button" data-os="mac">macOS</button>
+    </div>
+
+    <div class="shots" data-for="android">
+      <figure><img src="telefon-kapali.webp" width="535" height="1050" alt="levi-dpi kapalıyken: ortada düğme, altında kullanım adımları"><figcaption>Kapalı</figcaption></figure>
+      <figure><img src="telefon-acik.webp" width="535" height="1050" alt="levi-dpi açıkken: açılan siteler listesi"><figcaption>Açık</figcaption></figure>
+    </div>
+    <div class="shot-wide" data-for="mac">
+      <img src="dizustu.webp" width="1671" height="990" alt="macOS'ta menü çubuğundaki ikondan açılan levi-dpi paneli">
+    </div>
+  </header>
+
+  <section class="cards features" aria-label="Özellikler">
+    <div class="card"><h3>Tek düğme</h3><p>Aç, kapat. Başka ayar yok.</p></div>
+    <div class="card"><h3>VPN değil</h3><p>Bağlantı doğrudan kurulur, hız düşmez.</p></div>
+    <div class="card"><h3>Hesap yok</h3><p>Kayıt, giriş ve reklam yok.</p></div>
+  </section>
+
+  <!-- Android -->
+  <section data-for="android">
+    <h2>Android'e kurulum</h2>
+    <div class="cards">
+      <div class="card step"><span class="n">1</span><h3>İndir</h3><p>Yukarıdaki düğmeyle levi-dpi.apk dosyasını indir, inince dosyaya dokun.</p></div>
+      <div class="card step"><span class="n">2</span><h3>Kur</h3><p>Telefon bu kaynaktan uygulama yüklenemez derse Ayarlar'a girip izin ver, geri dön ve Yükle'ye bas.</p></div>
+      <div class="card step"><span class="n">3</span><h3>Aç</h3><p>levi-dpi'yi aç, ortadaki düğmeye dokun. İlk seferde telefon bağlantı izni sorar, Tamam de.</p></div>
+    </div>
+    <p class="after">Play Protect bilinmeyen geliştirici diye sorarsa Yine de yükle de. Açıkken bildirim çubuğunda anahtar simgesi görünür; kapatmak için aynı düğmeye bir daha dokun.</p>
+
+    <h2>Discord uygulamasını kurmak</h2>
+    <div class="discord">
+      <img src="discord-kart.png" width="760" height="460" alt="levi-dpi içindeki Discord kartı: Önce indir ve Sonra seç düğmeleri">
+      <div>
+        <p style="margin-top:0">Discord Türkiye'de Play Store'dan indirilemiyor. Kurulum dosyasını sen indirirsin, kurulumu levi-dpi yapar.</p>
+        <ol>
+          <li>levi-dpi'de en alttaki Discord kartında <b>Önce indir</b>'e dokun ve açılan sayfadan Discord'un kurulum dosyasını indir. Birden fazla seçenek varsa kartta yazan işlemci türünü seç.</li>
+          <li>levi-dpi'ye dön, <b>Sonra seç</b>'e dokun ve indirdiğin dosyayı göster.</li>
+          <li>Telefon kurulumu onaylamanı ister, Yükle de.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="after">Dosya Discord'un kendi imzasını taşımıyorsa levi-dpi kurmayı reddeder, yani başkasının kurcaladığı bir dosyayı yanlışlıkla kuramazsın.</p>
+  </section>
+
+  <!-- Windows -->
+  <section data-for="windows">
+    <h2>Windows'a kurulum</h2>
+    <div class="cards">
+      <div class="card step"><span class="n">1</span><h3>İndir</h3><p>Yukarıdaki düğmeyle levi-dpi.exe dosyasını indir. Kurulum yok, dosyanın kendisi program.</p></div>
+      <div class="card step"><span class="n">2</span><h3>Çalıştır</h3><p>Çift tıkla. Windows kişisel bilgisayarınızı korudu uyarısı çıkarsa Ek bilgi'ye, sonra Yine de çalıştır'a bas.</p></div>
+      <div class="card step"><span class="n">3</span><h3>Hazır</h3><p>Saatin yanında levi-dpi ikonu belirir ve hemen çalışmaya başlar. Kapatmak için ikona sağ tıklayıp Çıkış de.</p></div>
+    </div>
+    <p class="after">Windows sürümünü henüz gerçek bir bilgisayarda deneyemedim. Tarayıcıda çalışmasını bekliyorum, Discord'un masaüstü uygulamasında çalışmayabilir. Denersen sonucu <a href="https://github.com/omeraydin00/levi-dpi/issues">buraya</a> yazarsan sevinirim.</p>
+  </section>
+
+  <!-- macOS -->
+  <section data-for="mac">
+    <h2>Mac'e kurulum</h2>
+    <div class="cards">
+      <div class="card step"><span class="n">1</span><h3>İndir</h3><p>Yukarıdaki düğmeyle zip dosyasını indir, çift tıklayıp aç ve çıkan levi-dpi'yi Uygulamalar klasörüne sürükle.</p></div>
+      <div class="card step"><span class="n">2</span><h3>İlk açılış</h3><p>Apple doğrulayamadı uyarısı çıkarsa Bitti de, sonra Sistem Ayarları, Gizlilik ve Güvenlik'te en alta inip Yine de Aç'a bas.</p></div>
+      <div class="card step"><span class="n">3</span><h3>Hazır</h3><p>Menü çubuğunda levi-dpi ikonu belirir ve hemen çalışmaya başlar. İkona tıklayınca açılan panelden kapatıp açabilirsin.</p></div>
+    </div>
+    <p class="after">Uyarı yalnızca ilk açılışta çıkar. Nedeni, uygulamayı Apple'a ücretli geliştirici hesabıyla onaylatmamış olmam.</p>
+  </section>
+
+  <section>
+    <h2>Sık sorulanlar</h2>
+    <details><summary>Güvenli mi?</summary><p>Bütün kaynak kodu GitHub'da açık. Uygulamanın kendi sunucusu yok; hesap açtırmaz, veri toplamaz. Site adlarını çözmek için Cloudflare, Google ve Quad9'un herkese açık DNS hizmetlerini kullanır.</p></details>
+    <details><summary>VPN'den farkı ne?</summary><p>VPN bütün trafiğini başka bir ülkedeki sunucudan geçirir. levi-dpi'de trafiğin hiçbir yere uğramaz, bağlantı doğrudan siteye kurulur. O yüzden hız düşmez, konumun da değişmez.</p></details>
+    <details><summary>İnternetim yavaşlar mı?</summary><p>Hayır. Araya sunucu girmediği için hız aynı kalır. Engelli olmayan sitelere hiç dokunmaz.</p></details>
+    <details><summary>Hangi sağlayıcılarda çalışıyor?</summary><p>Ben Türk Telekom hattında denedim. Diğerlerinde tutan yöntemi kendisi arayıp bulur; açılmayan bir site olursa <a href="https://github.com/omeraydin00/levi-dpi/issues">yaz</a>.</p></details>
+    <details><summary>Program kapanırsa internetim kesilir mi?</summary><p>Hayır. Program kapanınca internetin eskisi gibi çalışmaya devam eder.</p></details>
+  </section>
+
+  <footer>
+    Kaynak kodu <a href="https://github.com/omeraydin00/levi-dpi">GitHub'da</a>, MIT lisanslı.
+  </footer>
+</main>
+
+<script>
+  (function () {
+    var known = ["android", "windows", "mac"];
+    var tabs = document.querySelectorAll(".tabs button");
+
+    function detect() {
+      var ua = navigator.userAgent;
+      if (/Android/i.test(ua)) return "android";
+      // iPad kendini Mac diye tanıtır; dokunmatik ekranından ayırt edilir.
+      if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return "other";
+      if (/Windows/i.test(ua)) return "windows";
+      if (/Macintosh|Mac OS X/i.test(ua)) return "mac";
+      return "other";
+    }
+    function show(os) {
+      document.body.dataset.os = os;
+      tabs.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.os === os)); });
+    }
+    function fromHash() {
+      var h = location.hash.slice(1);
+      return known.indexOf(h) >= 0 ? h : null;
+    }
+
+    show(fromHash() || detect());
+    tabs.forEach(function (b) {
+      b.addEventListener("click", function () {
+        show(b.dataset.os);
+        history.replaceState(null, "", "#" + b.dataset.os);
+      });
+    });
+    window.addEventListener("hashchange", function () { var h = fromHash(); if (h) show(h); });
+  })();
+</script>
+</body>
+</html>
