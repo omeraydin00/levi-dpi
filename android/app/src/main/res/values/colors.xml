@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- İkonla aynı üç renk. -->
+    <color name="brand_purple">#7C5CFF</color>
+    <color name="brand_blue">#4084F6</color>
+    <color name="brand_teal">#16C8B0</color>
+
+    <color name="bg">#F4F5FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="outline">#E0E3EC</color>
+    <color name="text">#12141A</color>
+    <color name="text_secondary">#636A7A</color>
+    <color name="error">#D93B41</color>
+</resources>

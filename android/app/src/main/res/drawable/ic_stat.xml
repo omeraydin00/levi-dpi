@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bildirim ve hızlı ayar ikonu: yalnızca işaret. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group
+        android:pivotX="512"
+        android:pivotY="512"
+        android:scaleX="1.5"
+        android:scaleY="1.5"
+        android:translateX="-13"
+        android:translateY="13.5">
+        <path
+            android:pathData="M741.12,532.05 A230,230 0 1,1 491.95,282.88"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="78" />
+        <path
+            android:pathData="M434.22,589.78 L759.49,264.51"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="78" />
+        <path
+            android:pathData="M619.49,264.51 L759.49,264.51 L759.49,404.51"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="78" />
+    </group>
+</vector>

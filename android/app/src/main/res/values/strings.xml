@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">levi-dpi</string>
+    <string name="turn_on">Aç</string>
+    <string name="turn_off">Kapat</string>
+    <string name="status_on">Açık</string>
+    <string name="status_off">Kapalı</string>
+    <string name="tap_to_turn_on">Açmak için dokun</string>
+    <string name="connected_for">Bağlı %1$s</string>
+    <string name="how_title">NASIL KULLANILIR</string>
+    <string name="how_1">Ortadaki düğmeye dokun; Discord gibi engelli uygulamalar ve siteler açılır.</string>
+    <string name="how_2">İlk seferde telefon bağlantı izni sorar, onaylaman yeter.</string>
+    <string name="how_3">Hesap ya da ayar gerekmez. İşin bitince aynı düğmeyle kapat.</string>
+    <string name="opened_title">AÇILAN SİTELER</string>
+    <string name="status_hint_on">Engelli bir siteye girildiğinde burada görünür.</string>
+    <string name="failed_title">BAŞLATILAMADI</string>
+    <string name="discord_title">DISCORD</string>
+    <string name="discord_missing">Discord, Play Store\'da yok. Önce kurulum dosyasını indir, sonra o dosyayı seç; kurulumu levi-dpi yapar.</string>
+    <string name="discord_hint">İndirirken %1$s yazan sürümü seç.</string>
+    <string name="discord_installed">Kurulu sürüm %1$s</string>
+    <string name="discord_download">Önce indir</string>
+    <string name="discord_pick">Sonra seç</string>
+    <string name="discord_open">Aç</string>
+    <string name="discord_update">Dosyadan güncelle</string>
+    <string name="discord_reading">Dosya okunuyor…</string>
+    <string name="discord_copying">Parçalar hazırlanıyor… %%%1$d</string>
+    <string name="discord_installing">Discord %1$s kuruluyor…</string>
+    <string name="discord_confirm">Kurulum onayı bekleniyor…</string>
+    <string name="discord_err_file">Bu dosya açılamadı. Discord\'un .apkm, .xapk ya da .apks dosyasını seç.</string>
+    <string name="discord_err_not_discord">Bu dosyanın içindeki uygulama Discord değil.</string>
+    <string name="discord_err_signature">Dosya Discord\'un imzasını taşımıyor; değiştirilmiş olabilir. Kurulmadı.</string>
+    <string name="discord_err_abi">Bu dosya %1$s işlemciler için; telefonun %2$s. İndirme sayfasında %2$s yazan sürümü seç.</string>
+    <string name="discord_err_permission">Discord\'u kurabilmesi için levi-dpi\'ye uygulama yükleme izni vermen gerekiyor.</string>
+    <string name="discord_err_aborted">Kurulum iptal edildi.</string>
+    <string name="discord_err_storage">Telefonda yeterli boş alan yok.</string>
+    <string name="discord_err_incompatible">Bu dosya telefonuna uygun değil.</string>
+    <string name="discord_err_conflict">Kurulamadı: telefondaki Discord daha yeni ya da farklı bir kaynaktan kurulmuş.</string>
+    <string name="discord_err_failed">Kurulamadı. Dosya eksik ya da bozuk olabilir.</string>
+    <string name="notif_channel">Durum</string>
+    <string name="notif_text">Açık. Kapatmak için dokun.</string>
+</resources>

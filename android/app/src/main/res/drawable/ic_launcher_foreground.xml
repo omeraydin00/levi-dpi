@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sağ üstünde açıklık olan halka ve açıklıktan çıkan ok. Ölçüler
+     packaging/icon/main.go ile aynıdır (1024 birimlik tuval). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group
+        android:pivotX="512"
+        android:pivotY="512"
+        android:scaleX="0.7"
+        android:scaleY="0.7"
+        android:translateX="-6.1"
+        android:translateY="6.3">
+        <path
+            android:pathData="M741.12,532.05 A230,230 0 1,1 491.95,282.88"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="76" />
+        <path
+            android:pathData="M434.22,589.78 L759.49,264.51"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="76" />
+        <path
+            android:pathData="M619.49,264.51 L759.49,264.51 L759.49,404.51"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="76" />
+    </group>
+</vector>
