@@ -20,7 +20,10 @@ type Config struct {
 	Strategy string // boş ya da "oto": otomatik
 	LAN      bool   // aynı ağdaki cihazlara da aç
 	System   bool   // sistem proxy ayarını yap
-	Logf     func(format string, args ...any)
+	// Dial boş değilse dışarı çıkan bütün bağlantılar bununla açılır.
+	// Windows'ta derin kip, kendi bağlantılarını ayırt etmek için kullanır.
+	Dial core.DialFunc
+	Logf func(format string, args ...any)
 }
 
 // Session, çalışan bir proxy'dir.
@@ -35,7 +38,7 @@ func Start(c Config) (*Session, error) {
 	if c.Port == 0 {
 		c.Port = DefaultPort
 	}
-	engine, err := core.NewEngine(core.Options{Strategy: c.Strategy, Logf: c.Logf})
+	engine, err := core.NewEngine(core.Options{Strategy: c.Strategy, Logf: c.Logf, Dial: c.Dial})
 	if err != nil {
 		return nil, err
 	}
