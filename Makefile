@@ -1,0 +1,81 @@
+APP     := dist/levi-dpi.app
+VERSION := 0.1.0
+
+# macOS uygulaması: tasarım dosyası iOS ile ortaktır.
+MACBUILD := build/mac
+MACMIN   := 12.0
+MACSRC   := $(wildcard mac/App/*.swift) ios/LeviDPI/Design.swift
+MACLIBS  := -lresolv -framework CoreFoundation -framework Security
+
+.PHONY: all test mac windows clean icons
+
+all: mac windows
+
+test:
+	go vet ./...
+	go test -race ./...
+
+# macOS: komut satırı + menü çubuğu uygulaması (Apple Silicon ve Intel)
+mac:
+	mkdir -p dist $(APP)/Contents/MacOS
+	GOOS=darwin GOARCH=arm64 CGO_ENABLED=1 go build -trimpath -ldflags "-s -w" -o dist/levi-dpi-arm64 ./cmd/levi-dpi
+	GOOS=darwin GOARCH=amd64 CGO_ENABLED=1 go build -trimpath -ldflags "-s -w" -o dist/levi-dpi-amd64 ./cmd/levi-dpi
+	lipo -create -output dist/levi-dpi dist/levi-dpi-arm64 dist/levi-dpi-amd64
+	rm dist/levi-dpi-arm64 dist/levi-dpi-amd64
+	# Uygulama Swift'le yazılı (mac/App); Go çekirdeği içine kitaplık olarak
+	# bağlanır. Xcode gerekmez, komut satırı araçları yeter.
+	mkdir -p $(MACBUILD)/arm64 $(MACBUILD)/x86_64
+	GOOS=darwin GOARCH=arm64 CGO_ENABLED=1 CGO_CFLAGS=-mmacosx-version-min=$(MACMIN) go build -trimpath -ldflags "-s -w" -buildmode=c-archive -o $(MACBUILD)/arm64/libcore.a ./mac/bridge
+	GOOS=darwin GOARCH=amd64 CGO_ENABLED=1 CGO_CFLAGS=-mmacosx-version-min=$(MACMIN) go build -trimpath -ldflags "-s -w" -buildmode=c-archive -o $(MACBUILD)/x86_64/libcore.a ./mac/bridge
+	swiftc -O -target arm64-apple-macos$(MACMIN) -import-objc-header $(MACBUILD)/arm64/libcore.h $(MACSRC) $(MACBUILD)/arm64/libcore.a $(MACLIBS) -o $(MACBUILD)/app-arm64
+	swiftc -O -target x86_64-apple-macos$(MACMIN) -import-objc-header $(MACBUILD)/x86_64/libcore.h $(MACSRC) $(MACBUILD)/x86_64/libcore.a $(MACLIBS) -o $(MACBUILD)/app-x86_64
+	lipo -create -output $(APP)/Contents/MacOS/levi-dpi $(MACBUILD)/app-arm64 $(MACBUILD)/app-x86_64
+	sed 's/@VERSION@/$(VERSION)/' packaging/Info.plist > $(APP)/Contents/Info.plist
+	mkdir -p $(APP)/Contents/Resources
+	cp packaging/levi-dpi.icns $(APP)/Contents/Resources/levi-dpi.icns
+	codesign --force --sign - $(APP)
+
+# Windows: komut satırı + sistem tepsisi uygulaması (cgo gerekmez)
+windows:
+	mkdir -p dist
+	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o dist/levi-dpi-cli.exe ./cmd/levi-dpi
+	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H=windowsgui" -o dist/levi-dpi.exe ./cmd/levi-dpi-tray
+
+clean:
+	rm -rf dist bin build
+
+# İkonları yeniden üretir (packaging/icon/main.go değişince). Üretilen
+# dosyalar repoda durur; normal derlemede bu adım gerekmez.
+icons:
+	go run ./packaging/icon
+
+# Android: Go çekirdeğini AAR olarak derle, sonra APK'yı üret.
+# gomobile gerekir: go install golang.org/x/mobile/cmd/gomobile@latest && gomobile init
+# ANDROID_HOME geçerli bir SDK göstermiyorsa Homebrew'daki kullanılır.
+ifeq ($(wildcard $(ANDROID_HOME)/platforms),)
+ANDROID_HOME := /opt/homebrew/share/android-commandlinetools
+endif
+ANDROID_NDK_HOME := $(lastword $(sort $(wildcard $(ANDROID_HOME)/ndk/*)))
+export ANDROID_HOME ANDROID_NDK_HOME
+export PATH := $(PATH):$(shell go env GOPATH)/bin
+
+.PHONY: android-lib android
+
+android-lib:
+	mkdir -p android/app/libs
+	gomobile bind -target=android/arm64,android/arm,android/amd64 \
+		-androidapi 26 -ldflags "-s -w" -o android/app/libs/levidpi.aar ./mobile
+
+android: android-lib
+	cd android && ./gradlew -q assembleRelease
+	mkdir -p dist
+	cp android/app/build/outputs/apk/release/app-release.apk dist/levi-dpi.apk
+
+# iOS: Go çekirdeğini xcframework olarak derler. Tam Xcode gerekir (yalnızca
+# komut satırı araçları yetmez). Sonra: cd ios && xcodegen && open LeviDPI.xcodeproj
+.PHONY: ios-lib
+
+ios-lib:
+	mkdir -p ios/Frameworks
+	gomobile bind -target=ios,iossimulator -iosversion 16.0 -ldflags "-s -w" \
+		-o ios/Frameworks/Mobile.xcframework ./mobile
