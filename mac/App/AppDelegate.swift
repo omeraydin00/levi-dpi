@@ -1,0 +1,82 @@
+import AppKit
+import SwiftUI
+
+/// levi-dpi macOS uygulaması: menü çubuğunda bir ikon, tıklayınca açılan
+/// panel. Dock'ta görünmez (Info.plist'te LSUIElement).
+@main
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private let model = PanelModel()
+    private let popover = NSPopover()
+    private var item: NSStatusItem?
+
+    static func main() {
+        let delegate = AppDelegate()
+        NSApplication.shared.delegate = delegate
+        NSApplication.shared.run()
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        item.button?.target = self
+        item.button?.action = #selector(togglePanel)
+        self.item = item
+
+        popover.behavior = .transient
+        popover.contentSize = PanelView.size
+        popover.contentViewController = NSHostingController(
+            rootView: PanelView(model: model, quit: { NSApp.terminate(nil) })
+        )
+
+        model.onChange = { [weak self] on in self?.updateIcon(on) }
+        updateIcon(false)
+        model.turnOn()
+
+        // Açılışta paneli bir kez göster; yoksa uygulama açılmamış gibi durur.
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            self.showPanel()
+        }
+    }
+
+    /// Uygulama zaten açıkken yeniden açılırsa paneli göster.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showPanel()
+        return false
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        LeviStop()
+    }
+
+    @objc private func togglePanel() {
+        if popover.isShown {
+            popover.performClose(nil)
+        } else {
+            showPanel()
+        }
+    }
+
+    private func showPanel() {
+        guard let button = item?.button, !popover.isShown else { return }
+        NSApp.activate(ignoringOtherApps: true)
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        popover.contentViewController?.view.window?.makeKey()
+    }
+
+    /// Menü çubuğu ikonu: uygulamadaki işaretin kendisi. Kapalıyken ok
+    /// halkanın içinde ve soluk; açıkken dışarıda.
+    private func updateIcon(_ on: Bool) {
+        let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { rect in
+            guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            let mark = Mark(progress: on ? 1 : 0).path(in: rect.insetBy(dx: -6, dy: -6))
+            context.addPath(mark.cgPath)
+            context.setFillColor(NSColor.black.withAlphaComponent(on ? 1 : 0.5).cgColor)
+            context.fillPath()
+            return true
+        }
+        image.isTemplate = true
+        item?.button?.image = image
+        item?.button?.toolTip = on ? "levi-dpi: açık" : "levi-dpi: kapalı"
+    }
+}
