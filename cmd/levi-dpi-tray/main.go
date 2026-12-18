@@ -4,8 +4,10 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"runtime"
 	"sync"
 	"syscall"
@@ -14,30 +16,68 @@ import (
 	"fyne.io/systray"
 
 	"levi-dpi/desktop"
+	"levi-dpi/divert"
 	"levi-dpi/sysproxy"
 )
 
 type app struct {
 	mu      sync.Mutex
 	session *desktop.Session
+	deep    *divert.Runner
+	deepErr string
 	lan     bool
 	lastErr string
+	logPath string
+	logger  *log.Logger
 
 	mStatus *systray.MenuItem
+	mDeep   *systray.MenuItem
+	mAdmin  *systray.MenuItem
 	mToggle *systray.MenuItem
 	mLAN    *systray.MenuItem
 	mAddr   *systray.MenuItem
 }
 
 func main() {
+	// Windows'ta Discord gibi sistem proxy ayarına uymayan uygulamalar için
+	// sürücü gerekiyor; o da yönetici izni ister.
+	if shouldElevate() && relaunchAsAdmin() == nil {
+		return
+	}
 	a := &app{}
+	a.openLog()
 	systray.Run(a.ready, a.exit)
 }
+
+// openLog, günlüğü dosyaya yazar. Bir sorun olduğunda kullanıcı bu dosyayı
+// gönderebilir.
+func (a *app) openLog() {
+	dir := logDir()
+	os.MkdirAll(dir, 0o755)
+	a.logPath = filepath.Join(dir, "levi-dpi.log")
+	if st, err := os.Stat(a.logPath); err == nil && st.Size() > 2<<20 {
+		os.Remove(a.logPath)
+	}
+	f, err := os.OpenFile(a.logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	if err != nil {
+		a.logger = log.New(os.Stderr, "", log.LstdFlags)
+		return
+	}
+	a.logger = log.New(f, "", log.LstdFlags)
+	a.logger.Printf("levi-dpi başladı (%s, yönetici: %v)", runtime.GOOS, divert.IsAdmin())
+}
+
+func (a *app) logf(format string, args ...any) { a.logger.Printf(format, args...) }
 
 func (a *app) ready() {
 	systray.SetTooltip("levi-dpi")
 	a.mStatus = systray.AddMenuItem("Kapalı", "")
 	a.mStatus.Disable()
+	a.mDeep = systray.AddMenuItem("", "")
+	a.mDeep.Disable()
+	a.mDeep.Hide()
+	a.mAdmin = systray.AddMenuItem("Yönetici olarak yeniden başlat", "")
+	a.mAdmin.Hide()
 	a.mToggle = systray.AddMenuItem("Aç", "")
 	systray.AddSeparator()
 	a.mLAN = systray.AddMenuItemCheckbox("Aynı Wi-Fi'daki telefonlara da aç", "", false)
@@ -45,6 +85,7 @@ func (a *app) ready() {
 	a.mAddr.Disable()
 	a.mAddr.Hide()
 	systray.AddSeparator()
+	mLog := systray.AddMenuItem("Günlüğü aç", "")
 	mQuit := systray.AddMenuItem("Çıkış", "")
 
 	// Önceki çalıştırma düzgün kapanmadıysa kalan ayarı temizle.
@@ -78,6 +119,19 @@ func (a *app) ready() {
 					a.start()
 				}
 				a.render()
+			case <-a.mAdmin.ClickedCh:
+				// Yeni kopya başlamadan önce bu kopya portu ve ayarı bırakır.
+				a.stop()
+				if err := relaunchAsAdmin(); err != nil {
+					a.logf("yönetici olarak başlatılamadı: %v", err)
+					a.start()
+					a.render()
+					continue
+				}
+				systray.Quit()
+				return
+			case <-mLog.ClickedCh:
+				openFile(a.logPath)
 			case <-tick.C:
 				a.render()
 			case <-mQuit.ClickedCh:
@@ -104,18 +158,33 @@ func (a *app) start() {
 	if a.session != nil {
 		return
 	}
-	s, err := desktop.Start(desktop.Config{LAN: a.lan, System: true})
+	s, err := desktop.Start(desktop.Config{LAN: a.lan, System: true, Dial: divert.Dial, Logf: a.logf})
 	if err != nil {
 		a.lastErr = err.Error()
+		a.logf("açılamadı: %v", err)
 		return
 	}
 	a.lastErr = ""
 	a.session = s
+	a.deepErr = ""
+	if runtime.GOOS == "windows" {
+		d, err := divert.Start(s.Engine, a.logf)
+		if err != nil {
+			a.deepErr = err.Error()
+			a.logf("Discord uygulaması için kip açılamadı: %v", err)
+		} else {
+			a.deep = d
+		}
+	}
 }
 
 func (a *app) stop() {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	if a.deep != nil {
+		a.deep.Stop()
+		a.deep = nil
+	}
 	if a.session == nil {
 		return
 	}
@@ -138,7 +207,11 @@ func (a *app) render() {
 	switch {
 	case on:
 		status := "Açık"
-		if n := len(a.session.Engine.Learned()); n > 0 {
+		n := len(a.session.Engine.Learned())
+		if a.deep != nil && a.deep.Sites() > n {
+			n = a.deep.Sites()
+		}
+		if n > 0 {
 			status = fmt.Sprintf("Açık, %d engelli site açıldı", n)
 		}
 		a.mStatus.SetTitle(status)
@@ -149,6 +222,21 @@ func (a *app) render() {
 	default:
 		a.mStatus.SetTitle("Kapalı")
 		a.mToggle.SetTitle("Aç")
+	}
+	// Tarayıcılar sistem proxy ayarıyla çalışır; Discord uygulaması için
+	// sürücü de açılmış olmalı.
+	switch {
+	case !on || a.deepErr == "":
+		a.mDeep.Hide()
+		a.mAdmin.Hide()
+	case !divert.IsAdmin():
+		a.mDeep.SetTitle("Discord uygulaması için yönetici izni gerekiyor")
+		a.mDeep.Show()
+		a.mAdmin.Show()
+	default:
+		a.mDeep.SetTitle("Discord uygulaması için açılamadı: " + a.deepErr)
+		a.mDeep.Show()
+		a.mAdmin.Hide()
 	}
 	if on && a.lan {
 		if ips := desktop.LANAddrs(); len(ips) > 0 {
