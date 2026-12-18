@@ -11,32 +11,44 @@
 <meta property="og:image" content="https://omeraydin00.github.io/levi-dpi/og.png">
 <meta property="og:url" content="https://omeraydin00.github.io/levi-dpi/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0B0D14">
+<meta name="theme-color" content="#07080D">
 <link rel="icon" href="ikon.png">
+<script>document.documentElement.classList.add("js")</script>
 <style>
   :root {
     --purple: #7C5CFF; --blue: #4084F6; --teal: #16C8B0;
-    --bg: #0B0D14; --surface: #151923; --outline: #272C3A;
-    --text: #F2F4F8; --muted: #8D94A5;
+    --bg: #07080D; --text: #F4F5F9; --muted: #969DB0; --line: rgba(255, 255, 255, .09);
     --grad: linear-gradient(100deg, var(--purple), var(--blue) 50%, var(--teal));
+    --ease: cubic-bezier(.2, .7, .2, 1);
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    margin: 0; background: var(--bg); color: var(--text); overflow-x: hidden;
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   }
-  body::before {
-    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background:
-      radial-gradient(60vw 50vh at 85% -5%, rgba(124, 92, 255, .30), transparent 70%),
-      radial-gradient(50vw 45vh at -10% 20%, rgba(64, 132, 246, .16), transparent 70%),
-      radial-gradient(55vw 50vh at 100% 100%, rgba(22, 200, 176, .14), transparent 70%);
-  }
-  main { max-width: 920px; margin: 0 auto; padding: 28px 22px 64px; }
-  a { color: #6FA8FF; }
+  a { color: #8DB9FF; text-underline-offset: 3px; }
   img { max-width: 100%; height: auto; display: block; }
+  main { max-width: 1000px; margin: 0 auto; padding: 0 22px 72px; }
+
+  /* Zemin: yavaşça gezinen ışıklar, ince ızgara, hafif kumlanma */
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .bg i { position: absolute; border-radius: 50%; will-change: transform; }
+  .bg i:nth-child(1) { width: 80vmax; height: 80vmax; left: 38%; top: -46vmax;
+    background: radial-gradient(closest-side, rgba(124, 92, 255, .42), transparent); animation: drift-a 24s ease-in-out infinite alternate; }
+  .bg i:nth-child(2) { width: 70vmax; height: 70vmax; left: -34vmax; top: 4vmax;
+    background: radial-gradient(closest-side, rgba(64, 132, 246, .22), transparent); animation: drift-b 30s ease-in-out infinite alternate; }
+  .bg i:nth-child(3) { width: 76vmax; height: 76vmax; right: -36vmax; bottom: -40vmax;
+    background: radial-gradient(closest-side, rgba(22, 200, 176, .20), transparent); animation: drift-a 34s ease-in-out infinite alternate-reverse; }
+  .bg::before { content: ""; position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
+    background-size: 60px 60px; background-position: center top;
+    -webkit-mask-image: radial-gradient(ellipse 75% 55% at 50% 0, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 75% 55% at 50% 0, #000 20%, transparent 75%); }
+  .bg::after { content: ""; position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  @keyframes drift-a { to { transform: translate3d(-9vmax, 7vmax, 0) scale(1.12); } }
+  @keyframes drift-b { to { transform: translate3d(10vmax, -6vmax, 0) scale(1.08); } }
 
   /* Cihaza göre göster: seçili olmayan cihazın bölümleri gizlenir. Betik
      çalışmazsa hiçbiri gizlenmez, sayfa bütün cihazları alt alta gösterir. */
@@ -45,141 +57,279 @@
   body[data-os="mac"] [data-for]:not([data-for~="mac"]),
   body[data-os="other"] [data-for]:not([data-for~="other"]),
   body:not([data-os]) [data-for~="other"] { display: none; }
+  [data-for] { animation: fade .5s var(--ease) both; }
+  @keyframes fade { from { opacity: 0; transform: translateY(10px); } }
 
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; }
-  .brand svg { width: 34px; height: 34px; border-radius: 10px; }
-  .brand a { margin-left: auto; font-size: 15px; font-weight: 500; color: var(--muted); text-decoration: none; }
-  .brand a:hover { color: var(--text); }
+  /* Giriş ve kaydırınca belirme */
+  .rise { animation: rise .9s var(--ease) both; animation-delay: calc(var(--i, 0) * 90ms + 80ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+  .js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: calc(var(--i, 0) * 80ms); }
+  .js .reveal.in { opacity: 1; transform: none; }
 
-  .hero { text-align: center; padding: 56px 0 8px; }
-  h1 { font-size: clamp(36px, 7.4vw, 64px); line-height: 1.06; letter-spacing: -.03em; font-weight: 800; margin: 0 0 18px; text-wrap: balance; }
-  h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .lead { color: var(--muted); font-size: clamp(17px, 2.4vw, 21px); max-width: 560px; margin: 0 auto 30px; text-wrap: balance; }
-  .note { color: var(--muted); background: var(--surface); border: 1px solid var(--outline); border-radius: 18px; padding: 14px 18px; max-width: 520px; margin: 0 auto 24px; }
+  /* Üst çubuk */
+  .nav-wrap { position: sticky; top: 0; z-index: 10; padding: 14px 22px 0; }
+  .nav { display: flex; align-items: center; gap: 10px; margin: 0 auto; max-width: 1000px;
+    padding: 9px 10px 9px 12px; border: 1px solid var(--line); border-radius: 999px;
+    background: rgba(10, 12, 20, .62); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17.5px; letter-spacing: -.01em; }
+  .brand svg { width: 30px; height: 30px; border-radius: 9px; box-shadow: 0 4px 16px rgba(64, 132, 246, .45); }
+  .nav a { margin-left: auto; font-size: 14.5px; font-weight: 600; color: var(--text); text-decoration: none; padding: 7px 16px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, .05); transition: background .2s; }
+  .nav a:hover { background: rgba(255, 255, 255, .12); }
 
-  .cta { display: inline-flex; align-items: center; gap: 14px; text-align: left; text-decoration: none; color: #fff;
-         background: var(--grad); border-radius: 999px; padding: 15px 34px 15px 26px; font-weight: 700; font-size: 20px;
-         box-shadow: 0 14px 40px rgba(64, 132, 246, .35); transition: transform .15s, box-shadow .15s; }
-  .cta:hover { transform: translateY(-2px); box-shadow: 0 18px 48px rgba(64, 132, 246, .45); }
-  .cta small { display: block; font-weight: 500; font-size: 13.5px; opacity: .88; }
-  .cta svg { width: 26px; height: 26px; flex: none; }
+  /* Giriş bölümü */
+  .hero { text-align: center; padding: 72px 0 0; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; color: #C9CEDB; padding: 7px 16px 7px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, .04); margin: 0 0 26px; }
+  .eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 0 rgba(22, 200, 176, .6); animation: ping 2.4s ease-out infinite; }
+  @keyframes ping { to { box-shadow: 0 0 0 9px rgba(22, 200, 176, 0); } }
+  h1 { font-size: clamp(40px, 8vw, 76px); line-height: 1.03; letter-spacing: -.04em; font-weight: 800; margin: 0 0 22px; text-wrap: balance;
+    background: linear-gradient(180deg, #fff 30%, #B9C0D4); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
+  h1 span { background: linear-gradient(100deg, var(--purple), var(--blue), var(--teal), var(--blue), var(--purple)); background-size: 250% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 9s linear infinite; }
+  @keyframes shimmer { to { background-position: -250% 0; } }
+  .lead { color: var(--muted); font-size: clamp(17px, 2.3vw, 21px); max-width: 540px; margin: 0 auto 34px; text-wrap: balance; }
+  .note { color: #C9CEDB; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); border-radius: 20px; padding: 15px 20px; max-width: 520px; margin: 0 auto 26px; }
 
-  .pick { margin: 30px 0 0; color: var(--muted); font-size: 14.5px; }
-  .tabs { display: inline-flex; gap: 4px; margin-top: 10px; padding: 5px; background: var(--surface); border: 1px solid var(--outline); border-radius: 999px; }
-  .tabs button { font: inherit; font-size: 15.5px; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 8px 18px; cursor: pointer; }
-  .tabs button:hover { color: var(--text); }
-  .tabs button[aria-pressed="true"] { color: #fff; background: #2A3146; }
-  .tabs button:focus-visible, .cta:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .cta { position: relative; display: inline-flex; align-items: center; gap: 14px; text-align: left; text-decoration: none; color: #fff; isolation: isolate;
+    background: var(--grad); border-radius: 999px; padding: 16px 36px 16px 26px; font-weight: 700; font-size: 20px; letter-spacing: -.01em;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), inset 0 -2px 6px rgba(0, 0, 0, .18), 0 16px 44px -8px rgba(64, 132, 246, .6);
+    transition: transform .25s var(--ease), box-shadow .25s; overflow: hidden; }
+  .cta::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(-120%) skewX(-20deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .38), transparent); animation: sweep 4.5s var(--ease) infinite; }
+  @keyframes sweep { 0%, 55% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(120%) skewX(-20deg); } }
+  .cta:hover { transform: translateY(-3px) scale(1.02); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), inset 0 -2px 6px rgba(0, 0, 0, .18), 0 22px 56px -8px rgba(64, 132, 246, .8); }
+  .cta:active { transform: scale(.98); }
+  .cta small { display: block; font-weight: 500; font-size: 13.5px; opacity: .9; letter-spacing: 0; }
+  .cta svg { width: 26px; height: 26px; flex: none; transition: transform .3s var(--ease); }
+  .cta:hover svg { transform: translateY(3px); }
 
-  .shots { display: flex; justify-content: center; gap: clamp(4px, 4vw, 44px); margin: 44px auto 0; max-width: 640px; }
-  .shots figure { margin: 0; flex: 1; text-align: center; color: var(--muted); font-size: 14.5px; }
-  .shot-wide { margin: 44px 0 0; }
+  .pick { margin: 34px 0 0; color: var(--muted); font-size: 14px; }
+  .tabs { position: relative; display: inline-flex; margin-top: 10px; padding: 5px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .04); }
+  .tabs .pill { position: absolute; left: 0; top: 5px; bottom: 5px; width: 0; border-radius: 999px; background: rgba(255, 255, 255, .13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); transition: transform .45s var(--ease), width .45s var(--ease), opacity .3s; opacity: 0; }
+  .tabs button { position: relative; font: inherit; font-size: 15.5px; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 8px 20px; cursor: pointer; transition: color .25s; }
+  .tabs button:hover, .tabs button[aria-pressed="true"] { color: #fff; }
+  :focus-visible { outline: 2px solid #8DB9FF; outline-offset: 3px; }
 
-  h2 { font-size: clamp(25px, 4vw, 32px); letter-spacing: -.02em; margin: 72px 0 22px; }
+  /* Cihaz sahnesi */
+  .stage { position: relative; margin: 60px auto 0; perspective: 1400px; }
+  .stage::before { content: ""; position: absolute; left: 50%; top: 46%; width: min(760px, 96%); aspect-ratio: 1.5; transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(124, 92, 255, .42), rgba(64, 132, 246, .16) 55%, transparent); animation: breathe 6s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .65; transform: translate(-50%, -50%) scale(1.08); } }
+  .tilt { position: relative; transform: rotateY(calc(var(--tx, 0) * 7deg)) rotateX(calc(var(--ty, 0) * -5deg)); transition: transform .5s var(--ease); transform-style: preserve-3d; }
+  .phones { display: flex; justify-content: center; align-items: flex-start; max-width: 620px; margin: 0 auto; }
+  .phones figure { margin: 0 -2%; flex: 1; animation: float 7s ease-in-out infinite; }
+  .phones figure:first-child { --r: -5deg; margin-top: 34px; }
+  .phones figure:last-child { --r: 5deg; animation-delay: -3.5s; }
+  .phones img { filter: drop-shadow(0 34px 44px rgba(0, 0, 0, .55)); }
+  @keyframes float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-14px) rotate(var(--r, 0deg)); } }
+  .laptop { max-width: min(900px, 100%); margin: 0 auto; animation: float 8s ease-in-out infinite; filter: drop-shadow(0 40px 50px rgba(0, 0, 0, .5)); }
+
+  /* Bölümler */
+  section { margin-top: 112px; }
+  .kicker { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 12px;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; }
+  h2 { font-size: clamp(28px, 4.6vw, 42px); line-height: 1.1; letter-spacing: -.03em; font-weight: 800; margin: 0 0 30px; text-wrap: balance; }
   .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .card { background: var(--surface); border: 1px solid var(--outline); border-radius: 24px; padding: 24px; }
-  .card h3 { margin: 0 0 6px; font-size: 21px; }
+  .card { position: relative; overflow: hidden; border-radius: 26px; padding: 28px; border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .018)); }
+  .card::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .35s;
+    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgba(124, 92, 255, .22), transparent 70%); }
+  .card::after { content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent); }
+  .card:hover { border-color: rgba(255, 255, 255, .2); }
+  .card:hover::before { opacity: 1; }
+  .card > * { position: relative; }
+  .card h3 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.015em; }
   .card p { margin: 0; color: var(--muted); font-size: 16px; }
-  .features { margin-top: 64px; }
-  .features .card { position: relative; padding-left: 38px; }
-  .features .card::before { content: ""; position: absolute; left: 18px; top: 24px; bottom: 24px; width: 5px; border-radius: 3px; background: linear-gradient(var(--purple), var(--teal)); }
-  .step .n { font-size: 46px; line-height: 1; font-weight: 800; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; margin-bottom: 14px; }
-  .after { color: var(--muted); margin: 20px 4px 0; }
+  .ico { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 20px;
+    background: linear-gradient(135deg, rgba(124, 92, 255, .28), rgba(22, 200, 176, .18)); border: 1px solid rgba(255, 255, 255, .12); }
+  .ico svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .step .n { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; margin-bottom: 20px; font-weight: 800; font-size: 19px;
+    background: linear-gradient(#10121B, #10121B) padding-box, var(--grad) border-box; border: 2px solid transparent; box-shadow: 0 0 24px rgba(64, 132, 246, .35); }
+  .after { color: var(--muted); margin: 22px 4px 0; max-width: 760px; }
 
-  .discord { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
-  .discord img { border-radius: 18px; }
+  /* Canlı düğme önizlemesi */
+  .demo { display: grid; grid-template-columns: 1.05fr 1fr; gap: 28px; align-items: center; border-radius: 32px; padding: clamp(26px, 5vw, 54px);
+    border: 1px solid var(--line); background: linear-gradient(140deg, rgba(124, 92, 255, .13), rgba(255, 255, 255, .02) 45%, rgba(22, 200, 176, .09)); position: relative; overflow: hidden; }
+  .demo h2 { margin-bottom: 14px; }
+  .demo p { color: var(--muted); margin: 0; max-width: 380px; }
+  .demo .hint { font-size: 14.5px; margin-top: 14px; }
+  .app { display: grid; justify-items: center; text-align: center; padding: 34px 0 6px; }
+  .power { position: relative; width: 156px; height: 156px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .14); background: #151923; cursor: pointer; padding: 0;
+    display: grid; place-items: center; transition: transform .3s var(--ease), box-shadow .6s; -webkit-tap-highlight-color: transparent; }
+  .power::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--blue) 50%, var(--teal)); opacity: 0; transition: opacity .55s var(--ease); }
+  .power svg { position: relative; width: 84px; height: 84px; fill: none; stroke: #8D94A5; stroke-width: 76; stroke-linecap: round; stroke-linejoin: round; transition: stroke .5s, transform .6s var(--ease); }
+  .power:hover { transform: scale(1.04); }
+  .power:active { transform: scale(.95); }
+  .power i { position: absolute; inset: -1px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .1); transform: scale(1.22); transition: opacity .4s; }
+  .power i + i { transform: scale(1.46); }
+  .power b { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--blue); opacity: 0; }
+  .demo.on .power { box-shadow: 0 0 80px rgba(100, 110, 255, .6); }
+  .demo.on .power::before { opacity: 1; }
+  .demo.on .power svg { stroke: #fff; transform: scale(1.08); }
+  .demo.on .power i { opacity: 0; }
+  .demo.on .power b { animation: ripple 2.7s ease-out infinite; }
+  .demo.on .power b + b { animation-delay: .9s; }
+  .demo.on .power b + b + b { animation-delay: 1.8s; }
+  @keyframes ripple { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.75); } }
+  .state { margin-top: 48px; min-height: 62px; }
+  .state strong { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  .state span { color: var(--muted); font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
+  .demo.on .state span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+  .sites { list-style: none; margin: 18px 0 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; min-height: 36px; }
+  .sites li { font-size: 14px; font-weight: 600; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .07); border: 1px solid var(--line);
+    opacity: 0; transform: translateY(8px) scale(.96); transition: opacity .45s var(--ease), transform .45s var(--ease); }
+  .demo.on .sites li { opacity: 1; transform: none; transition-delay: calc(var(--i) * 140ms + 350ms); }
+
+  /* Discord */
+  .discord { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: center; }
+  .discord img { border-radius: 20px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7); }
   ol { margin: 0; padding-left: 22px; }
-  ol li { margin-bottom: 10px; }
-  ol li::marker { color: var(--muted); font-weight: 700; }
+  ol li { margin-bottom: 12px; }
+  ol li::marker { color: #8DB9FF; font-weight: 700; }
 
-  details { background: var(--surface); border: 1px solid var(--outline); border-radius: 18px; padding: 0 20px; margin-bottom: 10px; }
-  summary { cursor: pointer; font-weight: 650; padding: 16px 0; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  /* Sık sorulanlar */
+  details { border: 1px solid var(--line); border-radius: 20px; padding: 0 22px; margin-bottom: 10px; background: rgba(255, 255, 255, .03); transition: background .3s, border-color .3s; }
+  details:hover, details[open] { background: rgba(255, 255, 255, .055); border-color: rgba(255, 255, 255, .16); }
+  summary { cursor: pointer; font-weight: 650; padding: 18px 0; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; color: var(--muted); font-weight: 400; font-size: 22px; line-height: 1; }
-  details[open] summary::after { content: "−"; }
-  details p { margin: 0 0 18px; color: var(--muted); }
+  summary::after { content: ""; flex: none; width: 12px; height: 12px; transition: transform .35s var(--ease); opacity: .7;
+    background: linear-gradient(#fff, #fff) center / 100% 2px no-repeat, linear-gradient(#fff, #fff) center / 2px 100% no-repeat; }
+  details[open] summary::after { transform: rotate(135deg); }
+  details p { margin: 0 0 20px; color: var(--muted); max-width: 720px; animation: rise .45s var(--ease) both; }
 
-  footer { margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--outline); color: var(--muted); font-size: 15px; text-align: center; }
+  footer { margin-top: 96px; padding-top: 26px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; text-align: center; }
 
-  @media (max-width: 720px) {
-    .cards, .discord { grid-template-columns: 1fr; }
-    .hero { padding-top: 40px; }
-    .step { display: grid; grid-template-columns: 46px 1fr; column-gap: 8px; }
-    .step .n { grid-row: span 2; font-size: 40px; margin: 0; }
+  @media (max-width: 760px) {
+    .cards, .discord, .demo { grid-template-columns: 1fr; }
+    .hero { padding-top: 48px; }
+    section { margin-top: 84px; }
+    .demo { text-align: center; }
+    .demo p { margin-left: auto; margin-right: auto; }
+    .card { padding: 24px; }
+    .step { display: grid; grid-template-columns: 46px 1fr; column-gap: 16px; }
+    .step .n { grid-row: span 2; margin: 0; }
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .cta { transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .js .reveal { opacity: 1; transform: none; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <div class="brand">
-    <svg viewBox="0 0 1024 1024" aria-hidden="true">
-      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/></linearGradient></defs>
-      <rect width="1024" height="1024" fill="url(#g)"/>
-      <g transform="translate(153.6,153.6) scale(.7) translate(-8.7,9)" fill="none" stroke="#fff" stroke-width="76" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/><path d="M434.22,589.78 L759.49,264.51"/><path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/>
-      </g>
-    </svg>
-    levi-dpi
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="nav-wrap">
+  <div class="nav rise">
+    <div class="brand">
+      <svg viewBox="0 0 1024 1024" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/></linearGradient></defs>
+        <rect width="1024" height="1024" fill="url(#g)"/>
+        <g transform="translate(153.6,153.6) scale(.7) translate(-8.7,9)" fill="none" stroke="#fff" stroke-width="76" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/><path d="M434.22,589.78 L759.49,264.51"/><path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/>
+        </g>
+      </svg>
+      levi-dpi
+    </div>
     <a href="https://github.com/omeraydin00/levi-dpi">GitHub</a>
   </div>
+</div>
 
+<main>
   <header class="hero">
-    <h1>Discord ve engelli siteleri <span>tek düğmeyle</span> aç.</h1>
-    <p class="lead">Ücretsiz ve açık kaynak. Hesap ya da ayar istemez. VPN değildir, internetini yavaşlatmaz.</p>
+    <p class="eyebrow rise" style="--i:1">Ücretsiz ve açık kaynak</p>
+    <h1 class="rise" style="--i:2">Discord ve engelli siteleri <span>tek düğmeyle</span> aç.</h1>
+    <p class="lead rise" style="--i:3">Hesap ya da ayar istemez. VPN değildir, internetini yavaşlatmaz.</p>
 
-    <p class="note" data-for="other">Bu cihaz için henüz sürüm yok. Aşağıdan başka bir cihaz seçersen onun indirme düğmesini ve kurulum adımlarını görürsün.</p>
+    <div class="rise" style="--i:4">
+      <p class="note" data-for="other">Bu cihaz için henüz sürüm yok. Aşağıdan başka bir cihaz seçersen onun indirme düğmesini ve kurulum adımlarını görürsün.</p>
 
-    <a class="cta" data-for="android" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.apk">
-      <svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14,2 V24"/><path d="M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg>
-      <span>Android için indir<small>levi-dpi.apk, Android 8 ve üzeri</small></span>
-    </a>
-    <a class="cta" data-for="windows" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.exe">
-      <svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14,2 V24"/><path d="M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg>
-      <span>Windows için indir<small>levi-dpi.exe, Windows 10 ve 11</small></span>
-    </a>
-    <a class="cta" data-for="mac" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi-mac.zip">
-      <svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14,2 V24"/><path d="M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg>
-      <span>macOS için indir<small>levi-dpi-mac.zip, macOS 12 ve üzeri</small></span>
-    </a>
-
-    <p class="pick">Başka bir cihaz için</p>
-    <div class="tabs" role="group" aria-label="Cihaz seç">
-      <button type="button" data-os="android">Android</button>
-      <button type="button" data-os="windows">Windows</button>
-      <button type="button" data-os="mac">macOS</button>
+      <a class="cta" data-for="android" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.apk">
+        <svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14,2 V24"/><path d="M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg>
+        <span>Android için indir<small>levi-dpi.apk, Android 8 ve üzeri</small></span>
+      </a>
+      <a class="cta" data-for="windows" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.exe">
+        <svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14,2 V24"/><path d="M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg>
+        <span>Windows için indir<small>levi-dpi.exe, Windows 10 ve 11</small></span>
+      </a>
+      <a class="cta" data-for="mac" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi-mac.zip">
+        <svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14,2 V24"/><path d="M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg>
+        <span>macOS için indir<small>levi-dpi-mac.zip, macOS 12 ve üzeri</small></span>
+      </a>
     </div>
 
-    <div class="shots" data-for="android">
-      <figure><img src="telefon-kapali.webp" width="535" height="1050" alt="levi-dpi kapalıyken: ortada düğme, altında kullanım adımları"><figcaption>Kapalı</figcaption></figure>
-      <figure><img src="telefon-acik.webp" width="535" height="1050" alt="levi-dpi açıkken: açılan siteler listesi"><figcaption>Açık</figcaption></figure>
+    <div class="rise" style="--i:5">
+      <p class="pick">Başka bir cihaz için</p>
+      <div class="tabs" role="group" aria-label="Cihaz seç">
+        <span class="pill" aria-hidden="true"></span>
+        <button type="button" data-os="android">Android</button>
+        <button type="button" data-os="windows">Windows</button>
+        <button type="button" data-os="mac">macOS</button>
+      </div>
     </div>
-    <div class="shot-wide" data-for="windows">
-      <img src="dizustu-windows.webp" width="1671" height="990" alt="Windows'ta saatin yanındaki levi-dpi ikonu ve sağ tık menüsü">
-    </div>
-    <div class="shot-wide" data-for="mac">
-      <img src="dizustu.webp" width="1671" height="990" alt="macOS'ta menü çubuğundaki ikondan açılan levi-dpi paneli">
+
+    <div class="stage rise" style="--i:6" data-for="android windows mac">
+      <div class="tilt">
+        <div class="phones" data-for="android">
+          <figure><img src="telefon-kapali.webp" width="535" height="1050" alt="levi-dpi kapalıyken: ortada düğme, altında kullanım adımları"></figure>
+          <figure><img src="telefon-acik.webp" width="535" height="1050" alt="levi-dpi açıkken: açılan siteler listesi"></figure>
+        </div>
+        <img class="laptop" data-for="windows" src="dizustu-windows.webp" width="1671" height="990" alt="Windows'ta saatin yanındaki levi-dpi ikonu ve sağ tık menüsü">
+        <img class="laptop" data-for="mac" src="dizustu.webp" width="1671" height="990" alt="macOS'ta menü çubuğundaki ikondan açılan levi-dpi paneli">
+      </div>
     </div>
   </header>
 
-  <section class="cards features" aria-label="Özellikler">
-    <div class="card"><h3>Tek düğme</h3><p>Aç, kapat. Başka ayar yok.</p></div>
-    <div class="card"><h3>VPN değil</h3><p>Bağlantı doğrudan kurulur, hız düşmez.</p></div>
-    <div class="card"><h3>Hesap yok</h3><p>Kayıt, giriş ve reklam yok.</p></div>
+  <section class="demo reveal" id="dene">
+    <div>
+      <p class="kicker">Nasıl kullanılır</p>
+      <h2>Hepsi tek bir düğme.</h2>
+      <p>Açmak için bas, kapatmak için bir daha bas. Hesap, sunucu seçimi ya da ayar yok.</p>
+      <p class="hint">Düğmeye basıp dene. Bu yalnızca bir önizleme, uygulamadaki düğme de aynen böyle çalışır.</p>
+    </div>
+    <div class="app">
+      <button class="power" type="button" aria-pressed="false" aria-label="Önizleme düğmesi: aç ya da kapat">
+        <i></i><i></i><b></b><b></b><b></b>
+        <svg viewBox="150 150 724 724" aria-hidden="true"><g transform="translate(-8.7,9)"><path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/><path d="M434.22,589.78 L759.49,264.51"/><path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/></g></svg>
+      </button>
+      <div class="state" aria-live="polite"><strong>Kapalı</strong><span>Açmak için dokun</span></div>
+      <ul class="sites" aria-hidden="true"><li style="--i:0">discord.com</li><li style="--i:1">discord.gg</li><li style="--i:2">discordapp.com</li></ul>
+    </div>
+  </section>
+
+  <section class="cards" aria-label="Özellikler">
+    <div class="card reveal" style="--i:0">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></div>
+      <h3>Tek düğme</h3><p>Aç, kapat. Başka ayar yok.</p>
+    </div>
+    <div class="card reveal" style="--i:1">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <h3>VPN değil</h3><p>Bağlantı doğrudan kurulur, hız düşmez.</p>
+    </div>
+    <div class="card reveal" style="--i:2">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg></div>
+      <h3>Hesap yok</h3><p>Kayıt, giriş ve reklam yok.</p>
+    </div>
   </section>
 
   <!-- Android -->
   <section data-for="android">
-    <h2>Android'e kurulum</h2>
+    <p class="kicker reveal">Kurulum</p>
+    <h2 class="reveal">Android'e üç adımda kur.</h2>
     <div class="cards">
-      <div class="card step"><span class="n">1</span><h3>İndir</h3><p>Yukarıdaki düğmeyle levi-dpi.apk dosyasını indir, inince dosyaya dokun.</p></div>
-      <div class="card step"><span class="n">2</span><h3>Kur</h3><p>Telefon bu kaynaktan uygulama yüklenemez derse Ayarlar'a girip izin ver, geri dön ve Yükle'ye bas.</p></div>
-      <div class="card step"><span class="n">3</span><h3>Aç</h3><p>levi-dpi'yi aç, ortadaki düğmeye dokun. İlk seferde telefon bağlantı izni sorar, Tamam de.</p></div>
+      <div class="card step reveal" style="--i:0"><span class="n">1</span><h3>İndir</h3><p>Yukarıdaki düğmeyle levi-dpi.apk dosyasını indir, inince dosyaya dokun.</p></div>
+      <div class="card step reveal" style="--i:1"><span class="n">2</span><h3>Kur</h3><p>Telefon bu kaynaktan uygulama yüklenemez derse Ayarlar'a girip izin ver, geri dön ve Yükle'ye bas.</p></div>
+      <div class="card step reveal" style="--i:2"><span class="n">3</span><h3>Aç</h3><p>levi-dpi'yi aç, ortadaki düğmeye dokun. İlk seferde telefon bağlantı izni sorar, Tamam de.</p></div>
     </div>
-    <p class="after">Play Protect bilinmeyen geliştirici diye sorarsa Yine de yükle de. Açıkken bildirim çubuğunda anahtar simgesi görünür; kapatmak için aynı düğmeye bir daha dokun.</p>
+    <p class="after reveal">Play Protect bilinmeyen geliştirici diye sorarsa Yine de yükle de. Açıkken bildirim çubuğunda anahtar simgesi görünür; kapatmak için aynı düğmeye bir daha dokun.</p>
+  </section>
 
-    <h2>Discord uygulamasını kurmak</h2>
-    <div class="discord">
+  <section data-for="android">
+    <p class="kicker reveal">Discord</p>
+    <h2 class="reveal">Discord uygulamasını da kurar.</h2>
+    <div class="discord reveal">
       <img src="discord-kart.png" width="760" height="460" alt="levi-dpi içindeki Discord kartı: Önce indir ve Sonra seç düğmeleri">
       <div>
         <p style="margin-top:0">Discord Türkiye'de Play Store'dan indirilemiyor. Kurulum dosyasını sen indirirsin, kurulumu levi-dpi yapar.</p>
@@ -190,38 +340,43 @@
         </ol>
       </div>
     </div>
-    <p class="after">Dosya Discord'un kendi imzasını taşımıyorsa levi-dpi kurmayı reddeder, yani başkasının kurcaladığı bir dosyayı yanlışlıkla kuramazsın.</p>
+    <p class="after reveal">Dosya Discord'un kendi imzasını taşımıyorsa levi-dpi kurmayı reddeder, yani başkasının kurcaladığı bir dosyayı yanlışlıkla kuramazsın.</p>
   </section>
 
   <!-- Windows -->
   <section data-for="windows">
-    <h2>Windows'a kurulum</h2>
+    <p class="kicker reveal">Kurulum</p>
+    <h2 class="reveal">Windows'a üç adımda kur.</h2>
     <div class="cards">
-      <div class="card step"><span class="n">1</span><h3>İndir</h3><p>Yukarıdaki düğmeyle levi-dpi.exe dosyasını indir. Kurulum yok, dosyanın kendisi program.</p></div>
-      <div class="card step"><span class="n">2</span><h3>Çalıştır</h3><p>Çift tıkla. Windows kişisel bilgisayarınızı korudu uyarısı çıkarsa Ek bilgi'ye, sonra Yine de çalıştır'a bas.</p></div>
-      <div class="card step"><span class="n">3</span><h3>Hazır</h3><p>Saatin yanında levi-dpi ikonu belirir ve hemen çalışmaya başlar. Kapatmak için ikona sağ tıklayıp Çıkış de.</p></div>
+      <div class="card step reveal" style="--i:0"><span class="n">1</span><h3>İndir</h3><p>Yukarıdaki düğmeyle levi-dpi.exe dosyasını indir. Kurulum yok, dosyanın kendisi program.</p></div>
+      <div class="card step reveal" style="--i:1"><span class="n">2</span><h3>Çalıştır</h3><p>Çift tıkla. Windows kişisel bilgisayarınızı korudu uyarısı çıkarsa Ek bilgi'ye, sonra Yine de çalıştır'a bas.</p></div>
+      <div class="card step reveal" style="--i:2"><span class="n">3</span><h3>Hazır</h3><p>Saatin yanında levi-dpi ikonu belirir ve hemen çalışmaya başlar. Kapatmak için ikona sağ tıklayıp Çıkış de.</p></div>
     </div>
-    <p class="after">Windows sürümünü henüz gerçek bir bilgisayarda deneyemedim. Tarayıcıda çalışmasını bekliyorum, Discord'un masaüstü uygulamasında çalışmayabilir. Denersen sonucu <a href="https://github.com/omeraydin00/levi-dpi/issues">buraya</a> yazarsan sevinirim.</p>
+    <p class="after reveal">Windows sürümünü henüz gerçek bir bilgisayarda deneyemedim. Tarayıcıda çalışmasını bekliyorum, Discord'un masaüstü uygulamasında çalışmayabilir. Denersen sonucu <a href="https://github.com/omeraydin00/levi-dpi/issues">buraya</a> yazarsan sevinirim.</p>
   </section>
 
   <!-- macOS -->
   <section data-for="mac">
-    <h2>Mac'e kurulum</h2>
+    <p class="kicker reveal">Kurulum</p>
+    <h2 class="reveal">Mac'e üç adımda kur.</h2>
     <div class="cards">
-      <div class="card step"><span class="n">1</span><h3>İndir</h3><p>Yukarıdaki düğmeyle zip dosyasını indir, çift tıklayıp aç ve çıkan levi-dpi'yi Uygulamalar klasörüne sürükle.</p></div>
-      <div class="card step"><span class="n">2</span><h3>İlk açılış</h3><p>Apple doğrulayamadı uyarısı çıkarsa Bitti de, sonra Sistem Ayarları, Gizlilik ve Güvenlik'te en alta inip Yine de Aç'a bas.</p></div>
-      <div class="card step"><span class="n">3</span><h3>Hazır</h3><p>Menü çubuğunda levi-dpi ikonu belirir ve hemen çalışmaya başlar. İkona tıklayınca açılan panelden kapatıp açabilirsin.</p></div>
+      <div class="card step reveal" style="--i:0"><span class="n">1</span><h3>İndir</h3><p>Yukarıdaki düğmeyle zip dosyasını indir, çift tıklayıp aç ve çıkan levi-dpi'yi Uygulamalar klasörüne sürükle.</p></div>
+      <div class="card step reveal" style="--i:1"><span class="n">2</span><h3>İlk açılış</h3><p>Apple doğrulayamadı uyarısı çıkarsa Bitti de, sonra Sistem Ayarları, Gizlilik ve Güvenlik'te en alta inip Yine de Aç'a bas.</p></div>
+      <div class="card step reveal" style="--i:2"><span class="n">3</span><h3>Hazır</h3><p>Menü çubuğunda levi-dpi ikonu belirir ve hemen çalışmaya başlar. İkona tıklayınca açılan panelden kapatıp açabilirsin.</p></div>
     </div>
-    <p class="after">Uyarı yalnızca ilk açılışta çıkar. Nedeni, uygulamayı Apple'a ücretli geliştirici hesabıyla onaylatmamış olmam.</p>
+    <p class="after reveal">Uyarı yalnızca ilk açılışta çıkar. Nedeni, uygulamayı Apple'a ücretli geliştirici hesabıyla onaylatmamış olmam.</p>
   </section>
 
   <section>
-    <h2>Sık sorulanlar</h2>
-    <details><summary>Güvenli mi?</summary><p>Bütün kaynak kodu GitHub'da açık. Uygulamanın kendi sunucusu yok; hesap açtırmaz, veri toplamaz. Site adlarını çözmek için Cloudflare, Google ve Quad9'un herkese açık DNS hizmetlerini kullanır.</p></details>
-    <details><summary>VPN'den farkı ne?</summary><p>VPN bütün trafiğini başka bir ülkedeki sunucudan geçirir. levi-dpi'de trafiğin hiçbir yere uğramaz, bağlantı doğrudan siteye kurulur. O yüzden hız düşmez, konumun da değişmez.</p></details>
-    <details><summary>İnternetim yavaşlar mı?</summary><p>Hayır. Araya sunucu girmediği için hız aynı kalır. Engelli olmayan sitelere hiç dokunmaz.</p></details>
-    <details><summary>Hangi sağlayıcılarda çalışıyor?</summary><p>Ben Türk Telekom hattında denedim. Diğerlerinde tutan yöntemi kendisi arayıp bulur; açılmayan bir site olursa <a href="https://github.com/omeraydin00/levi-dpi/issues">yaz</a>.</p></details>
-    <details><summary>Program kapanırsa internetim kesilir mi?</summary><p>Hayır. Program kapanınca internetin eskisi gibi çalışmaya devam eder.</p></details>
+    <p class="kicker reveal">Merak edilenler</p>
+    <h2 class="reveal">Sık sorulanlar</h2>
+    <div class="reveal">
+      <details><summary>Güvenli mi?</summary><p>Bütün kaynak kodu GitHub'da açık. Uygulamanın kendi sunucusu yok; hesap açtırmaz, veri toplamaz. Site adlarını çözmek için Cloudflare, Google ve Quad9'un herkese açık DNS hizmetlerini kullanır.</p></details>
+      <details><summary>VPN'den farkı ne?</summary><p>VPN bütün trafiğini başka bir ülkedeki sunucudan geçirir. levi-dpi'de trafiğin hiçbir yere uğramaz, bağlantı doğrudan siteye kurulur. O yüzden hız düşmez, konumun da değişmez.</p></details>
+      <details><summary>İnternetim yavaşlar mı?</summary><p>Hayır. Araya sunucu girmediği için hız aynı kalır. Engelli olmayan sitelere hiç dokunmaz.</p></details>
+      <details><summary>Hangi sağlayıcılarda çalışıyor?</summary><p>Ben Türk Telekom hattında denedim. Diğerlerinde tutan yöntemi kendisi arayıp bulur; açılmayan bir site olursa <a href="https://github.com/omeraydin00/levi-dpi/issues">yaz</a>.</p></details>
+      <details><summary>Program kapanırsa internetim kesilir mi?</summary><p>Hayır. Program kapanınca internetin eskisi gibi çalışmaya devam eder.</p></details>
+    </div>
   </section>
 
   <footer>
@@ -233,6 +388,7 @@
   (function () {
     var known = ["android", "windows", "mac"];
     var tabs = document.querySelectorAll(".tabs button");
+    var pill = document.querySelector(".tabs .pill");
 
     function detect() {
       var ua = navigator.userAgent;
@@ -243,9 +399,29 @@
       if (/Macintosh|Mac OS X/i.test(ua)) return "mac";
       return "other";
     }
+    function movePill() {
+      var on = document.querySelector('.tabs button[aria-pressed="true"]');
+      if (!on) { pill.style.opacity = 0; return; }
+      pill.style.opacity = 1;
+      pill.style.width = on.offsetWidth + "px";
+      pill.style.transform = "translateX(" + on.offsetLeft + "px)";
+    }
+
+    // Kaydırınca belirme
+    var io = "IntersectionObserver" in window
+      ? new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+        }, { rootMargin: "0px 0px -8% 0px" })
+      : null;
+    function observe() {
+      document.querySelectorAll(".reveal:not(.in)").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
+    }
+
     function show(os) {
       document.body.dataset.os = os;
       tabs.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.os === os)); });
+      movePill();
+      observe();
     }
     function fromHash() {
       var h = location.hash.slice(1);
@@ -260,6 +436,35 @@
       });
     });
     window.addEventListener("hashchange", function () { var h = fromHash(); if (h) show(h); });
+    window.addEventListener("resize", movePill);
+
+    // Düğme önizlemesi
+    var demo = document.querySelector(".demo"), power = demo.querySelector(".power");
+    var title = demo.querySelector(".state strong"), sub = demo.querySelector(".state span");
+    power.addEventListener("click", function () {
+      var on = demo.classList.toggle("on");
+      power.setAttribute("aria-pressed", String(on));
+      title.textContent = on ? "Açık" : "Kapalı";
+      sub.textContent = on ? "Bağlı" : "Açmak için dokun";
+    });
+
+    // Fareyle hafif eğim ve kartlarda ışık (yalnızca faresi olan cihazlarda)
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      var stage = document.querySelector(".stage"), tilt = stage.querySelector(".tilt");
+      stage.addEventListener("pointermove", function (e) {
+        var r = stage.getBoundingClientRect();
+        tilt.style.setProperty("--tx", ((e.clientX - r.left) / r.width - .5).toFixed(3));
+        tilt.style.setProperty("--ty", ((e.clientY - r.top) / r.height - .5).toFixed(3));
+      });
+      stage.addEventListener("pointerleave", function () { tilt.style.setProperty("--tx", 0); tilt.style.setProperty("--ty", 0); });
+      document.querySelectorAll(".card").forEach(function (c) {
+        c.addEventListener("pointermove", function (e) {
+          var r = c.getBoundingClientRect();
+          c.style.setProperty("--mx", (e.clientX - r.left) + "px");
+          c.style.setProperty("--my", (e.clientY - r.top) + "px");
+        });
+      });
+    }
   })();
 </script>
 </body>
