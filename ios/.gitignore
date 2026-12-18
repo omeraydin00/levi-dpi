@@ -1,0 +1,6 @@
+Frameworks/
+*.xcodeproj/
+LeviDPI/Info.plist
+Tunnel/Info.plist
+*.entitlements
+build/

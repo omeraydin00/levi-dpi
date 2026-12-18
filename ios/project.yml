@@ -1,0 +1,64 @@
+# Xcode projesi bu dosyadan üretilir:  brew install xcodegen && xcodegen
+# Önce kök dizinde `make ios-lib` ile Frameworks/Mobile.xcframework derlenmeli.
+#
+# Paket tüneli (Network Extension) yetkisi yalnızca ücretli Apple Developer
+# hesabında verilir. DEVELOPMENT_TEAM'e kendi takım kimliğini yaz; paket
+# kimlikleri başkasında kayıtlıysa onları da değiştir.
+name: LeviDPI
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  LeviDPI:
+    type: application
+    platform: iOS
+    sources: [LeviDPI]
+    info:
+      path: LeviDPI/Info.plist
+      properties:
+        CFBundleDisplayName: levi-dpi
+        UILaunchScreen: {}
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    entitlements:
+      path: LeviDPI/LeviDPI.entitlements
+      properties:
+        com.apple.developer.networking.networkextension: [packet-tunnel-provider]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.levidpi
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: Tunnel
+  Tunnel:
+    type: app-extension
+    platform: iOS
+    sources: [Tunnel]
+    info:
+      path: Tunnel/Info.plist
+      properties:
+        CFBundleDisplayName: levi-dpi
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
+    entitlements:
+      path: Tunnel/Tunnel.entitlements
+      properties:
+        com.apple.developer.networking.networkextension: [packet-tunnel-provider]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.levidpi.tunnel
+    dependencies:
+      # Go çekirdeği statik bir kitaplıktır; yalnızca uzantıya bağlanır.
+      - framework: Frameworks/Mobile.xcframework
+        embed: false
+      - sdk: libresolv.tbd
