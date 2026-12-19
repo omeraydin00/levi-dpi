@@ -33,6 +33,10 @@ mac:
 	sed 's/@VERSION@/$(VERSION)/' packaging/Info.plist > $(APP)/Contents/Info.plist
 	mkdir -p $(APP)/Contents/Resources
 	cp packaging/levi-dpi.icns $(APP)/Contents/Resources/levi-dpi.icns
+	# Uygulama çökerse kalan proxy ayarını geri alan temizleyici
+	GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o $(MACBUILD)/temizle-arm64 ./cmd/levi-dpi-temizle
+	GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o $(MACBUILD)/temizle-amd64 ./cmd/levi-dpi-temizle
+	lipo -create -output $(APP)/Contents/Resources/levi-dpi-temizle $(MACBUILD)/temizle-arm64 $(MACBUILD)/temizle-amd64
 	codesign --force --sign - $(APP)
 
 # Windows: komut satırı + sistem tepsisi uygulaması (cgo gerekmez)

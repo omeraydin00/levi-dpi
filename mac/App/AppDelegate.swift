@@ -31,6 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.onChange = { [weak self] on in self?.updateIcon(on) }
         updateIcon(false)
         model.turnOn()
+        Cleaner.register()
 
         // Açılışta paneli bir kez göster; yoksa uygulama açılmamış gibi durur.
         Task { @MainActor in

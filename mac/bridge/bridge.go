@@ -72,6 +72,17 @@ func LeviStop() {
 	session = nil
 }
 
+// LeviInstallCleaner, arka plandaki temizleyiciyi kurar ya da günceller.
+// Başarılıysa NULL, değilse hata metnini döner.
+//
+//export LeviInstallCleaner
+func LeviInstallCleaner(src, app *C.char) *C.char {
+	if err := desktop.InstallCleaner(C.GoString(src), C.GoString(app)); err != nil {
+		return C.CString(err.Error())
+	}
+	return nil
+}
+
 //export LeviRunning
 func LeviRunning() C.int {
 	mu.Lock()
