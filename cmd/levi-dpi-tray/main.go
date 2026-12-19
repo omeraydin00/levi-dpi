@@ -50,11 +50,25 @@ type app struct {
 }
 
 func main() {
-	// Windows'ta Discord gibi sistem proxy ayarına uymayan uygulamalar için
-	// sürücü gerekiyor; o da yönetici izni ister.
-	if shouldElevate() && relaunchAsAdmin() == nil {
+	release, ok := acquireSingle()
+	if !ok {
+		showAlreadyRunning()
 		return
 	}
+	// Windows'ta Discord gibi sistem proxy ayarına uymayan uygulamalar için
+	// sürücü gerekiyor; o da yönetici izni ister.
+	if shouldElevate() {
+		// Yönetici kopyası kilidi alabilsin.
+		release()
+		if relaunchAsAdmin() == nil {
+			return
+		}
+		if release, ok = acquireSingle(); !ok {
+			showAlreadyRunning()
+			return
+		}
+	}
+	defer release()
 	a := &app{}
 	a.openLog()
 	systray.Run(a.ready, a.exit)
@@ -223,20 +237,30 @@ func (a *app) applyAutostart(on, save bool) {
 }
 
 // watchUpdates, GitHub'da yeni sürüm olup olmadığına açılıştan kısa süre
-// sonra, sonra altı saatte bir bakar.
+// sonra, sonra altı saatte bir bakar. Bakılamazsa (bilgisayar açılırken
+// internet henüz gelmemiş olabilir) bir dakika sonra, sonra giderek
+// seyrekleşerek yeniden dener.
 func (a *app) watchUpdates() {
+	const every = 6 * time.Hour
+	retry := time.Minute
 	time.Sleep(10 * time.Second)
 	for {
+		wait := every
 		tag, err := update.Check(context.Background(), version)
 		if err != nil {
 			a.logf("yeni sürüme bakılamadı: %v", err)
-		} else if tag != "" {
-			a.mu.Lock()
-			a.newTag = tag
-			a.mu.Unlock()
-			a.render()
+			wait = retry
+			retry = min(2*retry, every)
+		} else {
+			retry = time.Minute
+			if tag != "" {
+				a.mu.Lock()
+				a.newTag = tag
+				a.mu.Unlock()
+				a.render()
+			}
 		}
-		time.Sleep(6 * time.Hour)
+		time.Sleep(wait)
 	}
 }
 
