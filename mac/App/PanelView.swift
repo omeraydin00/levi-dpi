@@ -4,7 +4,7 @@ import SwiftUI
 /// Menü çubuğu ikonuna tıklayınca açılan panel. Telefon uygulamasıyla aynı
 /// düzen (Design.swift), altında Mac'e özel iki şey: ağa açma ve çıkış.
 struct PanelView: View {
-    static let size = NSSize(width: 320, height: 592)
+    static let size = NSSize(width: 320, height: 600)
 
     @ObservedObject var model: PanelModel
     let quit: () -> Void
@@ -65,6 +65,16 @@ struct PanelView: View {
                     .toggleStyle(.switch)
                     .controlSize(.small)
                     .disabled(model.busy)
+            }
+
+            HStack {
+                Text("Mac açılınca başlat")
+                    .font(.system(size: 13))
+                Spacer()
+                Toggle("", isOn: Binding(get: { model.autostart }, set: { model.setAutostart($0) }))
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
             }
 
             if model.isOn && model.lan && !model.phoneURL.isEmpty {

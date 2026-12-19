@@ -21,6 +21,14 @@ enum Core {
         return State(running: LeviRunning() != 0, error: error, phoneURL: take(LeviPhoneURL()))
     }
 
+    /// Mac açılınca başlatmayı açar ya da kapatır; hata varsa metnini döner.
+    static func setAutostart(_ on: Bool) -> String? {
+        let app = strdup(Bundle.main.bundlePath)
+        defer { free(app) }
+        guard let raw = LeviSetAutostart(app, on ? 1 : 0) else { return nil }
+        return take(raw)
+    }
+
     static func opened() -> [String] {
         take(LeviOpened()).split(separator: "\n").map(String.init)
     }
@@ -42,16 +50,37 @@ final class PanelModel: ObservableObject {
     @Published var errorText: String?
     @Published var lan = false
     @Published var phoneURL = ""
+    @Published var autostart = false
 
     /// Açık/kapalı değişince çağrılır (menü çubuğu ikonu için).
     var onChange: ((Bool) -> Void)?
 
     private var timer: Timer?
+    private static let autostartKey = "macAcilincaBaslat"
 
     init() {
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refreshOpened() }
         }
+        setUpAutostart()
+    }
+
+    /// "Mac açılınca başlat" ilk açılışta açık gelir. Tercih uygulama
+    /// ayarlarında durur ve kayıt her açılışta ona göre yeniden yazılır:
+    /// uygulama taşınmış ya da güncellenmiş olabilir, temizleyici de eski
+    /// kopyayı silinmiş sayıp kaydı kaldırmış olabilir.
+    private func setUpAutostart() {
+        let wanted = UserDefaults.standard.object(forKey: Self.autostartKey) as? Bool ?? true
+        _ = Core.setAutostart(wanted)
+        autostart = LeviAutostart() != 0
+    }
+
+    func setAutostart(_ on: Bool) {
+        UserDefaults.standard.set(on, forKey: Self.autostartKey)
+        if let err = Core.setAutostart(on) {
+            errorText = err
+        }
+        autostart = LeviAutostart() != 0
     }
 
     func turnOn() {

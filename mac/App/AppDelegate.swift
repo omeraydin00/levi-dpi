@@ -33,6 +33,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.turnOn()
         Cleaner.register()
 
+        // Mac açılınca kendiliğinden başlatıldıysa sessiz kal.
+        if CommandLine.arguments.contains("--arka-plan") { return }
+
         // Açılışta paneli bir kez göster; yoksa uygulama açılmamış gibi durur.
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 400_000_000)

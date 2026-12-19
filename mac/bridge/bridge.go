@@ -83,6 +83,27 @@ func LeviInstallCleaner(src, app *C.char) *C.char {
 	return nil
 }
 
+// LeviAutostart, Mac açılınca başlatmanın açık olup olmadığını söyler.
+//
+//export LeviAutostart
+func LeviAutostart() C.int {
+	if desktop.Autostart() {
+		return 1
+	}
+	return 0
+}
+
+// LeviSetAutostart, Mac açılınca başlatmayı açar ya da kapatır. Başarılıysa
+// NULL, değilse hata metnini döner.
+//
+//export LeviSetAutostart
+func LeviSetAutostart(app *C.char, on C.int) *C.char {
+	if err := desktop.SetAutostart(C.GoString(app), on != 0); err != nil {
+		return C.CString(err.Error())
+	}
+	return nil
+}
+
 //export LeviRunning
 func LeviRunning() C.int {
 	mu.Lock()

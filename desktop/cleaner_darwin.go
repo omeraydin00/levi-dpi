@@ -146,7 +146,8 @@ func InstallCleaner(src, app string) error {
 }
 
 // CleanerOrphaned, uygulama silinmişse true döner. Temizleyici bu durumda
-// (geri alınacak ayar da yoksa) kendini kaldırır.
+// (geri alınacak ayar da yoksa) kendini ve açılışta başlatma kaydını
+// kaldırır.
 func CleanerOrphaned() bool {
 	p, err := cleanerFiles()
 	if err != nil {
@@ -169,6 +170,9 @@ func UninstallCleaner() {
 		return
 	}
 	os.Remove(p.plist)
+	if sp, err := startPlist(); err == nil {
+		os.Remove(sp)
+	}
 	os.Remove(p.binary)
 	os.Remove(p.appFile)
 	exec.Command("/bin/launchctl", "bootout", launchDomain()+"/"+cleanerLabel).Run()
