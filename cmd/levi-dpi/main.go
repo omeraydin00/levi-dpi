@@ -46,7 +46,6 @@ func usage() {
 seçenekler (ac ve proxy için):
   -port N        dinlenecek port (varsayılan 1923)
   -yontem AD     oto (varsayılan) ya da test çıktısındaki bir yöntem adı
-  -ag            aynı ağdaki cihazların (telefon vb.) da bağlanmasına izin ver
 `)
 }
 
@@ -55,14 +54,12 @@ func cmdRun(args []string, system bool) int {
 	fs.Usage = usage
 	port := fs.Int("port", desktop.DefaultPort, "")
 	method := fs.String("yontem", "oto", "")
-	lan := fs.Bool("ag", false, "")
 	fs.Parse(args)
 
 	logger := log.New(os.Stdout, "", log.Ltime)
 	s, err := desktop.Start(desktop.Config{
 		Port:     *port,
 		Strategy: *method,
-		LAN:      *lan,
 		System:   system,
 		Logf:     logger.Printf,
 	})
@@ -71,11 +68,6 @@ func cmdRun(args []string, system bool) int {
 		return 1
 	}
 	logger.Printf("proxy 127.0.0.1:%d üzerinde (HTTP ve SOCKS5)", s.Proxy.Port())
-	if *lan {
-		for _, ip := range desktop.LANAddrs() {
-			logger.Printf("telefondan: Wi-Fi > Proxy > Otomatik > %s", s.PACURL(ip))
-		}
-	}
 	if system {
 		logger.Printf("sistem proxy ayarı yapıldı; kapatmak için Ctrl-C")
 	}

@@ -37,7 +37,6 @@ Bazı hatlarda sağlayıcı RST yollamaz, ClientHello'yu sessizce yutar. Aynı C
 levi-dpi              # proxy + sistem ayarı, Ctrl-C ile kapanır
 levi-dpi proxy        # yalnızca proxy, sistem ayarına dokunmaz
 levi-dpi kapat        # yarıda kalmış bir çalıştırmanın ayarını geri alır
-levi-dpi -ag          # aynı Wi-Fi'daki cihazlara da açar
 ```
 
 Sistem proxy ayarını okumayan bir uygulama varsa ona proxy'yi elle göster. Chromium tabanlı uygulamalarda `--proxy-server=http://127.0.0.1:1923` bayrağı yeterli.

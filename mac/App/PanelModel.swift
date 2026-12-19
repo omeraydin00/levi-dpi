@@ -7,18 +7,17 @@ enum Core {
     struct State: Sendable {
         var running: Bool
         var error: String?
-        var phoneURL: String
     }
 
-    /// Çalışanı durdurur, isteniyorsa verilen ayarla yeniden başlatır.
-    static func apply(on: Bool, lan: Bool) -> State {
+    /// Çalışanı durdurur, isteniyorsa yeniden başlatır.
+    static func apply(on: Bool) -> State {
         LeviStop()
         var error: String?
-        if on, let raw = LeviStart(lan ? 1 : 0) {
+        if on, let raw = LeviStart() {
             error = String(cString: raw)
             free(raw)
         }
-        return State(running: LeviRunning() != 0, error: error, phoneURL: take(LeviPhoneURL()))
+        return State(running: LeviRunning() != 0, error: error)
     }
 
     /// Mac açılınca başlatmayı açar ya da kapatır; hata varsa metnini döner.
@@ -56,8 +55,6 @@ final class PanelModel: ObservableObject {
     @Published var since: Date?
     @Published var opened: [String] = []
     @Published var errorText: String?
-    @Published var lan = false
-    @Published var phoneURL = ""
     @Published var autostart = false
     /// GitHub'da daha yeni bir sürüm varsa etiketi (ör. "v0.2.2").
     @Published var newVersion: String?
@@ -118,19 +115,11 @@ final class PanelModel: ObservableObject {
         apply(on: !isOn)
     }
 
-    /// Ağa açma ayarı değişince, çalışıyorsa yeni ayarla yeniden başlatır.
-    func setLAN(_ value: Bool) {
-        guard value != lan else { return }
-        lan = value
-        if isOn { apply(on: true) }
-    }
-
     private func apply(on: Bool) {
         guard !busy else { return }
         busy = true
-        let lan = self.lan
         Task.detached(priority: .userInitiated) {
-            let state = Core.apply(on: on, lan: lan)
+            let state = Core.apply(on: on)
             await MainActor.run { self.finish(state) }
         }
     }
@@ -138,7 +127,6 @@ final class PanelModel: ObservableObject {
     private func finish(_ state: Core.State) {
         busy = false
         errorText = state.error
-        phoneURL = state.phoneURL
         if state.running != isOn {
             isOn = state.running
             since = state.running ? Date() : nil

@@ -27,7 +27,6 @@ import (
 var (
 	mu      sync.Mutex
 	session *desktop.Session
-	lan     bool
 )
 
 func init() {
@@ -45,7 +44,7 @@ func init() {
 // değilse hata metnini döner.
 //
 //export LeviStart
-func LeviStart(openToLAN C.int) *C.char {
+func LeviStart() *C.char {
 	mu.Lock()
 	defer mu.Unlock()
 	if session != nil {
@@ -53,11 +52,11 @@ func LeviStart(openToLAN C.int) *C.char {
 	}
 	// Önceki çalıştırma düzgün kapanmadıysa kalan ayarı temizle.
 	sysproxy.Disable()
-	s, err := desktop.Start(desktop.Config{LAN: openToLAN != 0, System: true})
+	s, err := desktop.Start(desktop.Config{System: true})
 	if err != nil {
 		return C.CString(err.Error())
 	}
-	session, lan = s, openToLAN != 0
+	session = s
 	return nil
 }
 
@@ -145,23 +144,6 @@ func LeviOpened() *C.char {
 	}
 	sort.Strings(sites)
 	return C.CString(strings.Join(sites, "\n"))
-}
-
-// LeviPhoneURL, aynı ağdaki telefonların otomatik proxy alanına yazılacak
-// adrestir. Ağa açık değilse boş döner.
-//
-//export LeviPhoneURL
-func LeviPhoneURL() *C.char {
-	mu.Lock()
-	defer mu.Unlock()
-	if session == nil || !lan {
-		return C.CString("")
-	}
-	ips := desktop.LANAddrs()
-	if len(ips) == 0 {
-		return C.CString("")
-	}
-	return C.CString(session.PACURL(ips[0]))
 }
 
 func main() {}

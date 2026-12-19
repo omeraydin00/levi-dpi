@@ -5,7 +5,6 @@ package desktop
 
 import (
 	"fmt"
-	"net"
 	"time"
 
 	"levi-dpi/core"
@@ -19,7 +18,6 @@ const DefaultPort = 1923
 type Config struct {
 	Port     int    // 0 ise DefaultPort
 	Strategy string // boş ya da "oto": otomatik
-	LAN      bool   // aynı ağdaki cihazlara da aç
 	System   bool   // sistem proxy ayarını yap
 	// Dial boş değilse dışarı çıkan bütün bağlantılar bununla açılır.
 	// Windows'ta derin kip, kendi bağlantılarını ayırt etmek için kullanır.
@@ -44,17 +42,13 @@ func Start(c Config) (*Session, error) {
 	if err != nil {
 		return nil, err
 	}
-	host := "127.0.0.1"
-	if c.LAN {
-		host = "0.0.0.0"
-	}
-	proxy, err := core.ListenProxy(engine, fmt.Sprintf("%s:%d", host, c.Port))
+	proxy, err := core.ListenProxy(engine, fmt.Sprintf("127.0.0.1:%d", c.Port))
 	if err != nil {
 		return nil, fmt.Errorf("port %d açılamadı: %w", c.Port, err)
 	}
 	s := &Session{Engine: engine, Proxy: proxy}
 	if c.System {
-		if err := sysproxy.Enable(s.PACURL("127.0.0.1")); err != nil {
+		if err := sysproxy.Enable(s.PACURL()); err != nil {
 			proxy.Close()
 			return nil, fmt.Errorf("sistem proxy ayarı yapılamadı: %w", err)
 		}
@@ -78,7 +72,7 @@ func (s *Session) watch(logf func(string, ...any)) {
 		case <-s.done:
 			return
 		case <-t.C:
-			added, fixed, err := sysproxy.Refresh(s.PACURL("127.0.0.1"))
+			added, fixed, err := sysproxy.Refresh(s.PACURL())
 			if logf == nil {
 				continue
 			}
@@ -95,9 +89,9 @@ func (s *Session) watch(logf func(string, ...any)) {
 	}
 }
 
-// PACURL, verilen adresten erişilen otomatik proxy dosyasının adresidir.
-func (s *Session) PACURL(host string) string {
-	return fmt.Sprintf("http://%s:%d/proxy.pac", host, s.Proxy.Port())
+// PACURL, otomatik proxy dosyasının adresidir.
+func (s *Session) PACURL() string {
+	return fmt.Sprintf("http://127.0.0.1:%d/proxy.pac", s.Proxy.Port())
 }
 
 // Stop, sistem ayarını geri alır ve proxy'yi kapatır.
@@ -111,22 +105,4 @@ func (s *Session) Stop() error {
 	}
 	s.Proxy.Close()
 	return err
-}
-
-// LANAddrs, bu bilgisayarın yerel ağdaki IPv4 adreslerini döner.
-func LANAddrs() []string {
-	var out []string
-	addrs, _ := net.InterfaceAddrs()
-	for _, a := range addrs {
-		ipn, ok := a.(*net.IPNet)
-		if !ok {
-			continue
-		}
-		ip := ipn.IP.To4()
-		if ip == nil || !ip.IsPrivate() {
-			continue
-		}
-		out = append(out, ip.String())
-	}
-	return out
 }

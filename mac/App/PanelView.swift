@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Menü çubuğu ikonuna tıklayınca açılan panel. Telefon uygulamasıyla aynı
-/// düzen (Design.swift), altında Mac'e özel iki şey: ağa açma ve çıkış.
+/// düzen (Design.swift), altında Mac'e özel iki şey: açılışta başlatma ve çıkış.
 struct PanelView: View {
     static let size = NSSize(width: 320, height: 600)
 
@@ -57,17 +57,6 @@ struct PanelView: View {
     private var footer: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Aynı Wi-Fi'daki telefonlara da aç")
-                    .font(.system(size: 13))
-                Spacer()
-                Toggle("", isOn: Binding(get: { model.lan }, set: { model.setLAN($0) }))
-                    .labelsHidden()
-                    .toggleStyle(.switch)
-                    .controlSize(.small)
-                    .disabled(model.busy)
-            }
-
-            HStack {
                 Text("Mac açılınca başlat")
                     .font(.system(size: 13))
                 Spacer()
@@ -75,31 +64,6 @@ struct PanelView: View {
                     .labelsHidden()
                     .toggleStyle(.switch)
                     .controlSize(.small)
-            }
-
-            if model.isOn && model.lan && !model.phoneURL.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Telefonda Wi-Fi > Proxy > Otomatik alanına yaz:")
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                    HStack {
-                        Text(model.phoneURL)
-                            .font(.system(size: 11.5, design: .monospaced))
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                            .textSelection(.enabled)
-                        Spacer()
-                        Button {
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(model.phoneURL, forType: .string)
-                        } label: {
-                            Image(systemName: "doc.on.doc")
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
-                        .help("Kopyala")
-                    }
-                }
             }
 
             HStack {

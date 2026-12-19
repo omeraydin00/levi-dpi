@@ -30,7 +30,6 @@ type app struct {
 	session *desktop.Session
 	deep    *divert.Runner
 	deepErr string
-	lan     bool
 	lastErr string
 	logPath string
 	logger  *log.Logger
@@ -43,8 +42,6 @@ type app struct {
 	mDeep   *systray.MenuItem
 	mAdmin  *systray.MenuItem
 	mToggle *systray.MenuItem
-	mLAN    *systray.MenuItem
-	mAddr   *systray.MenuItem
 	mStart  *systray.MenuItem
 	mUpdate *systray.MenuItem
 }
@@ -105,10 +102,6 @@ func (a *app) ready() {
 	a.mAdmin.Hide()
 	a.mToggle = systray.AddMenuItem("Aç", "")
 	systray.AddSeparator()
-	a.mLAN = systray.AddMenuItemCheckbox("Aynı Wi-Fi'daki telefonlara da aç", "", false)
-	a.mAddr = systray.AddMenuItem("", "")
-	a.mAddr.Disable()
-	a.mAddr.Hide()
 	a.mStart = systray.AddMenuItemCheckbox("Windows açılınca başlat", "", false)
 	if runtime.GOOS != "windows" {
 		a.mStart.Hide()
@@ -139,16 +132,6 @@ func (a *app) ready() {
 				if on {
 					a.stop()
 				} else {
-					a.start()
-				}
-				a.render()
-			case <-a.mLAN.ClickedCh:
-				a.mu.Lock()
-				a.lan = !a.lan
-				on := a.session != nil
-				a.mu.Unlock()
-				if on {
-					a.stop()
 					a.start()
 				}
 				a.render()
@@ -274,7 +257,7 @@ func (a *app) start() {
 	if a.session != nil {
 		return
 	}
-	s, err := desktop.Start(desktop.Config{LAN: a.lan, System: true, Dial: divert.Dial, Logf: a.logf})
+	s, err := desktop.Start(desktop.Config{System: true, Dial: divert.Dial, Logf: a.logf})
 	if err != nil {
 		a.lastErr = err.Error()
 		a.logf("açılamadı: %v", err)
@@ -315,11 +298,6 @@ func (a *app) render() {
 	defer a.mu.Unlock()
 	on := a.session != nil
 	setIcon(on)
-	if a.lan {
-		a.mLAN.Check()
-	} else {
-		a.mLAN.Uncheck()
-	}
 	if a.autostart {
 		a.mStart.Check()
 	} else {
@@ -363,14 +341,6 @@ func (a *app) render() {
 		a.mDeep.Show()
 		a.mAdmin.Hide()
 	}
-	if on && a.lan {
-		if ips := desktop.LANAddrs(); len(ips) > 0 {
-			a.mAddr.SetTitle("Telefonda otomatik proxy: " + a.session.PACURL(ips[0]))
-			a.mAddr.Show()
-			return
-		}
-	}
-	a.mAddr.Hide()
 }
 
 var iconState = -1

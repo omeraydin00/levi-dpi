@@ -310,8 +310,7 @@ func (p *Proxy) local(c net.Conn, req *http.Request) bool {
 	req.Body.Close()
 	switch req.URL.Path {
 	case "/proxy.pac":
-		// PAC'ta proxy adresi, isteğin geldiği adrestir: aynı ağdaki bir
-		// telefon bu dosyayı bilgisayarın IP'siyle ister.
+		// PAC'ta proxy adresi, isteğin geldiği adrestir.
 		host := req.Host
 		if host == "" {
 			host = p.ln.Addr().String()
