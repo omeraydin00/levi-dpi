@@ -34,7 +34,10 @@ func TestRecoverWith(t *testing.T) {
 // İki süreç aynı anda ayara dokunamamalı: ikinci kilit, birincisi
 // bırakılana kadar beklemeli.
 func TestLockExclusive(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	dir := t.TempDir()
+	t.Setenv("HOME", dir)
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	t.Setenv("AppData", dir)
 	unlock := lock()
 	var mu sync.Mutex
 	got := false
