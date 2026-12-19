@@ -51,3 +51,7 @@ func logDir() string {
 func openFile(path string) {
 	exec.Command("notepad.exe", path).Start()
 }
+
+func openURL(url string) {
+	exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", url).Start()
+}

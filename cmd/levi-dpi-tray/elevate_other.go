@@ -22,3 +22,5 @@ func logDir() string {
 }
 
 func openFile(path string) { exec.Command("open", path).Start() }
+
+func openURL(url string) { exec.Command("open", url).Start() }

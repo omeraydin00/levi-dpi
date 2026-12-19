@@ -43,7 +43,7 @@ mac:
 windows:
 	mkdir -p dist
 	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o dist/levi-dpi-cli.exe ./cmd/levi-dpi
-	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H=windowsgui" -o dist/levi-dpi.exe ./cmd/levi-dpi-tray
+	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H=windowsgui -X main.version=$(VERSION)" -o dist/levi-dpi.exe ./cmd/levi-dpi-tray
 
 clean:
 	rm -rf dist bin build

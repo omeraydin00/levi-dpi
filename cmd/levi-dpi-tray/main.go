@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"os"
@@ -18,7 +19,11 @@ import (
 	"levi-dpi/desktop"
 	"levi-dpi/divert"
 	"levi-dpi/sysproxy"
+	"levi-dpi/update"
 )
+
+// version, derlemede Makefile'daki VERSION ile doldurulur.
+var version = "dev"
 
 type app struct {
 	mu      sync.Mutex
@@ -29,6 +34,10 @@ type app struct {
 	lastErr string
 	logPath string
 	logger  *log.Logger
+	// autostart, Windows açılınca başlatma görevinin durumu. Her çizimde
+	// schtasks çalıştırmamak için burada tutulur.
+	autostart bool
+	newTag    string
 
 	mStatus *systray.MenuItem
 	mDeep   *systray.MenuItem
@@ -36,6 +45,8 @@ type app struct {
 	mToggle *systray.MenuItem
 	mLAN    *systray.MenuItem
 	mAddr   *systray.MenuItem
+	mStart  *systray.MenuItem
+	mUpdate *systray.MenuItem
 }
 
 func main() {
@@ -84,14 +95,22 @@ func (a *app) ready() {
 	a.mAddr = systray.AddMenuItem("", "")
 	a.mAddr.Disable()
 	a.mAddr.Hide()
+	a.mStart = systray.AddMenuItemCheckbox("Windows açılınca başlat", "", false)
+	if runtime.GOOS != "windows" {
+		a.mStart.Hide()
+	}
 	systray.AddSeparator()
+	a.mUpdate = systray.AddMenuItem("", "")
+	a.mUpdate.Hide()
 	mLog := systray.AddMenuItem("Günlüğü aç", "")
 	mQuit := systray.AddMenuItem("Çıkış", "")
 
 	// Önceki çalıştırma düzgün kapanmadıysa kalan ayarı temizle.
 	sysproxy.Disable()
 	a.start()
+	a.setUpAutostart()
 	a.render()
+	go a.watchUpdates()
 
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
@@ -130,6 +149,14 @@ func (a *app) ready() {
 				}
 				systray.Quit()
 				return
+			case <-a.mStart.ClickedCh:
+				a.mu.Lock()
+				want := !a.autostart
+				a.mu.Unlock()
+				a.applyAutostart(want, true)
+				a.render()
+			case <-a.mUpdate.ClickedCh:
+				openURL(update.Page)
 			case <-mLog.ClickedCh:
 				openFile(a.logPath)
 			case <-tick.C:
@@ -146,6 +173,71 @@ func (a *app) ready() {
 			}
 		}
 	}()
+}
+
+// autostartPref, kullanıcının "açılınca başlat" tercihini okur; ilk
+// çalıştırmada açıktır.
+func autostartPref() bool {
+	b, err := os.ReadFile(filepath.Join(logDir(), "acilista-baslat"))
+	return err != nil || string(b) != "0"
+}
+
+func saveAutostartPref(on bool) {
+	v := "0"
+	if on {
+		v = "1"
+	}
+	os.WriteFile(filepath.Join(logDir(), "acilista-baslat"), []byte(v), 0o644)
+}
+
+// setUpAutostart, açılışta tercihi uygular. Görev her seferinde yeniden
+// yazılır; program taşınmış olabilir. Görevi kurmak yönetici izni ister.
+func (a *app) setUpAutostart() {
+	if runtime.GOOS != "windows" {
+		return
+	}
+	if divert.IsAdmin() {
+		a.applyAutostart(autostartPref(), false)
+		return
+	}
+	a.mu.Lock()
+	a.autostart = desktop.Autostart()
+	a.mu.Unlock()
+}
+
+func (a *app) applyAutostart(on, save bool) {
+	if save {
+		saveAutostartPref(on)
+	}
+	exe, err := os.Executable()
+	if err == nil {
+		err = desktop.SetAutostart(exe, on)
+	}
+	if err != nil {
+		a.logf("açılışta başlatma ayarlanamadı: %v", err)
+	}
+	state := desktop.Autostart()
+	a.mu.Lock()
+	a.autostart = state
+	a.mu.Unlock()
+}
+
+// watchUpdates, GitHub'da yeni sürüm olup olmadığına açılıştan kısa süre
+// sonra, sonra altı saatte bir bakar.
+func (a *app) watchUpdates() {
+	time.Sleep(10 * time.Second)
+	for {
+		tag, err := update.Check(context.Background(), version)
+		if err != nil {
+			a.logf("yeni sürüme bakılamadı: %v", err)
+		} else if tag != "" {
+			a.mu.Lock()
+			a.newTag = tag
+			a.mu.Unlock()
+			a.render()
+		}
+		time.Sleep(6 * time.Hour)
+	}
 }
 
 func (a *app) exit() {
@@ -203,6 +295,15 @@ func (a *app) render() {
 		a.mLAN.Check()
 	} else {
 		a.mLAN.Uncheck()
+	}
+	if a.autostart {
+		a.mStart.Check()
+	} else {
+		a.mStart.Uncheck()
+	}
+	if a.newTag != "" {
+		a.mUpdate.SetTitle("Yeni sürüm var: " + a.newTag + ", indirmek için tıkla")
+		a.mUpdate.Show()
 	}
 	switch {
 	case on:
