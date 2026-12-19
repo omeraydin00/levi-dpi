@@ -13,19 +13,28 @@ import (
 // birkaç on milisaniyede gelir.
 const rstWindow = 3 * time.Second
 
+// stallSends, aynı ClientHello'nun kaçıncı gönderilişinde bağlantının
+// sessizce engellendiğine karar verildiğidir. Bazı hatlarda sağlayıcı RST
+// yollamaz, paketleri yutar; Windows da aynı paketi yaklaşık 0,6 saniye
+// içinde iki kez yeniden gönderir.
+const stallSends = 3
+
 type helloKey struct {
 	remote netip.Addr
 	port   uint16 // uygulamanın yerel portu
 }
 
 type helloSeen struct {
-	at   time.Time
-	name string
+	at    time.Time
+	name  string
+	seq   uint32 // ClientHello'nun TCP sıra numarası
+	sends int    // aynı paketin kaç kez gönderildiği
 }
 
-// learner, motora çevrilmeyen bağlantılarda ClientHello'yu ve hemen
-// ardından gelen RST'yi izler. Böylece DNS'i engellenmemiş ama bağlantısı
-// kesilen siteler de bulunur.
+// learner, motora çevrilmeyen bağlantılarda ClientHello'yu, hemen ardından
+// gelen RST'yi ve yanıtsız kalıp yeniden gönderilen ClientHello'ları izler.
+// Böylece DNS'i engellenmemiş ama bağlantısı kesilen ya da sessizce yutulan
+// siteler de bulunur.
 type learner struct {
 	mu     sync.Mutex
 	hellos map[helloKey]helloSeen
@@ -36,7 +45,10 @@ func newLearner() *learner {
 	return &learner{hellos: make(map[helloKey]helloSeen), now: time.Now}
 }
 
-func (l *learner) hello(remote netip.Addr, port uint16, data []byte) {
+// hello, uygulamadan çıkan bir ClientHello görüldüğünde çağrılır. Aynı paket
+// yanıt alamadan stallSends kez gönderildiyse stalled=true ve (biliniyorsa)
+// sitenin adı döner.
+func (l *learner) hello(remote netip.Addr, port uint16, seq uint32, data []byte) (name string, stalled bool) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	now := l.now()
@@ -47,7 +59,22 @@ func (l *learner) hello(remote netip.Addr, port uint16, data []byte) {
 			}
 		}
 	}
-	l.hellos[helloKey{remote.Unmap(), port}] = helloSeen{at: now, name: sniFromPrefix(data)}
+	k := helloKey{remote.Unmap(), port}
+	h, ok := l.hellos[k]
+	if !ok || h.seq != seq {
+		h = helloSeen{name: sniFromPrefix(data), seq: seq}
+	}
+	h.at = now
+	// Geniş filtrede ClientHello olmayan veri de gelir; onlar sayılmaz.
+	if len(data) > 5 && data[0] == 0x16 && data[5] == 0x01 {
+		h.sends++
+	}
+	if h.sends >= stallSends {
+		delete(l.hellos, k)
+		return h.name, true
+	}
+	l.hellos[k] = h
+	return "", false
 }
 
 // rst, bir RST geldiğinde çağrılır. Aynı bağlantıda kısa süre önce

@@ -134,6 +134,34 @@ func (p packet) tcpFlags() byte {
 
 func (p packet) payload() []byte { return p.b[p.data:] }
 
+// tcpSeq, TCP sıra numarasıdır.
+func (p packet) tcpSeq() uint32 { return binary.BigEndian.Uint32(p.b[p.l4+4:]) }
+
+// rstReply, bu TCP paketine karşı uçtan gelmiş gibi görünen bir RST kurar.
+// Sıra numarası, paketi gönderenin beklediği numaradır; yoksa Windows RST'yi
+// kabul etmez. Sağlama toplamları sıfırdır, gönderirken hesaplanır.
+func (p packet) rstReply() []byte {
+	const tcpHeader = 20
+	out := make([]byte, p.l4+tcpHeader)
+	copy(out, p.b[:p.l4])
+	if p.v6 {
+		binary.BigEndian.PutUint16(out[4:6], tcpHeader)
+	} else {
+		binary.BigEndian.PutUint16(out[2:4], uint16(len(out)))
+		out[10], out[11] = 0, 0
+	}
+	r := packet{b: out, v6: p.v6, proto: protoTCP, l4: p.l4, data: len(out)}
+	r.swapIPs()
+	r.setSrcPort(p.dstPort())
+	r.setDstPort(p.srcPort())
+	t := out[p.l4:]
+	copy(t[4:8], p.b[p.l4+8:p.l4+12])
+	binary.BigEndian.PutUint32(t[8:12], p.tcpSeq()+uint32(len(p.payload())))
+	t[12] = tcpHeader / 4 << 4
+	t[13] = tcpRST | tcpACK
+	return out
+}
+
 // withUDPPayload, aynı IP ve UDP başlıklarıyla ama yeni veriyle bir paket
 // kurar. Uzunluk alanları güncellenir, sağlama toplamları sıfırlanır.
 func (p packet) withUDPPayload(data []byte) []byte {

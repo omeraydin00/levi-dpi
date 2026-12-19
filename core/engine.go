@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/netip"
@@ -51,6 +52,7 @@ type Engine struct {
 
 	mu      sync.Mutex
 	learned map[string]int
+	blocked map[string]bool
 }
 
 // NewEngine, verilen ayarlarla bir Engine kurar.
@@ -68,6 +70,7 @@ func NewEngine(o Options) (*Engine, error) {
 		dial:     o.Dial,
 		logf:     o.Logf,
 		learned:  make(map[string]int),
+		blocked:  make(map[string]bool),
 	}
 	e.lookup = e.Resolver.LookupIP
 	if o.Strategy != "" && o.Strategy != "oto" {
@@ -305,6 +308,7 @@ func (e *Engine) Relay(client, up net.Conn, redial func(context.Context) (net.Co
 	key := learnKey(name)
 	order := e.order(key)
 	reason := "hiçbir yöntem tutmadı"
+	var tried []string
 	for n, idx := range order {
 		s := e.ladder[idx]
 		final := n == len(order)-1
@@ -324,19 +328,24 @@ func (e *Engine) Relay(client, up net.Conn, redial func(context.Context) (net.Co
 			wait = finalTimeout
 		}
 		var u firstRead
+		began, result := time.Now(), "yanıtsız"
 		if err := s.send(up, first); err == nil {
 			t := time.NewTimer(wait)
 			select {
 			case u = <-uFirst:
+				result = "kesildi"
 			case <-t.C:
 			}
 			t.Stop()
+		} else {
+			result = "gönderilemedi"
 		}
 		ok := len(u.buf) > 0
 		// Yöntem uygulanmışken gelen TLS uyarısı, sunucunun bu biçimi
 		// kabul etmediğini gösterir; sıradakine geç.
 		if ok && !final && !s.plain() && u.buf[0] == 0x15 {
 			ok = false
+			result = "TLS uyarısı"
 		}
 		if ok {
 			e.learn(key, name, idx)
@@ -348,6 +357,7 @@ func (e *Engine) Relay(client, up net.Conn, redial func(context.Context) (net.Co
 			pipe(client, up, nil, nil)
 			return
 		}
+		tried = append(tried, fmt.Sprintf("%s %s %.1f sn", s.Name, result, time.Since(began).Seconds()))
 		up.Close()
 		up = nil
 	}
@@ -357,6 +367,9 @@ func (e *Engine) Relay(client, up net.Conn, redial func(context.Context) (net.Co
 	client.Close()
 	if hint != "" && hint != name {
 		name += " (" + hint + ")"
+	}
+	if len(tried) > 0 {
+		reason += " [" + strings.Join(tried, ", ") + "]"
 	}
 	e.logf("%s: %s", name, reason)
 }
@@ -392,12 +405,26 @@ func learnKey(name string) string {
 	return name
 }
 
+// MarkBlocked, engelli olduğu başka yoldan anlaşılmış bir siteyi bildirir.
+// Motor bu sitede düz bağlantıyı başta değil en sonda dener; böylece
+// sessizce yutulan bağlantıda attemptTimeout kadar beklenmez.
+func (e *Engine) MarkBlocked(name string) {
+	if key := learnKey(name); key != "" {
+		e.mu.Lock()
+		e.blocked[key] = true
+		e.mu.Unlock()
+	}
+}
+
 // order, bir site için yöntemlerin deneneceği sırayı verir: önce daha önce
-// tutan yöntem, sonra kalanlar.
+// tutan yöntem, sonra kalanlar. Engelli olduğu bilinen sitede düz bağlantı
+// en sondadır.
 func (e *Engine) order(key string) []int {
 	e.mu.Lock()
 	k, ok := e.learned[key]
+	blocked := e.blocked[key]
 	e.mu.Unlock()
+	var last []int
 	out := make([]int, 0, len(e.ladder))
 	if ok && k < len(e.ladder) {
 		out = append(out, k)
@@ -406,9 +433,13 @@ func (e *Engine) order(key string) []int {
 		if ok && i == k {
 			continue
 		}
+		if blocked && e.ladder[i].plain() {
+			last = append(last, i)
+			continue
+		}
 		out = append(out, i)
 	}
-	return out
+	return append(out, last...)
 }
 
 func (e *Engine) learn(key, name string, idx int) {
@@ -418,6 +449,7 @@ func (e *Engine) learn(key, name string, idx int) {
 	case e.ladder[idx].plain() && len(e.ladder) > 1:
 		// Düz bağlantı tuttuysa kayıt gerekmez; eski kayıt varsa sil.
 		delete(e.learned, key)
+		delete(e.blocked, key)
 	default:
 		e.learned[key] = idx
 	}

@@ -225,8 +225,11 @@ func (r *Runner) fixDNS(h *handle, pkt []byte, addr address) {
 	if !poisoned && !r.names.has(name) {
 		return
 	}
-	if poisoned && r.names.add(name) {
-		r.logf("%s engelli (DNS), uygulamalar için yönlendiriliyor", core.SiteKey(name))
+	if poisoned {
+		r.engine.MarkBlocked(name)
+		if r.names.add(name) {
+			r.logf("%s engelli (DNS), uygulamalar için yönlendiriliyor", core.SiteKey(name))
+		}
 	}
 	q, err := queryFor(resp)
 	if err != nil {
@@ -263,8 +266,14 @@ func (r *Runner) sniffLoop(h *handle) {
 			continue
 		}
 		if addr.outbound() {
-			if !r.set.has(p.dstIP()) {
-				r.learn.hello(p.dstIP(), p.srcPort(), p.payload())
+			// Çevrilen bağlantılar buraya gelmez. Adres listeye girmeden
+			// açılmış bağlantılar gelir; onlar da takılabilir.
+			name, stalled := r.learn.hello(p.dstIP(), p.srcPort(), p.tcpSeq(), p.payload())
+			if stalled {
+				r.block(name, p.dstIP(), "yanıtsız kaldı")
+				// Uygulama zaman aşımını beklemeden yeniden bağlansın; yeni
+				// bağlantı motora çevrilir.
+				r.resetApp(p, addr)
 			}
 			continue
 		}
@@ -276,17 +285,57 @@ func (r *Runner) sniffLoop(h *handle) {
 		if !blocked {
 			continue
 		}
-		site := remote.String()
-		if name != "" {
-			site = core.SiteKey(name)
-			if r.names.add(name) {
-				// Önbellekteki IPv6 yanıtları da atılsın; uygulama IPv4'e
-				// dönsün.
-				flushDNS()
-			}
+		r.block(name, remote, "kesildi")
+	}
+}
+
+// block, engelli olduğu anlaşılan siteyi ve adresini yönlendirmeye alır.
+func (r *Runner) block(name string, remote netip.Addr, why string) {
+	site := remote.String()
+	if name != "" {
+		site = core.SiteKey(name)
+		r.engine.MarkBlocked(name)
+		if r.names.add(name) {
+			// Önbellekteki IPv6 yanıtları da atılsın; uygulama IPv4'e
+			// dönsün.
+			flushDNS()
 		}
-		r.logf("%s bağlantısı kesildi, uygulamalar için yönlendiriliyor", site)
-		r.addBlocked(remote)
+	}
+	if r.set.has(remote) {
+		return
+	}
+	r.logf("%s bağlantısı %s, uygulamalar için yönlendiriliyor", site, why)
+	r.addBlocked(remote)
+	if name != "" {
+		go r.addSiblings(name)
+	}
+}
+
+// addSiblings, adın öbür adreslerini de yönlendirmeye alır. Yoksa uygulama
+// her yeni adreste bir kez daha takılırdı.
+func (r *Runner) addSiblings(name string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	ips, err := r.engine.Resolver.LookupIP(ctx, name)
+	if err != nil {
+		r.logf("%s adresleri alınamadı: %v", name, err)
+		return
+	}
+	r.addBlocked(ips...)
+}
+
+// resetApp, uygulamanın takılmış bağlantısını sunucudan RST gelmiş gibi
+// kapatır. İzleme tutamacı paket gönderemediği için yönlendirme tutamacı
+// kullanılır.
+func (r *Runner) resetApp(p packet, addr address) {
+	addr.setOutbound(false)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.closed || r.redir == nil {
+		return
+	}
+	if err := r.redir.sendPacket(p.rstReply(), &addr); err != nil {
+		r.logf("takılan bağlantı kapatılamadı: %v", err)
 	}
 }
 

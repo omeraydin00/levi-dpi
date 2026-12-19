@@ -418,3 +418,36 @@ func TestServerSpeaksFirst(t *testing.T) {
 	}
 	a.Close()
 }
+
+// Engelli olduğu bildirilen sitede düz bağlantı hiç denenmeden sıradaki
+// yöntem tutmalı; başka sitelerin sırası değişmemeli.
+func TestMarkBlockedSkipsPlain(t *testing.T) {
+	cert, pool := testCert(t, "www.engelli.test")
+	addr, resets := censoredServer(t, cert, "engelli.test")
+	e, _ := testEngine(t, addr, "")
+	e.MarkBlocked("gateway.engelli.test")
+
+	if got := e.order(learnKey("www.engelli.test")); len(got) != len(e.ladder) || got[len(got)-1] != 0 {
+		t.Fatalf("düz bağlantı sonda olmalı: %v", got)
+	}
+	if got := e.order("baska.test"); got[0] != 0 {
+		t.Fatalf("başka sitede düz bağlantı başta olmalı: %v", got)
+	}
+
+	p, err := ListenProxy(e, "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	if _, err := get(t, "http://"+p.Addr().String(), pool, "https://www.engelli.test/"); err != nil {
+		t.Fatal(err)
+	}
+	if n := resets.Load(); n != 0 {
+		t.Fatalf("düz bağlantı denendi (%d kesinti)", n)
+	}
+	// Düz bağlantı tuttuysa site artık engelli sayılmaz.
+	e.learn("engelli.test", "www.engelli.test", 0)
+	if got := e.order("engelli.test"); got[0] != 0 {
+		t.Fatalf("engel kalkınca düz bağlantı başa dönmeli: %v", got)
+	}
+}

@@ -27,7 +27,9 @@ Mac'te PAC'ı okumayan programlar (Discord'un kurucusu gibi) için HTTP ve HTTPS
 
 Mac'te açılışta başlatma bir kullanıcı LaunchAgent'ıdır (`open … --args --arka-plan`). Windows'ta ise en yüksek yetkiyle çalışan bir zamanlanmış görevdir; bu sayede her açılışta yönetici onayı sorulmaz. Görev pilde de çalışacak biçimde kurulur. İki uygulama da altı saatte bir GitHub'daki son sürüme bakar; yeni sürüm varsa yalnızca indirme sayfasını gösterir, kendi kendine bir şey indirmez.
 
-Windows'ta Discord istemcisi sistem proxy'sine uymadığı için yönetici izniyle bir de derin kip açılır (`divert/`). [WinDivert](https://github.com/basil00/WinDivert) ile sağlayıcının DNS yanıtları izlenir; engel sayfası dönen adlar DoH ile yeniden çözülür ve yanıtta yalnızca IPv4 adresleri bırakılır. Bu adreslere ya da bağlantısı RST ile kesilen adreslere giden 443 bağlantıları, WinDivert'in streamdump örneğindeki gibi yansıtılarak aynı motora verilir. Motorun kendi bağlantıları TTL 117 ile işaretlenir, filtreler onları yakalamaz. Diğer trafiğe dokunulmaz.
+Windows'ta Discord penceresi sistem proxy'sini kullanıyor, ama güncelleyicisi doğrudan bağlanıyor. Proxy'ye uymayan bu tür bağlantılar için yönetici izniyle bir de derin kip açılır (`divert/`). [WinDivert](https://github.com/basil00/WinDivert) ile sağlayıcının DNS yanıtları izlenir; engel sayfası dönen adlar DoH ile yeniden çözülür ve yanıtta yalnızca IPv4 adresleri bırakılır. Bu adreslere, bağlantısı RST ile kesilen ya da yanıtsız kalan adreslere giden 443 bağlantıları, WinDivert'in streamdump örneğindeki gibi yansıtılarak aynı motora verilir. Motorun kendi bağlantıları TTL 117 ile işaretlenir, filtreler onları yakalamaz. Diğer trafiğe dokunulmaz.
+
+Bazı hatlarda sağlayıcı RST yollamaz, ClientHello'yu sessizce yutar. Aynı ClientHello üçüncü kez gönderilirse (yaklaşık 0,6 saniye) site engelli sayılır, adın bütün IPv4 adresleri yönlendirmeye alınır ve takılan bağlantı uygulamaya RST verilerek kapatılır; uygulama yeniden bağlandığında motordan geçer. Motor, engelli olduğu bilinen sitede düz bağlantıyı en son dener.
 
 ### Komut satırı
 
@@ -46,7 +48,7 @@ Sistem proxy ayarını okumayan bir uygulama varsa ona proxy'yi elle göster. Ch
 |---|---|
 | macOS | Türk Telekom hattında denendi: tarayıcıda Discord'a giriş ve sesli sohbet çalışıyor |
 | Android | Emülatörde (Android 15) ve bir Samsung telefonda denendi: Discord'a giriş ve uygulama içinden Discord kurulumu çalışıyor, sesli sohbet henüz denenmedi |
-| Windows | Tepsi uygulaması gerçek bir bilgisayarda açıldı, Discord uygulaması için derin kip henüz denenmedi |
+| Windows | Windows 11'de denendi: Discord uygulaması derin kiple sıfırdan ve bilgisayar yeniden başlatıldıktan sonra açılıyor |
 
 Bilinen eksikler:
 

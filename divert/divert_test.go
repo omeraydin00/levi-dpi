@@ -352,7 +352,7 @@ func TestLearner(t *testing.T) {
 	l.now = func() time.Time { return now }
 	hello := captureHello(t, "discord.com")
 
-	l.hello(serverIP, 50000, hello)
+	l.hello(serverIP, 50000, 1, hello)
 	now = now.Add(20 * time.Millisecond)
 	if name, ok := l.rst(serverIP, 50000); !ok || name != "discord.com" {
 		t.Fatalf("hemen gelen RST engel sayılmalı: %q %v", name, ok)
@@ -360,7 +360,7 @@ func TestLearner(t *testing.T) {
 	if _, ok := l.rst(serverIP, 50000); ok {
 		t.Fatal("aynı bağlantı ikinci kez sayılmamalı")
 	}
-	l.hello(serverIP, 50001, hello)
+	l.hello(serverIP, 50001, 1, hello)
 	now = now.Add(rstWindow + time.Second)
 	if _, ok := l.rst(serverIP, 50001); ok {
 		t.Fatal("geç gelen RST engel sayılmamalı")
@@ -377,5 +377,61 @@ func TestNameSet(t *testing.T) {
 	}
 	if !s.has("discord.gg") || !s.has("media.discord.gg") || s.has("discord.com") {
 		t.Fatal("site eşleşmesi yanlış")
+	}
+}
+
+// Sağlayıcı RST yollamadan paketleri yutuyorsa Windows aynı ClientHello'yu
+// yeniden gönderir; üçüncüsünde site engelli sayılır.
+func TestLearnerStall(t *testing.T) {
+	l := newLearner()
+	hello := captureHello(t, "discord.com")
+
+	for i := 1; i < stallSends; i++ {
+		if _, stalled := l.hello(serverIP, 50000, 7, hello); stalled {
+			t.Fatalf("%d. gönderimde erken karar", i)
+		}
+	}
+	if name, stalled := l.hello(serverIP, 50000, 7, hello); !stalled || name != "discord.com" {
+		t.Fatalf("yanıtsız bağlantı engel sayılmalı: %q %v", name, stalled)
+	}
+	// Farklı sıra numarası yeni bir pakettir (ör. HelloRetryRequest sonrası
+	// ikinci ClientHello), yeniden gönderim değildir.
+	for seq := uint32(1); seq < 10; seq++ {
+		if _, stalled := l.hello(serverIP, 50001, seq, hello); stalled {
+			t.Fatal("farklı paketler yeniden gönderim sayıldı")
+		}
+	}
+	// ClientHello olmayan verinin yeniden gönderimi engel değildir.
+	for i := 0; i < 2*stallSends; i++ {
+		if _, stalled := l.hello(serverIP, 50002, 7, []byte{0x17, 3, 3, 0, 9, 1, 2, 3}); stalled {
+			t.Fatal("uygulama verisi engel sayıldı")
+		}
+	}
+}
+
+func TestRSTReply(t *testing.T) {
+	b := tcp4(appIP, serverIP, 50000, 443, tcpACK, []byte("merhaba"))
+	binary.BigEndian.PutUint32(b[24:], 1000) // sıra
+	binary.BigEndian.PutUint32(b[28:], 2000) // beklenen
+	p, ok := parse(b)
+	if !ok {
+		t.Fatal("paket çözülemedi")
+	}
+	before := string(b)
+	r, ok := parse(p.rstReply())
+	if !ok {
+		t.Fatal("RST çözülemedi")
+	}
+	if string(b) != before {
+		t.Fatal("asıl paket değişti")
+	}
+	if r.srcIP() != serverIP || r.dstIP() != appIP || r.srcPort() != 443 || r.dstPort() != 50000 {
+		t.Fatalf("adresler: %v:%d -> %v:%d", r.srcIP(), r.srcPort(), r.dstIP(), r.dstPort())
+	}
+	if r.tcpFlags() != tcpRST|tcpACK || len(r.payload()) != 0 {
+		t.Fatalf("bayrak %x, veri %d", r.tcpFlags(), len(r.payload()))
+	}
+	if r.tcpSeq() != 2000 || binary.BigEndian.Uint32(r.b[r.l4+8:]) != 1007 {
+		t.Fatalf("sıra %d, onay %d", r.tcpSeq(), binary.BigEndian.Uint32(r.b[r.l4+8:]))
 	}
 }
