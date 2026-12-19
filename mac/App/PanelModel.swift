@@ -29,6 +29,14 @@ enum Core {
         return take(raw)
     }
 
+    /// Daha yeni bir sürüm varsa etiketini döner. Ağ isteği yapar.
+    static func checkUpdate(current: String) -> String? {
+        let cur = strdup(current)
+        defer { free(cur) }
+        let tag = take(LeviCheckUpdate(cur))
+        return tag.isEmpty ? nil : tag
+    }
+
     static func opened() -> [String] {
         take(LeviOpened()).split(separator: "\n").map(String.init)
     }
@@ -51,11 +59,14 @@ final class PanelModel: ObservableObject {
     @Published var lan = false
     @Published var phoneURL = ""
     @Published var autostart = false
+    /// GitHub'da daha yeni bir sürüm varsa etiketi (ör. "v0.2.2").
+    @Published var newVersion: String?
 
     /// Açık/kapalı değişince çağrılır (menü çubuğu ikonu için).
     var onChange: ((Bool) -> Void)?
 
     private var timer: Timer?
+    private var updateTimer: Timer?
     private static let autostartKey = "macAcilincaBaslat"
 
     init() {
@@ -63,6 +74,14 @@ final class PanelModel: ObservableObject {
             Task { @MainActor in self?.refreshOpened() }
         }
         setUpAutostart()
+        // Yeni sürüme açılıştan kısa süre sonra, sonra altı saatte bir bakılır.
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 10_000_000_000)
+            self.checkUpdate()
+        }
+        updateTimer = Timer.scheduledTimer(withTimeInterval: 6 * 3600, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.checkUpdate() }
+        }
     }
 
     /// "Mac açılınca başlat" ilk açılışta açık gelir. Tercih uygulama
@@ -81,6 +100,14 @@ final class PanelModel: ObservableObject {
             errorText = err
         }
         autostart = LeviAutostart() != 0
+    }
+
+    private func checkUpdate() {
+        let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        Task.detached(priority: .utility) {
+            let tag = Core.checkUpdate(current: current)
+            await MainActor.run { self.newVersion = tag }
+        }
     }
 
     func turnOn() {

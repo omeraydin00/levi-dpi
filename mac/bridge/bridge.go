@@ -11,6 +11,7 @@ package main
 import "C"
 
 import (
+	"context"
 	"os"
 	"os/signal"
 	"sort"
@@ -20,6 +21,7 @@ import (
 
 	"levi-dpi/desktop"
 	"levi-dpi/sysproxy"
+	"levi-dpi/update"
 )
 
 var (
@@ -102,6 +104,19 @@ func LeviSetAutostart(app *C.char, on C.int) *C.char {
 		return C.CString(err.Error())
 	}
 	return nil
+}
+
+// LeviCheckUpdate, current'tan yeni bir sürüm varsa etiketini (ör.
+// "v0.2.2"), yoksa ya da bakılamadıysa NULL döner. Ağ isteği yapar; ana iş
+// parçacığında çağrılmaz.
+//
+//export LeviCheckUpdate
+func LeviCheckUpdate(current *C.char) *C.char {
+	tag, err := update.Check(context.Background(), C.GoString(current))
+	if err != nil || tag == "" {
+		return nil
+	}
+	return C.CString(tag)
 }
 
 //export LeviRunning

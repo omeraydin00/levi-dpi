@@ -103,9 +103,23 @@ struct PanelView: View {
             }
 
             HStack {
-                Text(version)
-                    .font(.system(size: 11))
-                    .foregroundStyle(.tertiary)
+                if let tag = model.newVersion {
+                    Button {
+                        if let url = URL(string: "https://github.com/omeraydin00/levi-dpi/releases/latest") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    } label: {
+                        Text("Yeni sürüm var: \(tag)")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(Brand.blue)
+                    }
+                    .buttonStyle(.plain)
+                    .help("İndirme sayfasını aç")
+                } else {
+                    Text(version)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.tertiary)
+                }
                 Spacer()
                 Button("Çıkış", action: quit)
                     .buttonStyle(.plain)
