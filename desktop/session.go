@@ -6,6 +6,7 @@ package desktop
 import (
 	"fmt"
 	"net"
+	"time"
 
 	"levi-dpi/core"
 	"levi-dpi/sysproxy"
@@ -31,6 +32,7 @@ type Session struct {
 	Engine *core.Engine
 	Proxy  *core.Proxy
 	system bool
+	done   chan struct{}
 }
 
 // Start, proxy'yi başlatır ve istenmişse sistem proxy ayarını yapar.
@@ -57,8 +59,40 @@ func Start(c Config) (*Session, error) {
 			return nil, fmt.Errorf("sistem proxy ayarı yapılamadı: %w", err)
 		}
 		s.system = true
+		savePort(s.Proxy.Port())
+		s.done = make(chan struct{})
+		go s.watch(c.Logf)
 	}
 	return s, nil
+}
+
+// watch, açıkken yeni eklenen ağ bağlantılarına da proxy ayarını yapar,
+// sonradan değiştirilen ayarı geri yazar.
+// Ör. iPhone USB ile bağlanıp internet paylaşınca macOS yeni bir servis
+// açar; ayar yapılmazsa o bağlantıda engelli siteler açılmaz.
+func (s *Session) watch(logf func(string, ...any)) {
+	t := time.NewTicker(10 * time.Second)
+	defer t.Stop()
+	for {
+		select {
+		case <-s.done:
+			return
+		case <-t.C:
+			added, fixed, err := sysproxy.Refresh(s.PACURL("127.0.0.1"))
+			if logf == nil {
+				continue
+			}
+			for _, svc := range added {
+				logf("yeni bağlantıya proxy ayarı yapıldı: %s", svc)
+			}
+			for _, svc := range fixed {
+				logf("değiştirilmiş proxy ayarı düzeltildi: %s", svc)
+			}
+			if err != nil {
+				logf("yeni bağlantıya proxy ayarı yapılamadı: %v", err)
+			}
+		}
+	}
 }
 
 // PACURL, verilen adresten erişilen otomatik proxy dosyasının adresidir.
@@ -70,7 +104,9 @@ func (s *Session) PACURL(host string) string {
 func (s *Session) Stop() error {
 	var err error
 	if s.system {
+		close(s.done)
 		err = sysproxy.Disable()
+		clearPort()
 		s.system = false
 	}
 	s.Proxy.Close()

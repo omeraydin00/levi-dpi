@@ -75,6 +75,7 @@ func clearState() {
 // diske yazar; program beklenmedik biçimde kapansa bile Disable onu geri
 // yükleyebilir.
 func Enable(pacURL string) error {
+	defer lock()()
 	// Önceki çalıştırmadan kalmış bir kayıt varsa asıl eski ayar odur;
 	// üzerine yazma.
 	prev, had := loadState()
@@ -90,6 +91,11 @@ func Enable(pacURL string) error {
 
 // Disable, Enable'dan önceki ayarı geri yükler. Kayıt yoksa bir şey yapmaz.
 func Disable() error {
+	defer lock()()
+	return disable()
+}
+
+func disable() error {
 	prev, ok := loadState()
 	if !ok {
 		return nil
@@ -99,6 +105,77 @@ func Disable() error {
 	}
 	clearState()
 	return nil
+}
+
+// Recover, geri yüklenmeyi bekleyen bir ayar varsa ve alive false dönerse
+// (ayarı yapan program artık çalışmıyorsa) eski ayarı geri yükler. Kontrol
+// ve geri yükleme kilit altında yapılır: o sırada açılan bir program kendi
+// ayarını ancak geri yükleme bittikten sonra yazar. Geri yüklediyse true
+// döner.
+func Recover(alive func() bool) (bool, error) {
+	defer lock()()
+	return recoverWith(Active, alive, disable)
+}
+
+func recoverWith(active, alive func() bool, disable func() error) (bool, error) {
+	if !active() || alive() {
+		return false, nil
+	}
+	if err := disable(); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// Refresh, levi-dpi açıkken ayarı güncel tutar: Enable'dan sonra eklenen
+// ağ servislerine (USB ile bağlanan iPhone, takılan bir Ethernet adaptörü
+// gibi) de ayarı yapar ve onların eski ayarını kayda ekler; ayarı elle ya da
+// başka bir programca değiştirilmiş servisleri yeniden ayarlar. Eklenen ve
+// düzeltilen servislerin adlarını döner. Kayıt yoksa (levi-dpi açık değilse)
+// bir şey yapmaz.
+func Refresh(pacURL string) (added, fixed []string, err error) {
+	defer lock()()
+	prev, ok := loadState()
+	if !ok {
+		return nil, nil, nil
+	}
+	added, err = extend(prev, pacURL)
+	if len(added) > 0 {
+		if err2 := saveState(prev); err == nil {
+			err = err2
+		}
+	}
+	fixed, err2 := reapply(prev, pacURL)
+	if err == nil {
+		err = err2
+	}
+	return added, fixed, err
+}
+
+// extendWith, list'teki servislerden prev'de olmayanların eski ayarını
+// okuyup prev'e ekler ve ayarı uygular.
+func extendWith(prev saved, list []string, read func(string) (entry, error), apply func(string) error) ([]string, error) {
+	var added []string
+	var firstErr error
+	for _, svc := range list {
+		if _, ok := prev[svc]; ok {
+			continue
+		}
+		e, err := read(svc)
+		if err != nil {
+			continue
+		}
+		// Ayar yarıda kalsa da eski hali kayıtta olsun ki geri yüklensin.
+		prev[svc] = e
+		if err := apply(svc); err != nil {
+			if firstErr == nil {
+				firstErr = err
+			}
+			continue
+		}
+		added = append(added, svc)
+	}
+	return added, firstErr
 }
 
 // Active, geri yüklenmeyi bekleyen bir ayar olup olmadığını söyler.

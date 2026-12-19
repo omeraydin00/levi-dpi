@@ -32,7 +32,7 @@ func enable(pacURL string) (saved, error) {
 	}
 	defer k.Close()
 	old, _, err := k.GetStringValue("AutoConfigURL")
-	prev := saved{inetID: entry{URL: old, Enabled: err == nil && old != ""}}
+	prev := saved{inetID: sanitize(entry{URL: old, Enabled: err == nil && old != ""}, deadChecker(pacURL))}
 	if err := k.SetStringValue("AutoConfigURL", pacURL); err != nil {
 		return nil, err
 	}
@@ -50,7 +50,7 @@ func restore(prev saved) error {
 		return err
 	}
 	defer k.Close()
-	if e.URL != "" {
+	if e.URL != "" && e.Enabled {
 		err = k.SetStringValue("AutoConfigURL", e.URL)
 	} else {
 		err = k.DeleteValue("AutoConfigURL")
@@ -60,4 +60,24 @@ func restore(prev saved) error {
 	}
 	notify()
 	return err
+}
+
+// Bu sistemde proxy ayarı tek ve ortak; eklenecek servis yok.
+func extend(saved, string) ([]string, error) { return nil, nil }
+
+// reapply, otomatik proxy adresi başka bir şeye çevrildiyse geri yazar.
+func reapply(_ saved, pacURL string) ([]string, error) {
+	k, err := registry.OpenKey(registry.CURRENT_USER, inetKey, registry.QUERY_VALUE|registry.SET_VALUE)
+	if err != nil {
+		return nil, err
+	}
+	defer k.Close()
+	if cur, _, err := k.GetStringValue("AutoConfigURL"); err == nil && cur == pacURL {
+		return nil, nil
+	}
+	if err := k.SetStringValue("AutoConfigURL", pacURL); err != nil {
+		return nil, err
+	}
+	notify()
+	return []string{inetID}, nil
 }
