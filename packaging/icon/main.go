@@ -279,6 +279,9 @@ func main() {
 		imgs = append(imgs, pngBytes(render(sp)))
 	}
 	write(at("packaging", "levi-dpi.ico"), ico(imgs, sizes))
+	for _, cmd := range []string{"levi-dpi", "levi-dpi-tray"} {
+		write(at("cmd", cmd, "ikon_windows_amd64.syso"), syso(imgs, sizes))
+	}
 
 	// Windows sistem tepsisi: açıkken renkli, kapalıyken gri.
 	for name, gray := range map[string]bool{"tray-win-on.ico": false, "tray-win-off.ico": true} {
