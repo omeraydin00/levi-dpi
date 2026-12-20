@@ -1,5 +1,5 @@
 APP     := dist/levi-dpi.app
-VERSION := 0.2.2
+VERSION := 0.2.3
 
 # macOS uygulaması: tasarım dosyası iOS ile ortaktır.
 MACBUILD := build/mac
