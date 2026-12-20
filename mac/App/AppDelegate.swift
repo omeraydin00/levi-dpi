@@ -32,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updateIcon(false)
         model.turnOn()
         Cleaner.register()
+        confirmUpdate()
 
         // Mac açılınca kendiliğinden başlatıldıysa sessiz kal.
         if CommandLine.arguments.contains("--arka-plan") { return }
@@ -40,6 +41,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 400_000_000)
             self.showPanel()
+        }
+    }
+
+    /// Güncellemeyle açıldıysa açıldığını bildirir; bildirim gelmezse eski
+    /// sürüm geri konur. Önceki güncelleme geri alındıysa bunu söyler.
+    private func confirmUpdate() {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            let app = strdup(Bundle.main.bundlePath)
+            LeviConfirmUpdate(app)
+            free(app)
+        }
+        if let raw = LeviFailedUpdate() {
+            model.updateFailed(String(cString: raw))
+            free(raw)
         }
     }
 

@@ -12,6 +12,7 @@ import "C"
 
 import (
 	"context"
+	"errors"
 	"os"
 	"os/signal"
 	"sort"
@@ -116,6 +117,53 @@ func LeviCheckUpdate(current *C.char) *C.char {
 		return nil
 	}
 	return C.CString(tag)
+}
+
+// LeviPrepareUpdate, current'tan yeni sürümü indirir, imzasını doğrular ve
+// uygulamanın yanına açar. Başarılıysa NULL, değilse kullanıcıya
+// gösterilecek hata metnini döner. Ağ isteği yapar; ana iş parçacığında
+// çağrılmaz.
+//
+//export LeviPrepareUpdate
+func LeviPrepareUpdate(app, current *C.char) *C.char {
+	_, err := update.Prepare(context.Background(), C.GoString(app), C.GoString(current))
+	switch {
+	case err == nil:
+		return nil
+	case errors.Is(err, update.ErrNotWritable):
+		return C.CString("levi-dpi Uygulamalar klasöründe olmadığı için kendini güncelleyemiyor")
+	}
+	return C.CString(err.Error())
+}
+
+// LeviApplyUpdate, uygulama kapanınca hazırlanan sürümü yerine koyacak
+// betiği başlatır. Başarılıysa NULL döner; ardından uygulama kapanmalıdır.
+//
+//export LeviApplyUpdate
+func LeviApplyUpdate(app, tag *C.char) *C.char {
+	if err := update.Apply(C.GoString(app), C.GoString(tag)); err != nil {
+		return C.CString(err.Error())
+	}
+	return nil
+}
+
+// LeviConfirmUpdate, güncellenen uygulamanın açıldığını bildirir; bildirim
+// gelmezse eski sürüm geri konur.
+//
+//export LeviConfirmUpdate
+func LeviConfirmUpdate(app *C.char) {
+	update.Confirm(C.GoString(app))
+}
+
+// LeviFailedUpdate, son güncelleme açılamayıp geri alındıysa denenen
+// sürümün etiketini, yoksa NULL döner.
+//
+//export LeviFailedUpdate
+func LeviFailedUpdate() *C.char {
+	if tag := update.Failed(); tag != "" {
+		return C.CString(tag)
+	}
+	return nil
 }
 
 //export LeviRunning

@@ -66,8 +66,33 @@ struct PanelView: View {
                     .controlSize(.small)
             }
 
+            if let note = model.updateNote {
+                Text(note)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             HStack {
-                if let tag = model.newVersion {
+                if model.updating {
+                    HStack(spacing: 6) {
+                        ProgressView()
+                            .controlSize(.small)
+                        Text("Güncelleniyor")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                    }
+                } else if let tag = model.newVersion, model.canInstallUpdate {
+                    Button {
+                        model.installUpdate()
+                    } label: {
+                        Text("\(tag) sürümüne güncelle")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(Brand.blue)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Yeni sürümü indirir ve levi-dpi'yi yeniden açar")
+                } else if let tag = model.newVersion {
                     Button {
                         if let url = URL(string: "https://github.com/omeraydin00/levi-dpi/releases/latest") {
                             NSWorkspace.shared.open(url)

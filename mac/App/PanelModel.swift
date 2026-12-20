@@ -36,6 +36,16 @@ enum Core {
         return tag.isEmpty ? nil : tag
     }
 
+    /// Yeni sürümü indirip doğrular ve kapanınca yerine konacak biçimde
+    /// hazırlar; hata varsa metnini döner. Ağ isteği yapar.
+    static func installUpdate(tag: String, current: String) -> String? {
+        let app = strdup(Bundle.main.bundlePath), cur = strdup(current), t = strdup(tag)
+        defer { free(app); free(cur); free(t) }
+        if let raw = LeviPrepareUpdate(app, cur) { return take(raw) }
+        if let raw = LeviApplyUpdate(app, t) { return take(raw) }
+        return nil
+    }
+
     static func opened() -> [String] {
         take(LeviOpened()).split(separator: "\n").map(String.init)
     }
@@ -58,6 +68,27 @@ final class PanelModel: ObservableObject {
     @Published var autostart = false
     /// GitHub'da daha yeni bir sürüm varsa etiketi (ör. "v0.2.2").
     @Published var newVersion: String?
+    @Published var updating = false
+    /// Güncellemeyle ilgili kısa bilgi (ör. geri alınan güncelleme). Panelin
+    /// altında gösterilir; levi-dpi'nin çalışmasıyla ilgili değildir.
+    @Published var updateNote: String?
+    /// Açılamayıp geri alınan sürüm. Bu sürüm uygulama içinden bir daha
+    /// önerilmez; yerine indirme sayfası gösterilir.
+    @Published private(set) var failedVersion = UserDefaults.standard.string(forKey: PanelModel.failedKey)
+    private static let failedKey = "acilamayanSurum"
+
+    /// Yeni sürüm uygulama içinden kurulabilir mi?
+    var canInstallUpdate: Bool {
+        guard let tag = newVersion else { return false }
+        return tag != failedVersion
+    }
+
+    /// Güncelleme açılamayıp geri alındıysa çağrılır.
+    func updateFailed(_ tag: String) {
+        UserDefaults.standard.set(tag, forKey: Self.failedKey)
+        failedVersion = tag
+        updateNote = "\(tag) açılamadı, önceki sürüme dönüldü."
+    }
 
     /// Açık/kapalı değişince çağrılır (menü çubuğu ikonu için).
     var onChange: ((Bool) -> Void)?
@@ -97,6 +128,28 @@ final class PanelModel: ObservableObject {
             errorText = err
         }
         autostart = LeviAutostart() != 0
+    }
+
+    /// "Güncelle" düğmesi: yeni sürümü indirir, doğrular, uygulamayı kapatıp
+    /// yenisini açar. Olmazsa nedenini gösterip indirme sayfasını açar.
+    func installUpdate() {
+        guard let tag = newVersion, canInstallUpdate, !updating else { return }
+        updating = true
+        let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        Task.detached(priority: .userInitiated) {
+            let err = Core.installUpdate(tag: tag, current: current)
+            await MainActor.run {
+                if let err {
+                    self.updating = false
+                    self.updateNote = "Güncellenemedi: \(err). İndirme sayfası açıldı."
+                    if let url = URL(string: "https://github.com/omeraydin00/levi-dpi/releases/latest") {
+                        NSWorkspace.shared.open(url)
+                    }
+                    return
+                }
+                NSApp.terminate(nil)
+            }
+        }
     }
 
     private func checkUpdate() {

@@ -1,6 +1,7 @@
 // Package update, GitHub'da daha yeni bir levi-dpi sürümü olup olmadığına
-// bakar. Uygulama yeni sürüm görünce kullanıcıya indirme sayfasını gösterir;
-// kendi kendine bir şey indirmez.
+// bakar. Mac'te uygulama yeni sürümü kullanıcı isteyince indirip kurabilir
+// (install_darwin.go); indirilen dosya sürümü yayınlayanın anahtarıyla
+// imzalı değilse kurulmaz.
 package update
 
 import (
@@ -9,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -20,34 +22,63 @@ const (
 	Page = "https://github.com/omeraydin00/levi-dpi/releases/latest"
 )
 
-// Latest, son sürümün etiketini (ör. "v0.2.2") döner.
-func Latest(ctx context.Context) (string, error) {
+// apiURL, son sürüm bilgisinin adresidir. Denemelerde
+// LEVI_DPI_GUNCELLEME_API ile yerel bir sunucuya çevrilebilir.
+func apiURL() string {
+	if v := os.Getenv("LEVI_DPI_GUNCELLEME_API"); v != "" {
+		return v
+	}
+	return api
+}
+
+// Release, bir sürümün etiketi ve dosyalarının indirme adresleridir.
+type Release struct {
+	Tag    string
+	Assets map[string]string
+}
+
+// LatestRelease, son sürümün bilgisini döner.
+func LatestRelease(ctx context.Context) (Release, error) {
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, api, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, apiURL(), nil)
 	if err != nil {
-		return "", err
+		return Release{}, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("User-Agent", "levi-dpi")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return "", err
+		return Release{}, err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("github: %s", resp.Status)
+		return Release{}, fmt.Errorf("github: %s", resp.Status)
 	}
 	var r struct {
-		Tag string `json:"tag_name"`
+		Tag    string `json:"tag_name"`
+		Assets []struct {
+			Name string `json:"name"`
+			URL  string `json:"browser_download_url"`
+		} `json:"assets"`
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&r); err != nil {
-		return "", err
+		return Release{}, err
 	}
 	if r.Tag == "" {
-		return "", fmt.Errorf("github: sürüm etiketi yok")
+		return Release{}, fmt.Errorf("github: sürüm etiketi yok")
 	}
-	return r.Tag, nil
+	rel := Release{Tag: r.Tag, Assets: map[string]string{}}
+	for _, a := range r.Assets {
+		rel.Assets[a.Name] = a.URL
+	}
+	return rel, nil
+}
+
+// Latest, son sürümün etiketini (ör. "v0.2.2") döner.
+func Latest(ctx context.Context) (string, error) {
+	r, err := LatestRelease(ctx)
+	return r.Tag, err
 }
 
 // Check, current'tan daha yeni bir sürüm varsa onun etiketini, yoksa boş
