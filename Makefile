@@ -7,7 +7,7 @@ MACMIN   := 12.0
 MACSRC   := $(wildcard mac/App/*.swift) ios/LeviDPI/Design.swift
 MACLIBS  := -lresolv -framework CoreFoundation -framework Security
 
-.PHONY: all test mac windows clean icons
+.PHONY: all test mac mac-zip windows clean icons
 
 all: mac windows
 
@@ -38,6 +38,14 @@ mac:
 	GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o $(MACBUILD)/temizle-amd64 ./cmd/levi-dpi-temizle
 	lipo -create -output $(APP)/Contents/Resources/levi-dpi-temizle $(MACBUILD)/temizle-arm64 $(MACBUILD)/temizle-amd64
 	codesign --force --sign - $(APP)
+
+# Mac yayın dosyası: uygulamayı zip'ler ve güncelleme anahtarıyla imzalar.
+# Uygulama içinden güncelleme levi-dpi-mac.zip.sig olmadan yapılmaz; ikisi
+# birlikte sürüme yüklenir. Anahtar: go run ./cmd/levi-dpi-imzala -uret
+mac-zip: mac
+	rm -f dist/levi-dpi-mac.zip dist/levi-dpi-mac.zip.sig
+	ditto -c -k --keepParent $(APP) dist/levi-dpi-mac.zip
+	go run ./cmd/levi-dpi-imzala dist/levi-dpi-mac.zip
 
 # Windows: komut satırı + sistem tepsisi uygulaması (cgo gerekmez)
 windows:
