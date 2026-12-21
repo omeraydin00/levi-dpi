@@ -36,6 +36,7 @@
     <string name="discord_err_incompatible">Bu dosya telefonuna uygun değil.</string>
     <string name="discord_err_conflict">Kurulamadı: telefondaki Discord daha yeni ya da farklı bir kaynaktan kurulmuş.</string>
     <string name="discord_err_failed">Kurulamadı. Dosya eksik ya da bozuk olabilir.</string>
+    <string name="update_download">%1$s sürümünü indir</string>
     <string name="notif_channel">Durum</string>
     <string name="notif_text">Açık. Kapatmak için dokun.</string>
 </resources>

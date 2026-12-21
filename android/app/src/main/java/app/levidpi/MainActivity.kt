@@ -45,11 +45,21 @@ class MainActivity : Activity() {
         private const val REQ_NOTIF = 2
         private const val REQ_PICK = 3
         private const val REQ_INSTALL_PERMISSION = 4
+
+        /** Yeni sürümün anlatıldığı indirme sayfası. */
+        private const val DOWNLOAD_PAGE = "https://omeraydin00.github.io/levi-dpi/#android"
+        /** GitHub'a en fazla bu aralıkla sorulur. */
+        private const val CHECK_EVERY_MS = 6 * 60 * 60 * 1000L
+
+        /** GitHub'daki daha yeni sürümün etiketi; yoksa null. */
+        @Volatile private var newTag: String? = null
+        @Volatile private var checkedAt = 0L
     }
 
     private lateinit var power: PowerView
     private lateinit var status: TextView
     private lateinit var sub: TextView
+    private lateinit var updateButton: TextView
     private lateinit var cardTitle: TextView
     private lateinit var cardCount: TextView
     private lateinit var cardBody: LinearLayout
@@ -100,6 +110,24 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         handler.post(tick)
+        checkForUpdate()
+    }
+
+    /** Arka planda GitHub'a sorar; sonuç bir sonraki çizimde görünür. */
+    private fun checkForUpdate() {
+        val now = SystemClock.elapsedRealtime()
+        if (checkedAt != 0L && now - checkedAt < CHECK_EVERY_MS) return
+        checkedAt = now
+        val current = try {
+            packageManager.getPackageInfo(packageName, 0).versionName
+        } catch (e: PackageManager.NameNotFoundException) {
+            null
+        } ?: return
+        Thread {
+            val tag = Mobile.newVersion(current)
+            // Sorulamadıysa da boş döner; önceki sonucu silme.
+            if (tag.isNotEmpty()) newTag = tag
+        }.start()
     }
 
     override fun onPause() {
@@ -223,6 +251,9 @@ class MainActivity : Activity() {
         power.contentDescription = getString(if (on) R.string.turn_off else R.string.turn_on)
         status.setText(if (on) R.string.status_on else R.string.status_off)
         sub.text = if (on) connectedLine() else getString(R.string.tap_to_turn_on)
+        val tag = newTag
+        updateButton.visibility = if (tag != null) View.VISIBLE else View.GONE
+        if (tag != null) updateButton.text = getString(R.string.update_download, tag)
 
         val error = if (on) null else TunnelService.lastError
         val sites = if (on) {
@@ -423,6 +454,12 @@ class MainActivity : Activity() {
             fontFeatureSettings = "tnum"
         }
 
+        updateButton = pill(filled = true).apply {
+            setPadding(dp(22), 0, dp(22), 0)
+            visibility = View.GONE
+            setOnClickListener { open(Intent(Intent.ACTION_VIEW, Uri.parse(DOWNLOAD_PAGE))) }
+        }
+
         // Kart: kapalıyken kısa açıklama, açıkken açılan siteler.
         cardTitle = TextView(this).apply {
             typeface = medium
@@ -484,6 +521,7 @@ class MainActivity : Activity() {
         column.addView(power, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(4) })
         column.addView(status, MATCH_PARENT, WRAP_CONTENT)
         column.addView(sub, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) })
+        column.addView(updateButton, LinearLayout.LayoutParams(WRAP_CONTENT, dp(42)).apply { topMargin = dp(18) })
         column.addView(card, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
             topMargin = dp(32)
             marginStart = dp(20)

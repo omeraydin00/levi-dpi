@@ -14,6 +14,7 @@ import (
 
 	"levi-dpi/core"
 	"levi-dpi/tunnel"
+	"levi-dpi/update"
 )
 
 // Logger, olay satırlarını uygulamaya iletir.
@@ -111,4 +112,15 @@ func Test(host string) string {
 		fmt.Fprintf(&sb, "%s %s (%d ms)\n", mark, r.Desc, r.Took.Milliseconds())
 	}
 	return sb.String()
+}
+
+// NewVersion, GitHub'da current'tan daha yeni bir sürüm varsa onun
+// etiketini (ör. "v0.2.5"), yoksa ya da sorulamadıysa boş dizgi döner.
+// Ağa çıktığı için ana iş parçacığında çağrılmamalıdır.
+func NewVersion(current string) string {
+	tag, err := update.Check(context.Background(), current)
+	if err != nil {
+		return ""
+	}
+	return tag
 }

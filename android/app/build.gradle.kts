@@ -3,6 +3,14 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Sürüm tek yerde, kök dizindeki Makefile'da duruyor (VERSION := 0.2.4).
+val leviVersion: String = rootProject.file("../Makefile").readLines()
+    .first { it.startsWith("VERSION :=") }
+    .substringAfter(":=").trim()
+val leviVersionCode: Int = leviVersion.split(".")
+    .map { it.toInt() }
+    .let { (major, minor, patch) -> major * 10000 + minor * 100 + patch }
+
 android {
     namespace = "app.levidpi"
     compileSdk = 35
@@ -11,8 +19,8 @@ android {
         applicationId = "app.levidpi"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = leviVersionCode
+        versionName = leviVersion
     }
 
     buildTypes {
