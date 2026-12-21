@@ -115,12 +115,9 @@ func Test(host string) string {
 }
 
 // NewVersion, GitHub'da current'tan daha yeni bir sürüm varsa onun
-// etiketini (ör. "v0.2.5"), yoksa ya da sorulamadıysa boş dizgi döner.
-// Ağa çıktığı için ana iş parçacığında çağrılmamalıdır.
-func NewVersion(current string) string {
-	tag, err := update.Check(context.Background(), current)
-	if err != nil {
-		return ""
-	}
-	return tag
+// etiketini (ör. "v0.2.5"), sürüm güncelse boş dizgi döner; sorulamadıysa
+// hata döner (Kotlin'de istisna). Ağa çıktığı için ana iş parçacığında
+// çağrılmamalıdır.
+func NewVersion(current string) (string, error) {
+	return update.Check(context.Background(), current)
 }

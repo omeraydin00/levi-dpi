@@ -48,18 +48,27 @@ class MainActivity : Activity() {
 
         /** Yeni sürümün anlatıldığı indirme sayfası. */
         private const val DOWNLOAD_PAGE = "https://omeraydin00.github.io/levi-dpi/#android"
-        /** GitHub'a en fazla bu aralıkla sorulur. */
-        private const val CHECK_EVERY_MS = 6 * 60 * 60 * 1000L
+        /** Uygulama öne geldiğinde GitHub'a en fazla bu aralıkla sorulur. */
+        private const val CHECK_EVERY_MS = 10 * 60 * 1000L
+
+        /** "Güncellemeyi denetle" düğmesinin durumları. */
+        private const val CHECK_IDLE = 0
+        private const val CHECK_BUSY = 1
+        private const val CHECK_UP_TO_DATE = 2
+        private const val CHECK_FAILED = 3
 
         /** GitHub'daki daha yeni sürümün etiketi; yoksa null. */
         @Volatile private var newTag: String? = null
         @Volatile private var checkedAt = 0L
+        @Volatile private var checkState = CHECK_IDLE
     }
 
     private lateinit var power: PowerView
     private lateinit var status: TextView
     private lateinit var sub: TextView
     private lateinit var updateButton: TextView
+    private lateinit var versionText: TextView
+    private lateinit var checkText: TextView
     private lateinit var cardTitle: TextView
     private lateinit var cardCount: TextView
     private lateinit var cardBody: LinearLayout
@@ -113,20 +122,37 @@ class MainActivity : Activity() {
         checkForUpdate()
     }
 
-    /** Arka planda GitHub'a sorar; sonuç bir sonraki çizimde görünür. */
-    private fun checkForUpdate() {
+    private fun currentVersion(): String? = try {
+        packageManager.getPackageInfo(packageName, 0).versionName
+    } catch (e: PackageManager.NameNotFoundException) {
+        null
+    }
+
+    /**
+     * Arka planda GitHub'a sorar; sonuç bir sonraki çizimde görünür.
+     * manual ise (düğmeyle) sonuç birkaç saniye düğmenin yerinde yazar.
+     */
+    private fun checkForUpdate(manual: Boolean = false) {
+        if (checkState == CHECK_BUSY) return
         val now = SystemClock.elapsedRealtime()
-        if (checkedAt != 0L && now - checkedAt < CHECK_EVERY_MS) return
+        if (!manual && checkedAt != 0L && now - checkedAt < CHECK_EVERY_MS) return
+        val current = currentVersion() ?: return
         checkedAt = now
-        val current = try {
-            packageManager.getPackageInfo(packageName, 0).versionName
-        } catch (e: PackageManager.NameNotFoundException) {
-            null
-        } ?: return
+        if (manual) checkState = CHECK_BUSY
         Thread {
-            val tag = Mobile.newVersion(current)
-            // Sorulamadıysa da boş döner; önceki sonucu silme.
-            if (tag.isNotEmpty()) newTag = tag
+            val result = try {
+                val tag = Mobile.newVersion(current)
+                newTag = tag.ifEmpty { null }
+                if (tag.isEmpty()) CHECK_UP_TO_DATE else CHECK_IDLE
+            } catch (e: Exception) {
+                // Sorulamadıysa önceden bulunan sürüm silinmez.
+                CHECK_FAILED
+            }
+            if (manual) {
+                checkState = result
+                handler.postDelayed({ if (checkState == result) checkState = CHECK_IDLE }, 4000)
+                renderSoon()
+            }
         }.start()
     }
 
@@ -254,6 +280,7 @@ class MainActivity : Activity() {
         val tag = newTag
         updateButton.visibility = if (tag != null) View.VISIBLE else View.GONE
         if (tag != null) updateButton.text = getString(R.string.update_download, tag)
+        renderCheck(tag != null)
 
         val error = if (on) null else TunnelService.lastError
         val sites = if (on) {
@@ -267,6 +294,23 @@ class MainActivity : Activity() {
             fillCard(on, error, sites)
         }
         renderDiscord()
+    }
+
+    /** En alttaki sürüm satırı: yeni sürüm yokken denetleme düğmesi. */
+    private fun renderCheck(hasUpdate: Boolean) {
+        checkText.visibility = if (hasUpdate) View.GONE else View.VISIBLE
+        val state = checkState
+        checkText.setText(
+            when (state) {
+                CHECK_BUSY -> R.string.check_busy
+                CHECK_UP_TO_DATE -> R.string.check_up_to_date
+                CHECK_FAILED -> R.string.check_failed
+                else -> R.string.check_update
+            }
+        )
+        val clickable = state == CHECK_IDLE || state == CHECK_FAILED
+        checkText.isClickable = clickable
+        checkText.setTextColor(getColor(if (clickable) R.color.brand_blue else R.color.text_secondary))
     }
 
     /** Yeşil durum noktası, "Bağlı" ve her saniye ilerleyen süre. */
@@ -532,6 +576,30 @@ class MainActivity : Activity() {
             marginStart = dp(20)
             marginEnd = dp(20)
         })
+
+        // En altta sürüm ve "Güncellemeyi denetle".
+        versionText = TextView(this).apply {
+            text = currentVersion()?.let { "v$it" } ?: ""
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setTextColor(getColor(R.color.text_secondary))
+            fontFeatureSettings = "tnum"
+        }
+        checkText = TextView(this).apply {
+            typeface = medium
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            setOnClickListener {
+                checkForUpdate(manual = true)
+                renderSoon()
+            }
+        }
+        val versionRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            addView(versionText)
+            addView(checkText)
+        }
+        column.addView(versionRow, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(10) })
 
         val scroll = ScrollView(this).apply {
             isFillViewport = true

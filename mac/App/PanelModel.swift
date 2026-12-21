@@ -28,12 +28,19 @@ enum Core {
         return take(raw)
     }
 
-    /// Daha yeni bir sürüm varsa etiketini döner. Ağ isteği yapar.
-    static func checkUpdate(current: String) -> String? {
+    enum UpdateResult: Sendable {
+        case newer(String)
+        case upToDate
+        case failed
+    }
+
+    /// GitHub'daki son sürüme bakar. Ağ isteği yapar.
+    static func checkUpdate(current: String) -> UpdateResult {
         let cur = strdup(current)
         defer { free(cur) }
-        let tag = take(LeviCheckUpdate(cur))
-        return tag.isEmpty ? nil : tag
+        guard let raw = LeviCheckUpdate(cur) else { return .failed }
+        let tag = take(raw)
+        return tag.isEmpty ? .upToDate : .newer(tag)
     }
 
     /// Yeni sürümü indirip doğrular ve kapanınca yerine konacak biçimde
@@ -75,6 +82,10 @@ final class PanelModel: ObservableObject {
     /// GitHub'da daha yeni bir sürüm varsa etiketi (ör. "v0.2.2").
     @Published var newVersion: String?
     @Published var updating = false
+    /// "Güncellemeyi denetle" düğmesinin durumu.
+    enum CheckState { case idle, checking, upToDate, failed }
+    @Published var checkState = CheckState.idle
+    private var lastCheck: Date?
     /// Güncellemeyle ilgili kısa bilgi (ör. geri alınan güncelleme). Panelin
     /// altında gösterilir; levi-dpi'nin çalışmasıyla ilgili değildir.
     @Published var updateNote: String?
@@ -171,11 +182,43 @@ final class PanelModel: ObservableObject {
         }
     }
 
-    private func checkUpdate() {
+    /// Son bakıştan bu yana on dakika geçtiyse yeniden bakar; panel her
+    /// açıldığında çağrılır.
+    func checkUpdateIfStale() {
+        if let last = lastCheck, Date().timeIntervalSince(last) < 600 { return }
+        checkUpdate()
+    }
+
+    /// GitHub'daki son sürüme bakar. manual ise (düğmeyle) sonuç panelde
+    /// birkaç saniye gösterilir.
+    func checkUpdate(manual: Bool = false) {
+        guard checkState != .checking else { return }
+        if manual { checkState = .checking }
+        lastCheck = Date()
         let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-        Task.detached(priority: .utility) {
-            let tag = Core.checkUpdate(current: current)
-            await MainActor.run { self.newVersion = tag }
+        Task.detached(priority: manual ? .userInitiated : .utility) {
+            let result = Core.checkUpdate(current: current)
+            await MainActor.run { self.finishCheck(result, manual: manual) }
+        }
+    }
+
+    private func finishCheck(_ result: Core.UpdateResult, manual: Bool) {
+        switch result {
+        case .newer(let tag):
+            newVersion = tag
+            checkState = .idle
+            return
+        case .upToDate:
+            newVersion = nil
+            checkState = manual ? .upToDate : .idle
+        case .failed:
+            // Bakılamadıysa önceden bulunan sürüm silinmez.
+            checkState = manual ? .failed : .idle
+        }
+        guard manual else { return }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            if self.checkState != .checking { self.checkState = .idle }
         }
     }
 

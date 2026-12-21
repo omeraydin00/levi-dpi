@@ -39,6 +39,9 @@ type app struct {
 	// conflict, levi-dpi ile çakışabilecek başka bir DPI aracını anlatır
 	// (ör. GoodbyeDPI açık); yoksa boş.
 	conflict string
+	// checkNote, "Güncellemeyi denetle" tıklandıktan sonra birkaç saniye
+	// gösterilen sonuçtur ("Güncel" gibi); boşsa düğmenin kendi yazısı.
+	checkNote string
 
 	mStatus *systray.MenuItem
 	mDeep   *systray.MenuItem
@@ -47,6 +50,7 @@ type app struct {
 	mToggle *systray.MenuItem
 	mStart  *systray.MenuItem
 	mUpdate *systray.MenuItem
+	mCheck  *systray.MenuItem
 }
 
 func main() {
@@ -115,6 +119,7 @@ func (a *app) ready() {
 	systray.AddSeparator()
 	a.mUpdate = systray.AddMenuItem("", "")
 	a.mUpdate.Hide()
+	a.mCheck = systray.AddMenuItem("", "")
 	mLog := systray.AddMenuItem("Günlüğü aç", "")
 	mQuit := systray.AddMenuItem("Çıkış", "")
 
@@ -162,6 +167,8 @@ func (a *app) ready() {
 				a.render()
 			case <-a.mUpdate.ClickedCh:
 				openURL(update.Page)
+			case <-a.mCheck.ClickedCh:
+				go a.checkNow()
 			case <-mLog.ClickedCh:
 				openFile(a.logPath)
 			case <-tick.C:
@@ -274,6 +281,43 @@ func (a *app) watchConflicts() {
 	}
 }
 
+// checkNow, "Güncellemeyi denetle" tıklanınca GitHub'a hemen bakar.
+func (a *app) checkNow() {
+	a.mu.Lock()
+	if a.checkNote == "Bakılıyor" {
+		a.mu.Unlock()
+		return
+	}
+	a.checkNote = "Bakılıyor"
+	a.mu.Unlock()
+	a.render()
+
+	tag, err := update.Check(context.Background(), version)
+	note := "Güncel"
+	if err != nil {
+		a.logf("yeni sürüme bakılamadı: %v", err)
+		note = "Bakılamadı, tekrar dene"
+	}
+	a.mu.Lock()
+	if tag != "" {
+		a.newTag = tag
+		note = ""
+	}
+	a.checkNote = note
+	a.mu.Unlock()
+	a.render()
+	if note == "" {
+		return
+	}
+	time.Sleep(4 * time.Second)
+	a.mu.Lock()
+	if a.checkNote == note {
+		a.checkNote = ""
+	}
+	a.mu.Unlock()
+	a.render()
+}
+
 func (a *app) exit() {
 	a.stop()
 }
@@ -333,6 +377,17 @@ func (a *app) render() {
 	if a.newTag != "" {
 		a.mUpdate.SetTitle("Yeni sürüm var: " + a.newTag + ", indirmek için tıkla")
 		a.mUpdate.Show()
+		a.mCheck.Hide()
+	} else {
+		switch a.checkNote {
+		case "":
+			a.mCheck.SetTitle("Güncellemeyi denetle (v" + version + ")")
+		case "Güncel":
+			a.mCheck.SetTitle("Güncel (v" + version + ")")
+		default:
+			a.mCheck.SetTitle(a.checkNote)
+		}
+		a.mCheck.Show()
 	}
 	switch {
 	case on:

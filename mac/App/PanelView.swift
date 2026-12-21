@@ -112,9 +112,12 @@ struct PanelView: View {
                     .buttonStyle(.plain)
                     .help("İndirme sayfasını aç")
                 } else {
-                    Text(version)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.tertiary)
+                    HStack(spacing: 8) {
+                        Text(version)
+                            .font(.system(size: 11))
+                            .foregroundStyle(.tertiary)
+                        checkButton
+                    }
                 }
                 Spacer()
                 Button("Çıkış", action: quit)
@@ -125,6 +128,33 @@ struct PanelView: View {
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 12)
+    }
+
+    /// Yeni sürüm yokken sürüm numarasının yanında durur.
+    @ViewBuilder private var checkButton: some View {
+        switch model.checkState {
+        case .checking:
+            HStack(spacing: 4) {
+                ProgressView()
+                    .controlSize(.mini)
+                Text("Bakılıyor")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+        case .upToDate:
+            Text("Güncel")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+        case .failed, .idle:
+            Button {
+                model.checkUpdate(manual: true)
+            } label: {
+                Text(model.checkState == .failed ? "Bakılamadı, tekrar dene" : "Güncellemeyi denetle")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Brand.blue)
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     private var version: String {
