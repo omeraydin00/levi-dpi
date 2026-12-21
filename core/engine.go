@@ -72,6 +72,9 @@ func NewEngine(o Options) (*Engine, error) {
 		learned:  make(map[string]int),
 		blocked:  make(map[string]bool),
 	}
+	for _, name := range knownBlocked {
+		e.blocked[name] = true
+	}
 	e.lookup = e.Resolver.LookupIP
 	if o.Strategy != "" && o.Strategy != "oto" {
 		s, ok := StrategyByName(o.Strategy)
@@ -139,6 +142,16 @@ func (e *Engine) Dial(ctx context.Context, network, addr string) (net.Conn, erro
 var blockPages = map[string]bool{
 	"195.175.254.2":        true, // Türk Telekom
 	"2a01:358:4014:a00::3": true, // Türk Telekom, IPv6
+}
+
+// knownBlocked, Türkiye'de engelli olduğu bilinen sitelerdir. Bunlarda düz
+// bağlantı en sona bırakılır: engel bağlantıyı sessizce yuttuğu için düz
+// bağlantı denenirse program açıldıktan sonraki ilk bağlantı attemptTimeout
+// kadar gecikir (Discord'un açılışı yavaşlar). Engel kalkarsa da zararı
+// yoktur; yöntemler engelsiz sitede de çalışır.
+var knownBlocked = []string{
+	"discord.com", "discord.gg", "discordapp.com", "discord.co",
+	"roblox.com", "wattpad.com", "pastebin.com",
 }
 
 // IsBlockPage, adresin bilinen bir engel sayfası olup olmadığını söyler.

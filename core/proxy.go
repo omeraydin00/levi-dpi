@@ -10,6 +10,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/netip"
 	"strconv"
 	"strings"
 	"sync"
@@ -308,6 +309,12 @@ func (p *Proxy) connect(c net.Conn, br *bufio.Reader, req *http.Request) {
 func (p *Proxy) local(c net.Conn, req *http.Request) bool {
 	io.Copy(io.Discard, req.Body)
 	req.Body.Close()
+	if !p.localHost(req.Host) {
+		// Başka bir adla gelen istek, DNS rebinding ile buraya yönlenmiş bir
+		// web sayfası olabilir; açılan sitelerin listesini görmemeli.
+		writeStatus(c, http.StatusForbidden, "levi-dpi\n")
+		return false
+	}
 	switch req.URL.Path {
 	case "/proxy.pac":
 		// PAC'ta proxy adresi, isteğin geldiği adrestir.
@@ -327,6 +334,35 @@ func (p *Proxy) local(c net.Conn, req *http.Request) bool {
 		fmt.Fprintf(c, "HTTP/1.1 200 OK\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: %d\r\n\r\n%s", len(body), body)
 	}
 	return !req.Close
+}
+
+// localHost, isteğin proxy'nin kendi adresiyle (127.0.0.1, localhost, ::1
+// ya da dinlenen adres) gelip gelmediğini söyler.
+func (p *Proxy) localHost(hostport string) bool {
+	if hostport == "" {
+		return true
+	}
+	host := hostport
+	if h, _, err := net.SplitHostPort(hostport); err == nil {
+		host = h
+	}
+	host = strings.Trim(host, "[]")
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip, err := netip.ParseAddr(host)
+	if err != nil {
+		return false
+	}
+	if ip.IsLoopback() {
+		return true
+	}
+	if a, ok := p.ln.Addr().(*net.TCPAddr); ok {
+		if own, ok := netip.AddrFromSlice(a.IP); ok && own.Unmap() == ip.Unmap() {
+			return true
+		}
+	}
+	return false
 }
 
 func writeStatus(c net.Conn, code int, msg string) {

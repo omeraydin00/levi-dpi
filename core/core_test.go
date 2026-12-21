@@ -451,3 +451,107 @@ func TestMarkBlockedSkipsPlain(t *testing.T) {
 		t.Fatalf("engel kalkınca düz bağlantı başa dönmeli: %v", got)
 	}
 }
+
+// DoH'a giden paketlerin yanıtsız düşürüldüğü bir ağ: bağlantı ctx bitene
+// kadar asılı kalır.
+func silentDial(ctx context.Context, network, addr string) (net.Conn, error) {
+	<-ctx.Done()
+	return nil, ctx.Err()
+}
+
+func TestLookupFallsBackWhenDoHSilent(t *testing.T) {
+	r := NewResolver(silentDial)
+	want := netip.MustParseAddr("93.184.215.14")
+	r.system = func(ctx context.Context, host string) ([]netip.Addr, error) {
+		return []netip.Addr{netip.MustParseAddr("195.175.254.2"), want}, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	began := time.Now()
+	ips, err := r.LookupIP(ctx, "ornek.com")
+	took := time.Since(began)
+	if err != nil || len(ips) != 1 || ips[0] != want {
+		t.Fatalf("ips %v err %v (engel sayfası atılmalı)", ips, err)
+	}
+	if took > systemDelay+time.Second {
+		t.Fatalf("ilk sorgu %v sürdü", took)
+	}
+	// DoH'un yanıtsız kaldığı anlaşılınca sonraki sorgular beklemez.
+	time.Sleep(9 * time.Second)
+	began = time.Now()
+	if _, err := r.LookupIP(ctx, "baska.com"); err != nil {
+		t.Fatal(err)
+	}
+	if took := time.Since(began); took > 300*time.Millisecond {
+		t.Fatalf("DoH yanıtsızken sorgu %v sürdü", took)
+	}
+}
+
+func TestLookupPrefersDoH(t *testing.T) {
+	r := NewResolver(nil)
+	r.DoH = nil
+	r.Plain = nil
+	called := false
+	r.system = func(ctx context.Context, host string) ([]netip.Addr, error) {
+		called = true
+		return []netip.Addr{netip.MustParseAddr("10.0.0.1")}, nil
+	}
+	// DoH tanımlı değilse hata hemen döner, sistem çözücüsü kullanılır.
+	ips, err := r.LookupIP(context.Background(), "yerel.lan")
+	if err != nil || !called || len(ips) != 1 {
+		t.Fatalf("ips %v err %v called %v", ips, err, called)
+	}
+	// IP yazılmış adlar hiç sorulmaz.
+	called = false
+	if ips, _ := r.LookupIP(context.Background(), "[::ffff:1.2.3.4]"); len(ips) != 1 || ips[0].String() != "1.2.3.4" || called {
+		t.Fatalf("IP adı: %v", ips)
+	}
+}
+
+func TestKnownBlockedSkipsPlain(t *testing.T) {
+	e, err := NewEngine(Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"gateway.discord.gg", "discord.com", "www.wattpad.com"} {
+		if got := e.order(learnKey(name)); got[0] == 0 || got[len(got)-1] != 0 {
+			t.Errorf("%s: düz bağlantı sonda olmalı: %v", name, got)
+		}
+	}
+	if got := e.order(learnKey("github.com")); got[0] != 0 {
+		t.Errorf("engelsiz sitede düz bağlantı başta olmalı: %v", got)
+	}
+}
+
+func TestStatusPageLocalOnly(t *testing.T) {
+	e, _ := NewEngine(Options{})
+	p, err := ListenProxy(e, "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	ask := func(host, path string) int {
+		c, err := net.Dial("tcp", p.Addr().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.Close()
+		fmt.Fprintf(c, "GET %s HTTP/1.1\r\nHost: %s\r\nConnection: close\r\n\r\n", path, host)
+		resp, err := http.ReadResponse(bufio.NewReader(c), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+	for _, h := range []string{p.Addr().String(), "localhost:1923", "[::1]:1923"} {
+		if code := ask(h, "/proxy.pac"); code != 200 {
+			t.Errorf("%s: %d", h, code)
+		}
+	}
+	for _, h := range []string{"saldirgan.example:1923", "192.168.1.5:1923"} {
+		if code := ask(h, "/"); code != 403 {
+			t.Errorf("%s: %d, 403 beklenirdi", h, code)
+		}
+	}
+}

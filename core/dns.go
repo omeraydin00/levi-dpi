@@ -35,10 +35,20 @@ type Resolver struct {
 
 	dial   func(ctx context.Context, network, addr string) (net.Conn, error)
 	client *http.Client
+	// system, sistem çözücüsüdür; testlerde değiştirilir.
+	system func(ctx context.Context, host string) ([]netip.Addr, error)
 
-	mu    sync.Mutex
-	cache map[string]dnsEntry
+	mu      sync.Mutex
+	cache   map[string]dnsEntry
+	dohDown time.Time // bu ana kadar DoH çalışmıyor sayılır
 }
+
+const (
+	// DoH bu süre içinde yanıt vermezse sistem çözücüsü de devreye girer.
+	systemDelay = 1500 * time.Millisecond
+	// DoH yanıtsız kalınca bu süre boyunca sistem çözücüsü baştan sorulur.
+	dohDownFor = 60 * time.Second
+)
 
 type dnsEntry struct {
 	msg     []byte
@@ -57,6 +67,9 @@ func NewResolver(dial func(ctx context.Context, network, addr string) (net.Conn,
 		Plain: defaultPlainDNS,
 		dial:  dial,
 		cache: make(map[string]dnsEntry),
+		system: func(ctx context.Context, host string) ([]netip.Addr, error) {
+			return net.DefaultResolver.LookupNetIP(ctx, "ip", host)
+		},
 	}
 	r.client = &http.Client{
 		Timeout: 6 * time.Second,
@@ -237,34 +250,106 @@ func (r *Resolver) store(key string, msg []byte) {
 	r.cache[key] = dnsEntry{msg: append([]byte(nil), msg...), expires: time.Now().Add(ttl)}
 }
 
-// LookupIP, adın IPv4 adreslerini, yoksa IPv6 adreslerini döner. DoH bir
-// sonuç vermezse (ör. yalnızca yerel ağda bilinen adlar) sistem çözücüsüne
-// düşer.
+// LookupIP, adın IPv4 adreslerini, yoksa IPv6 adreslerini döner. Önce DoH
+// sorulur. DoH bir sonuç vermezse (ör. yalnızca yerel ağda bilinen adlar) ya
+// da systemDelay içinde yanıt gelmezse sistem çözücüsü de sorulur; ilk
+// kullanılabilir yanıt kazanır. DoH'u sessizce engelleyen ağlarda (okul,
+// yurt, iş yeri) her bağlantı böylece uzun süre beklemez. Sistem
+// çözücüsünden gelen engel sayfası adresleri atılır.
 func (r *Resolver) LookupIP(ctx context.Context, host string) ([]netip.Addr, error) {
 	if ip, err := netip.ParseAddr(strings.Trim(host, "[]")); err == nil {
 		return []netip.Addr{ip.Unmap()}, nil
 	}
-	var firstErr error
-	for _, typ := range []dnsmessage.Type{dnsmessage.TypeA, dnsmessage.TypeAAAA} {
-		ips, err := r.lookupType(ctx, host, typ)
-		if len(ips) > 0 {
-			return ips, nil
+	type answer struct {
+		ips []netip.Addr
+		err error
+	}
+	dohCh := make(chan answer, 1)
+	go func() {
+		ips, err := r.lookupDoH(ctx, host)
+		// Sistem çözücüsü önce yanıt verse de DoH'un durumu kaydedilir.
+		r.mu.Lock()
+		if err == nil {
+			r.dohDown = time.Time{}
+		} else if ctx.Err() == nil {
+			r.dohDown = time.Now().Add(dohDownFor)
 		}
-		if err != nil && firstErr == nil {
-			firstErr = err
+		r.mu.Unlock()
+		dohCh <- answer{ips, err}
+	}()
+	var sysCh chan answer
+	startSystem := func() {
+		sysCh = make(chan answer, 1)
+		go func() {
+			ips, err := r.system(ctx, host)
+			out := ips[:0:0]
+			for _, ip := range ips {
+				ip = ip.Unmap()
+				if !IsBlockPage(ip.String()) {
+					out = append(out, ip)
+				}
+			}
+			sysCh <- answer{out, err}
+		}()
+	}
+	delay := systemDelay
+	r.mu.Lock()
+	if time.Now().Before(r.dohDown) {
+		delay = 0
+	}
+	r.mu.Unlock()
+	wait := time.NewTimer(delay)
+	defer wait.Stop()
+
+	var dohErr, sysErr error
+	dohDone, sysDone := false, false
+	for !(dohDone && sysDone) {
+		select {
+		case a := <-dohCh:
+			dohDone = true
+			if len(a.ips) > 0 {
+				return a.ips, nil
+			}
+			dohErr = a.err
+			if sysCh == nil {
+				startSystem()
+			}
+		case <-wait.C:
+			if sysCh == nil {
+				startSystem()
+			}
+		case a := <-sysCh:
+			sysDone = true
+			sysCh = nil
+			if len(a.ips) > 0 {
+				return a.ips, nil
+			}
+			sysErr = a.err
+			if !dohDone {
+				// DoH'u beklemeye devam et; sistem yeniden başlatılmasın.
+				sysCh = make(chan answer)
+			}
+		case <-ctx.Done():
+			return nil, ctx.Err()
 		}
 	}
-	sys, err := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
-	if err == nil && len(sys) > 0 {
-		for i := range sys {
-			sys[i] = sys[i].Unmap()
-		}
-		return sys, nil
+	if dohErr != nil {
+		return nil, dohErr
 	}
-	if firstErr == nil {
-		firstErr = fmt.Errorf("dns: %s bulunamadı", host)
+	if sysErr != nil {
+		return nil, sysErr
 	}
-	return nil, firstErr
+	return nil, fmt.Errorf("dns: %s bulunamadı", host)
+}
+
+// lookupDoH, adı DoH ile çözer: önce A, A kaydı yoksa AAAA. A sorgusu hata
+// verirse AAAA için ayrıca beklenmez.
+func (r *Resolver) lookupDoH(ctx context.Context, host string) ([]netip.Addr, error) {
+	ips, err := r.lookupType(ctx, host, dnsmessage.TypeA)
+	if len(ips) > 0 || err != nil {
+		return ips, err
+	}
+	return r.lookupType(ctx, host, dnsmessage.TypeAAAA)
 }
 
 func (r *Resolver) lookupType(ctx context.Context, host string, typ dnsmessage.Type) ([]netip.Addr, error) {
