@@ -18,16 +18,19 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 
 	"levi-dpi/desktop"
-	"levi-dpi/sysproxy"
 	"levi-dpi/update"
 )
 
 var (
 	mu      sync.Mutex
 	session *desktop.Session
+	// current, session'ın kilitsiz okunan kopyasıdır: panel her iki
+	// saniyede bunu okur, başlatma ya da kapatma sürerken beklememeli.
+	current atomic.Pointer[desktop.Session]
 )
 
 func init() {
@@ -51,13 +54,15 @@ func LeviStart() *C.char {
 	if session != nil {
 		return nil
 	}
-	// Önceki çalıştırma düzgün kapanmadıysa kalan ayarı temizle.
-	sysproxy.Disable()
+	// Önceki çalıştırma düzgün kapanmadıysa kalan ayarı temizle. Ayarı
+	// yapan program hâlâ çalışıyorsa (ör. komut satırı) dokunulmaz.
+	desktop.Recover()
 	s, err := desktop.Start(desktop.Config{System: true})
 	if err != nil {
 		return C.CString(err.Error())
 	}
 	session = s
+	current.Store(s)
 	return nil
 }
 
@@ -70,6 +75,7 @@ func LeviStop() {
 	if session == nil {
 		return
 	}
+	current.Store(nil)
 	session.Stop()
 	session = nil
 }
@@ -132,6 +138,8 @@ func LeviPrepareUpdate(app, current *C.char) *C.char {
 		return nil
 	case errors.Is(err, update.ErrNotWritable):
 		return C.CString("levi-dpi Uygulamalar klasöründe olmadığı için kendini güncelleyemiyor")
+	case errors.Is(err, update.ErrNoPermission):
+		return C.CString("bu kullanıcının levi-dpi'yi değiştirme izni olmadığı için kendini güncelleyemiyor")
 	}
 	return C.CString(err.Error())
 }
@@ -155,6 +163,17 @@ func LeviConfirmUpdate(app *C.char) {
 	update.Confirm(C.GoString(app))
 }
 
+// LeviRelaunch, uygulama kapanınca app'i açar. Başarılıysa NULL, değilse
+// hata metnini döner.
+//
+//export LeviRelaunch
+func LeviRelaunch(app *C.char) *C.char {
+	if err := update.Relaunch(C.GoString(app)); err != nil {
+		return C.CString(err.Error())
+	}
+	return nil
+}
+
 // LeviFailedUpdate, son güncelleme açılamayıp geri alındıysa denenen
 // sürümün etiketini, yoksa NULL döner.
 //
@@ -168,9 +187,7 @@ func LeviFailedUpdate() *C.char {
 
 //export LeviRunning
 func LeviRunning() C.int {
-	mu.Lock()
-	defer mu.Unlock()
-	if session != nil {
+	if current.Load() != nil {
 		return 1
 	}
 	return 0
@@ -180,9 +197,7 @@ func LeviRunning() C.int {
 //
 //export LeviOpened
 func LeviOpened() *C.char {
-	mu.Lock()
-	s := session
-	mu.Unlock()
+	s := current.Load()
 	if s == nil {
 		return C.CString("")
 	}

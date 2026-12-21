@@ -7,7 +7,7 @@ import Foundation
 enum Cleaner {
     static func register() {
         guard let src = Bundle.main.path(forResource: "levi-dpi-temizle", ofType: nil) else { return }
-        let app = Bundle.main.bundlePath
+        let app = Location.appPath
         DispatchQueue.global(qos: .utility).async {
             let cSrc = strdup(src), cApp = strdup(app)
             defer { free(cSrc); free(cApp) }

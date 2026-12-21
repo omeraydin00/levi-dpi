@@ -22,7 +22,7 @@ enum Core {
 
     /// Mac açılınca başlatmayı açar ya da kapatır; hata varsa metnini döner.
     static func setAutostart(_ on: Bool) -> String? {
-        let app = strdup(Bundle.main.bundlePath)
+        let app = strdup(Location.appPath)
         defer { free(app) }
         guard let raw = LeviSetAutostart(app, on ? 1 : 0) else { return nil }
         return take(raw)

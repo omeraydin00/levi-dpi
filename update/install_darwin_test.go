@@ -126,6 +126,23 @@ func TestPrepare(t *testing.T) {
 	}
 }
 
+func TestPrepareNoPermission(t *testing.T) {
+	root := t.TempDir()
+	app := filepath.Join(root, "levi-dpi.app")
+	os.MkdirAll(app, 0o755)
+	os.Chmod(app, 0o555)
+	defer os.Chmod(app, 0o755)
+	if _, err := Prepare(context.Background(), app, "0.2.2"); err != ErrNoPermission {
+		t.Fatalf("yazılamayan uygulama için %v", err)
+	}
+	os.Chmod(app, 0o755)
+	os.Chmod(root, 0o555)
+	defer os.Chmod(root, 0o755)
+	if _, err := Prepare(context.Background(), app, "0.2.2"); err != ErrNoPermission {
+		t.Fatalf("yazılamayan klasör için %v", err)
+	}
+}
+
 func TestPrepareTranslocated(t *testing.T) {
 	if _, err := Prepare(context.Background(), "/private/var/folders/x/AppTranslocation/y/d/levi-dpi.app", "0.2.2"); err != ErrNotWritable {
 		t.Fatalf("taşınmamış uygulama için %v", err)

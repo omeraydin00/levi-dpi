@@ -5,7 +5,7 @@ import SwiftUI
 /// panel. Dock'ta görünmez (Info.plist'te LSUIElement).
 @main
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private let model = PanelModel()
     private let popover = NSPopover()
     private var item: NSStatusItem?
@@ -17,16 +17,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // İndirilenler'den açıldıysa önce Uygulamalar'a taşımayı öner.
+        if !CommandLine.arguments.contains("--arka-plan"), Location.offerMove() {
+            NSApp.terminate(nil)
+            return
+        }
+        // Başka bir yerdeki kopya zaten açıksa onun paneli gösterilir; iki
+        // kopya aynı anda çalışırsa biri ötekinin sistem ayarını bozar.
+        if let other = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
+            .first(where: { $0 != .current && !$0.isTerminated }), let url = other.bundleURL {
+            if !CommandLine.arguments.contains("--arka-plan") {
+                NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+            }
+            NSApp.terminate(nil)
+            return
+        }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.target = self
         item.button?.action = #selector(togglePanel)
         self.item = item
 
         popover.behavior = .transient
-        popover.contentSize = PanelView.size
-        popover.contentViewController = NSHostingController(
-            rootView: PanelView(model: model, quit: { NSApp.terminate(nil) })
-        )
+        popover.delegate = self
 
         model.onChange = { [weak self] on in self?.updateIcon(on) }
         updateIcon(false)
@@ -79,9 +91,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func showPanel() {
         guard let button = item?.button, !popover.isShown else { return }
+        // Panel her açılışta yeniden kurulur, kapanınca bırakılır: dalga
+        // animasyonu ve süre sayacı panel kapalıyken işlemci harcamasın.
+        if popover.contentViewController == nil {
+            popover.contentViewController = NSHostingController(
+                rootView: PanelView(model: model, quit: { NSApp.terminate(nil) })
+            )
+        }
+        popover.contentSize = PanelView.size
         NSApp.activate(ignoringOtherApps: true)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        popover.contentViewController = nil
     }
 
     /// Menü çubuğu ikonu: uygulamadaki işaretin kendisi. Kapalıyken ok

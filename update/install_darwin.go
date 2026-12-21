@@ -40,6 +40,10 @@ const (
 // o durumda kullanıcıya indirme sayfası gösterilir.
 var ErrNotWritable = errors.New("uygulamanın klasörüne yazılamıyor")
 
+// ErrNoPermission, uygulama ya da klasörü bu kullanıcıya yazılabilir
+// olmadığında döner (ör. uygulamayı başka bir kullanıcı kurmuş).
+var ErrNoPermission = errors.New("uygulamayı değiştirme izni yok")
+
 func stagingDir(app string) string {
 	return filepath.Join(filepath.Dir(app), stagingName)
 }
@@ -92,10 +96,16 @@ func Prepare(ctx context.Context, app, current string) (string, error) {
 	if strings.Contains(app, "/AppTranslocation/") {
 		return "", ErrNotWritable
 	}
+	// Uygulama yerinden taşınırken hem bulunduğu klasöre hem paketin
+	// kendisine yazmak gerekir.
+	const writable = 2 // W_OK
+	if syscall.Access(filepath.Dir(app), writable) != nil || syscall.Access(app, writable) != nil {
+		return "", ErrNoPermission
+	}
 	dir := stagingDir(app)
 	os.RemoveAll(dir)
 	if err := os.Mkdir(dir, 0o755); err != nil {
-		return "", ErrNotWritable
+		return "", ErrNoPermission
 	}
 	tag, err := prepare(ctx, app, current, dir)
 	if err != nil {
@@ -197,6 +207,19 @@ func Apply(app, tag string) error {
 	tries := strconv.Itoa(int(confirmWait / (500 * time.Millisecond)))
 	cmd := exec.Command("/bin/sh", "-c", swapScript, "levi-dpi-guncelle",
 		strconv.Itoa(os.Getpid()), app, staged, dir, failedFile(), tries, tag)
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	return cmd.Process.Release()
+}
+
+// Relaunch, bu süreç kapanınca app'i açar. Uygulama başka bir yere
+// taşındığında kullanılır; ardından uygulama kendini kapatmalıdır.
+func Relaunch(app string) error {
+	cmd := exec.Command("/bin/sh", "-c",
+		`while kill -0 "$1" 2>/dev/null; do sleep 0.2; done; open "$2"`,
+		"levi-dpi-yeniden-ac", strconv.Itoa(os.Getpid()), app)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	if err := cmd.Start(); err != nil {
 		return err
