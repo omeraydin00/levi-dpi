@@ -46,6 +46,12 @@ enum Core {
         return nil
     }
 
+    /// Çakışabilecek başka bir DPI aracı varsa onu anlatan metin.
+    static func conflict() -> String? {
+        let note = take(LeviConflict())
+        return note.isEmpty ? nil : note
+    }
+
     static func opened() -> [String] {
         take(LeviOpened()).split(separator: "\n").map(String.init)
     }
@@ -72,6 +78,9 @@ final class PanelModel: ObservableObject {
     /// Güncellemeyle ilgili kısa bilgi (ör. geri alınan güncelleme). Panelin
     /// altında gösterilir; levi-dpi'nin çalışmasıyla ilgili değildir.
     @Published var updateNote: String?
+    /// Bilgisayarda levi-dpi ile çakışabilecek başka bir DPI aracı varsa
+    /// onu anlatan kısa metin.
+    @Published var conflict: String?
     /// Açılamayıp geri alınan sürüm. Bu sürüm uygulama içinden bir daha
     /// önerilmez; yerine indirme sayfası gösterilir.
     @Published private(set) var failedVersion = UserDefaults.standard.string(forKey: PanelModel.failedKey)
@@ -152,6 +161,16 @@ final class PanelModel: ObservableObject {
         }
     }
 
+    /// Başka bir DPI aracına bakar: açılırken ve panel her açıldığında.
+    func checkConflict() {
+        Task.detached(priority: .utility) {
+            let note = Core.conflict()
+            await MainActor.run {
+                if note != self.conflict { self.conflict = note }
+            }
+        }
+    }
+
     private func checkUpdate() {
         let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         Task.detached(priority: .utility) {
@@ -179,6 +198,7 @@ final class PanelModel: ObservableObject {
 
     private func finish(_ state: Core.State) {
         busy = false
+        if state.running { checkConflict() }
         errorText = state.error
         if state.running != isOn {
             isOn = state.running

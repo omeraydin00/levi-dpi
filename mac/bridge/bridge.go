@@ -185,6 +185,17 @@ func LeviFailedUpdate() *C.char {
 	return nil
 }
 
+// LeviConflict, bilgisayarda levi-dpi ile çakışabilecek başka bir DPI
+// aracı varsa bunu anlatan metni, yoksa NULL döner.
+//
+//export LeviConflict
+func LeviConflict() *C.char {
+	if note := desktop.Conflict(); note != "" {
+		return C.CString(note)
+	}
+	return nil
+}
+
 //export LeviRunning
 func LeviRunning() C.int {
 	if current.Load() != nil {

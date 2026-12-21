@@ -36,10 +36,14 @@ type app struct {
 	// schtasks çalıştırmamak için burada tutulur.
 	autostart bool
 	newTag    string
+	// conflict, levi-dpi ile çakışabilecek başka bir DPI aracını anlatır
+	// (ör. GoodbyeDPI açık); yoksa boş.
+	conflict string
 
 	mStatus *systray.MenuItem
 	mDeep   *systray.MenuItem
 	mAdmin  *systray.MenuItem
+	mClash  *systray.MenuItem
 	mToggle *systray.MenuItem
 	mStart  *systray.MenuItem
 	mUpdate *systray.MenuItem
@@ -99,6 +103,9 @@ func (a *app) ready() {
 	a.mDeep.Hide()
 	a.mAdmin = systray.AddMenuItem("Yönetici olarak yeniden başlat", "")
 	a.mAdmin.Hide()
+	a.mClash = systray.AddMenuItem("", "")
+	a.mClash.Disable()
+	a.mClash.Hide()
 	a.mToggle = systray.AddMenuItem("Aç", "")
 	systray.AddSeparator()
 	a.mStart = systray.AddMenuItemCheckbox("Windows açılınca başlat", "", false)
@@ -118,6 +125,7 @@ func (a *app) ready() {
 	a.setUpAutostart()
 	a.render()
 	go a.watchUpdates()
+	go a.watchConflicts()
 
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
@@ -247,6 +255,25 @@ func (a *app) watchUpdates() {
 	}
 }
 
+// watchConflicts, yarım dakikada bir GoodbyeDPI gibi başka bir DPI
+// aracının çalışıp çalışmadığına bakar; ikisi aynı sürücüyü kullanır.
+func (a *app) watchConflicts() {
+	for {
+		note := desktop.Conflict()
+		a.mu.Lock()
+		changed := note != a.conflict
+		a.conflict = note
+		a.mu.Unlock()
+		if changed {
+			if note != "" {
+				a.logf("%s", note)
+			}
+			a.render()
+		}
+		time.Sleep(30 * time.Second)
+	}
+}
+
 func (a *app) exit() {
 	a.stop()
 }
@@ -325,6 +352,12 @@ func (a *app) render() {
 	default:
 		a.mStatus.SetTitle("Kapalı")
 		a.mToggle.SetTitle("Aç")
+	}
+	if a.conflict != "" {
+		a.mClash.SetTitle(a.conflict)
+		a.mClash.Show()
+	} else {
+		a.mClash.Hide()
 	}
 	// Tarayıcılar sistem proxy ayarıyla çalışır; Discord uygulaması için
 	// sürücü de açılmış olmalı.

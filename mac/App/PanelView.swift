@@ -66,6 +66,13 @@ struct PanelView: View {
                     .controlSize(.small)
             }
 
+            if let note = model.conflict {
+                Text(note)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             if let note = model.updateNote {
                 Text(note)
                     .font(.system(size: 11))

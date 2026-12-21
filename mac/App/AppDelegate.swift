@@ -91,6 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     private func showPanel() {
         guard let button = item?.button, !popover.isShown else { return }
+        model.checkConflict()
         // Panel her açılışta yeniden kurulur, kapanınca bırakılır: dalga
         // animasyonu ve süre sayacı panel kapalıyken işlemci harcamasın.
         if popover.contentViewController == nil {
