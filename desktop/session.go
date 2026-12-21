@@ -60,6 +60,7 @@ func Start(c Config) (*Session, error) {
 	}
 	s := &Session{Engine: engine, Proxy: proxy}
 	if c.System {
+		fixDNS(c.Logf)
 		if err := sysproxy.Enable(s.PACURL()); err != nil {
 			proxy.Close()
 			return nil, fmt.Errorf("sistem proxy ayarı yapılamadı: %w", err)
@@ -93,6 +94,7 @@ func (s *Session) watch(logf func(string, ...any)) {
 				continue
 			}
 			added, fixed, err := sysproxy.Refresh(s.PACURL())
+			fixDNS(logf)
 			// Düzeltme dosyayı yeniden yazmış olabilir; damga ondan sonra alınır.
 			stamp, full = sysproxy.Stamp(), time.Now()
 			if logf == nil {
@@ -108,6 +110,22 @@ func (s *Session) watch(logf func(string, ...any)) {
 				logf("yeni bağlantıya proxy ayarı yapılamadı: %v", err)
 			}
 		}
+	}
+}
+
+// fixDNS, eski bir programdan kalan ve artık cevap vermeyen yerel DNS
+// ayarını otomatiğe çevirir. levi-dpi adları kendisi çözdüğü için bu ayar
+// ona dokunmaz, ama diğer programlarda internet yokmuş gibi görünür.
+func fixDNS(logf func(string, ...any)) {
+	fixed, err := sysproxy.FixDeadDNS()
+	if logf == nil {
+		return
+	}
+	for _, svc := range fixed {
+		logf("çalışmayan DNS ayarı otomatiğe çevrildi: %s", svc)
+	}
+	if err != nil {
+		logf("çalışmayan DNS ayarı düzeltilemedi: %v", err)
 	}
 }
 
