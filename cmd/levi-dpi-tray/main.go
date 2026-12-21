@@ -18,7 +18,6 @@ import (
 
 	"levi-dpi/desktop"
 	"levi-dpi/divert"
-	"levi-dpi/sysproxy"
 	"levi-dpi/update"
 )
 
@@ -112,8 +111,9 @@ func (a *app) ready() {
 	mLog := systray.AddMenuItem("Günlüğü aç", "")
 	mQuit := systray.AddMenuItem("Çıkış", "")
 
-	// Önceki çalıştırma düzgün kapanmadıysa kalan ayarı temizle.
-	sysproxy.Disable()
+	// Önceki çalıştırma düzgün kapanmadıysa kalan ayarı temizle. Ayarı
+	// yapan program hâlâ çalışıyorsa (ör. komut satırı) dokunulmaz.
+	desktop.Recover()
 	a.start()
 	a.setUpAutostart()
 	a.render()

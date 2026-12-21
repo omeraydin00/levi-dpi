@@ -35,6 +35,7 @@ type Session struct {
 
 // Start, proxy'yi başlatır ve istenmişse sistem proxy ayarını yapar.
 func Start(c Config) (*Session, error) {
+	fallback := c.Port == 0
 	if c.Port == 0 {
 		c.Port = DefaultPort
 	}
@@ -43,6 +44,17 @@ func Start(c Config) (*Session, error) {
 		return nil, err
 	}
 	proxy, err := core.ListenProxy(engine, fmt.Sprintf("127.0.0.1:%d", c.Port))
+	if err != nil && fallback {
+		// Varsayılan port başka bir programdaysa boş bir port alınır; PAC
+		// adresi ve kaydedilen port onu gösterir.
+		var err2 error
+		if proxy, err2 = core.ListenProxy(engine, "127.0.0.1:0"); err2 == nil {
+			err = nil
+			if c.Logf != nil {
+				c.Logf("port %d dolu, %d kullanılıyor", c.Port, proxy.Port())
+			}
+		}
+	}
 	if err != nil {
 		return nil, fmt.Errorf("port %d açılamadı: %w", c.Port, err)
 	}
@@ -64,15 +76,25 @@ func Start(c Config) (*Session, error) {
 // sonradan değiştirilen ayarı geri yazar.
 // Ör. iPhone USB ile bağlanıp internet paylaşınca macOS yeni bir servis
 // açar; ayar yapılmazsa o bağlantıda engelli siteler açılmaz.
+//
+// Mac'te ayar dosyası değişmediyse networksetup çalıştırılmaz (her kontrol
+// on kadar süreç başlatır); yine de beş dakikada bir tam kontrol yapılır.
 func (s *Session) watch(logf func(string, ...any)) {
 	t := time.NewTicker(10 * time.Second)
 	defer t.Stop()
+	var stamp string
+	var full time.Time
 	for {
 		select {
 		case <-s.done:
 			return
 		case <-t.C:
+			if now := sysproxy.Stamp(); now != "" && now == stamp && time.Since(full) < 5*time.Minute {
+				continue
+			}
 			added, fixed, err := sysproxy.Refresh(s.PACURL())
+			// Düzeltme dosyayı yeniden yazmış olabilir; damga ondan sonra alınır.
+			stamp, full = sysproxy.Stamp(), time.Now()
 			if logf == nil {
 				continue
 			}
