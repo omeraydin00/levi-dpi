@@ -7,6 +7,13 @@ MACMIN   := 12.0
 MACSRC   := $(wildcard mac/App/*.swift) ios/LeviDPI/Design.swift
 MACLIBS  := -lresolv -framework CoreFoundation -framework Security
 
+# Anahtar Zinciri'nde Developer ID sertifikası varsa uygulama onunla
+# imzalanır, yoksa yalnızca bu bilgisayara yeten geçici imza atılır.
+IMZA      ?= $(shell security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(Developer ID Application: .*\)".*/\1/p' | head -1)
+CODESIGN   = codesign --force $(if $(IMZA),--options runtime --timestamp --sign "$(IMZA)",--sign -)
+# Apple onayı için bir kez: xcrun notarytool store-credentials levi-dpi
+NOTER     := levi-dpi
+
 .PHONY: all test mac mac-zip windows clean icons
 
 all: mac windows
@@ -37,13 +44,21 @@ mac:
 	GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o $(MACBUILD)/temizle-arm64 ./cmd/levi-dpi-temizle
 	GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o $(MACBUILD)/temizle-amd64 ./cmd/levi-dpi-temizle
 	lipo -create -output $(APP)/Contents/Resources/levi-dpi-temizle $(MACBUILD)/temizle-arm64 $(MACBUILD)/temizle-amd64
-	codesign --force --sign - $(APP)
+	$(CODESIGN) $(APP)/Contents/Resources/levi-dpi-temizle
+	$(CODESIGN) $(APP)
 
 # Mac yayın dosyası: uygulamayı zip'ler ve güncelleme anahtarıyla imzalar.
 # Uygulama içinden güncelleme levi-dpi-mac.zip.sig olmadan yapılmaz; ikisi
 # birlikte sürüme yüklenir. Anahtar: go run ./cmd/levi-dpi-imzala -uret
 mac-zip: mac
 	rm -f dist/levi-dpi-mac.zip dist/levi-dpi-mac.zip.sig
+	# Developer ID ile imzalandıysa Apple'a taratılır ve onay uygulamaya eklenir;
+	# onaylanmazsa stapler hata verir ve zip hazırlanmaz.
+	if [ -n "$$(codesign -dvv $(APP) 2>&1 | grep '^Authority=Developer ID')" ]; then \
+		ditto -c -k --keepParent $(APP) $(MACBUILD)/onay.zip && \
+		xcrun notarytool submit $(MACBUILD)/onay.zip --keychain-profile $(NOTER) --wait && \
+		xcrun stapler staple $(APP); \
+	else echo "UYARI: Developer ID imzası yok, Mac'te ilk açılışta güvenlik uyarısı çıkar"; fi
 	ditto -c -k --keepParent $(APP) dist/levi-dpi-mac.zip
 	go run ./cmd/levi-dpi-imzala dist/levi-dpi-mac.zip
 
