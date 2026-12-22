@@ -1,6 +1,10 @@
 // icon, uygulamanın bütün ikonlarını tek bir tanımdan üretir:
 //
 //	go run ./packaging/icon
+//	go run ./packaging/icon -windows 0.2.8
+//
+// İkincisi yalnızca Windows exe'lerine gömülen ikon, sürüm bilgisi ve
+// manifesti yazar; make windows her derlemede çalıştırır.
 //
 // İşaret, sağ üstünde açıklık olan bir halka ve o açıklıktan çıkan bir oktur.
 // Şekiller işaretli uzaklık fonksiyonlarıyla çizildiği için her boyutta
@@ -11,6 +15,7 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
+	"flag"
 	"fmt"
 	"image"
 	"image/color"
@@ -232,10 +237,50 @@ func appIcon(size int, half, radius float64, shadow bool) spec {
 	}
 }
 
+// winSizes, Windows exe ikonunun boyutlarıdır.
+var winSizes = []int{16, 24, 32, 48, 64, 256}
+
+// winIcons: gövde tuvali dolduruyor; exe ikonu için birkaç boyut bir arada.
+func winIcons() [][]byte {
+	var imgs [][]byte
+	for _, n := range winSizes {
+		sp := appIcon(n, 496, 120, false)
+		if n <= 32 {
+			sp.stroke = 96 // küçük boyutta çizgi incelmesin
+		}
+		imgs = append(imgs, pngBytes(render(sp)))
+	}
+	return imgs
+}
+
+// writeWindows, exe'lere gömülen kaynakları verilen sürümle yazar.
+func writeWindows(root string, imgs [][]byte, version string) error {
+	for _, p := range winPrograms {
+		info, err := versionInfo(p, version)
+		if err != nil {
+			return err
+		}
+		res := append(iconResources(imgs, winSizes),
+			resource{rtVersion, 1, info},
+			resource{rtManifest, 1, []byte(manifest)})
+		write(filepath.Join(root, "cmd", p.dir, "ikon_windows_amd64.syso"), syso(res))
+	}
+	return nil
+}
+
 func main() {
+	version := flag.String("windows", "", "yalnızca Windows kaynaklarını bu sürümle yaz")
+	flag.Parse()
 	root := "."
-	if len(os.Args) > 1 {
-		root = os.Args[1]
+	if flag.NArg() > 0 {
+		root = flag.Arg(0)
+	}
+	if *version != "" {
+		if err := writeWindows(root, winIcons(), *version); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
 	}
 	at := func(parts ...string) string { return filepath.Join(append([]string{root}, parts...)...) }
 
@@ -268,20 +313,8 @@ func main() {
 	}
 	write(at("packaging", "icon", "onizleme.png"), pngBytes(render(appIcon(512, 412, 185, true))))
 
-	// Windows: gövde tuvali dolduruyor; exe ikonu için birkaç boyut bir arada.
-	sizes := []int{16, 24, 32, 48, 64, 256}
-	var imgs [][]byte
-	for _, n := range sizes {
-		sp := appIcon(n, 496, 120, false)
-		if n <= 32 {
-			sp.stroke = 96 // küçük boyutta çizgi incelmesin
-		}
-		imgs = append(imgs, pngBytes(render(sp)))
-	}
-	write(at("packaging", "levi-dpi.ico"), ico(imgs, sizes))
-	for _, cmd := range []string{"levi-dpi", "levi-dpi-tray"} {
-		write(at("cmd", cmd, "ikon_windows_amd64.syso"), syso(imgs, sizes))
-	}
+	// Windows exe ikonu. Exe'lere gömülmesi make windows ile olur.
+	write(at("packaging", "levi-dpi.ico"), ico(winIcons(), winSizes))
 
 	// Windows sistem tepsisi: açıkken renkli, kapalıyken gri.
 	for name, gray := range map[string]bool{"tray-win-on.ico": false, "tray-win-off.ico": true} {

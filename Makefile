@@ -62,9 +62,12 @@ mac-zip: mac
 	ditto -c -k --keepParent $(APP) dist/levi-dpi-mac.zip
 	go run ./cmd/levi-dpi-imzala dist/levi-dpi-mac.zip
 
-# Windows: komut satırı + sistem tepsisi uygulaması (cgo gerekmez)
+# Windows: komut satırı + sistem tepsisi uygulaması (cgo gerekmez).
+# İlk adım ikonu, sürüm bilgisini ve manifesti .syso dosyalarına yazar; VERSION
+# değişince bu dosyalar da değişir, sürüm commit'ine eklenir.
 windows:
 	mkdir -p dist
+	go run ./packaging/icon -windows $(VERSION)
 	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o dist/levi-dpi-cli.exe ./cmd/levi-dpi
 	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H=windowsgui -X main.version=$(VERSION)" -o dist/levi-dpi.exe ./cmd/levi-dpi-tray
 

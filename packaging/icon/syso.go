@@ -9,43 +9,55 @@ import (
 const (
 	rtIcon      = 3
 	rtGroupIcon = 14
+	rtVersion   = 16
+	rtManifest  = 24
 )
 
-// syso, ikonu Windows exe'sine gömen kaynak nesnesini (COFF, amd64) üretir.
-// Go, derlenen paketin klasöründeki *_windows_amd64.syso dosyasını exe'ye
-// kendiliğinden bağlar; ikon böylece Dosya Gezgini'nde ve masaüstünde görünür.
-func syso(images [][]byte, sizes []int) []byte {
-	le := binary.LittleEndian
+type resource struct {
+	typ, id uint32
+	data    []byte
+}
 
+// iconResources, ikon görüntülerini ve onları bir araya getiren grup kaydını
+// kaynağa çevirir.
+func iconResources(images [][]byte, sizes []int) []resource {
+	le := binary.LittleEndian
 	// Grup kaydı, ICO başlığının aynısıdır; yalnızca dosya konumu yerine
 	// ikonun kaynak numarası yazılır.
 	group := new(bytes.Buffer)
 	binary.Write(group, le, []uint16{0, 1, uint16(len(images))})
+	var res []resource
 	for i, data := range images {
 		dim := byte(sizes[i]) // 256, 0 olarak yazılır
 		group.Write([]byte{dim, dim, 0, 0})
 		binary.Write(group, le, []uint16{1, 32})
 		binary.Write(group, le, uint32(len(data)))
 		binary.Write(group, le, uint16(i+1))
-	}
-
-	type resource struct {
-		typ, id uint32
-		data    []byte
-	}
-	var res []resource
-	for i, data := range images {
 		res = append(res, resource{rtIcon, uint32(i + 1), data})
 	}
-	res = append(res, resource{rtGroupIcon, 1, group.Bytes()})
+	return append(res, resource{rtGroupIcon, 1, group.Bytes()})
+}
+
+// syso, kaynakları Windows exe'sine gömen nesneyi (COFF, amd64) üretir. Go,
+// derlenen paketin klasöründeki *_windows_amd64.syso dosyasını exe'ye
+// kendiliğinden bağlar. Kaynaklar tip ve numara sırasıyla verilmelidir.
+func syso(res []resource) []byte {
+	le := binary.LittleEndian
+
+	// Aynı tipteki kaynaklar tek dizinde toplanır.
+	var types [][]resource
+	for i, r := range res {
+		if i == 0 || r.typ != res[i-1].typ {
+			types = append(types, nil)
+		}
+		types[len(types)-1] = append(types[len(types)-1], r)
+	}
 
 	// Üç katlı dizin: tip, numara, dil. Ardından veri kayıtları ve veriler.
 	const dirHeader, dirEntry, dataEntry, subdir = 16, 8, 16, 1 << 31
 	n := len(res)
-	typesAt := 0
-	iconsAt := typesAt + dirHeader + 2*dirEntry
-	groupAt := iconsAt + dirHeader + len(images)*dirEntry
-	langsAt := groupAt + dirHeader + dirEntry
+	idsAt := dirHeader + len(types)*dirEntry
+	langsAt := idsAt + len(types)*dirHeader + n*dirEntry
 	entriesAt := langsAt + n*(dirHeader+dirEntry)
 	dataAt := entriesAt + n*dataEntry
 
@@ -55,17 +67,21 @@ func syso(images [][]byte, sizes []int) []byte {
 		binary.Write(sec, le, []uint16{0, uint16(count)})
 	}
 	entry := func(id uint32, off int) { binary.Write(sec, le, []uint32{id, uint32(off)}) }
-	lang := func(i int) int { return (langsAt + i*(dirHeader+dirEntry)) | subdir }
 
-	dir(2)
-	entry(rtIcon, iconsAt|subdir)
-	entry(rtGroupIcon, groupAt|subdir)
-	dir(len(images))
-	for i := range images {
-		entry(res[i].id, lang(i))
+	dir(len(types))
+	at := idsAt
+	for _, t := range types {
+		entry(t[0].typ, at|subdir)
+		at += dirHeader + len(t)*dirEntry
 	}
-	dir(1)
-	entry(1, lang(n-1))
+	at = langsAt
+	for _, t := range types {
+		dir(len(t))
+		for _, r := range t {
+			entry(r.id, at|subdir)
+			at += dirHeader + dirEntry
+		}
+	}
 	for i := range res {
 		dir(1)
 		entry(0, entriesAt+i*dataEntry)
