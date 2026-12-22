@@ -65,6 +65,8 @@ Filename: "{app}\levi-dpi.exe"; Description: "levi-dpi'yi şimdi aç"; Flags: po
 Filename: "{app}\levi-dpi.exe"; Parameters: "--temizle"; RunOnceId: "temizle"
 
 [UninstallDelete]
+; Programın kendi indirdiği güncelleme (update/install_windows.go).
+Type: filesandordirs; Name: "{app}\guncelleme"
 ; 0.2.8 ve öncesi bu klasörü kendisi açıyordu. Kurulum, orada bulduğu aynı
 ; sürümdeki sürücüyü atlar ve atladığı dosyayı kaldırırken silmez.
 Type: files; Name: "{app}\windivert-2.2.2\WinDivert64.sys"
@@ -86,6 +88,7 @@ function CloseHandle(Handle: THandle): BOOL;
 
 var
   GorevSecildi: Boolean;
+  Kuruldu: Boolean;
 
 { Açık levi-dpi'ye kapanmasını söyler ve bekler. Zorla kapatılmaz: program
   kapanırken proxy ayarını geri alır. 0.2.8 ve öncesi bu isteği tanımaz,
@@ -165,6 +168,27 @@ begin
     ewWaitUntilTerminated, Kod) or (Kod <> 0) then
     SuppressibleMsgBox('Açılışta başlatma ayarlanamadı. Program kuruldu; ' +
       'ayarı simgesinin menüsünden yapabilirsin.', mbInformation, MB_OK, IDOK);
+  Kuruldu := True;
+end;
+
+{ Kurulumu programın kendisi başlattıysa (/GUNCELLEME=1) program yeniden
+  açılır. Kurulum yarıda kaldıysa ve program kapatılmışsa eldeki sürüm açılır;
+  yoksa kullanıcı, siteler neden kapandı anlamazdı. }
+procedure DeinitializeSetup;
+var
+  Istek: String;
+  Kod: Integer;
+begin
+  if ExpandConstant('{param:GUNCELLEME|0}') <> '1' then
+    Exit;
+  if Kuruldu then
+    Istek := ''
+  else if CheckForMutexes(ProgramKilidi) then
+    Exit
+  else
+    Istek := '--guncelleme-basarisiz';
+  Exec(ExpandConstant('{autopf}\levi-dpi\levi-dpi.exe'), Istek, '', SW_SHOWNORMAL,
+    ewNoWait, Kod);
 end;
 
 function InitializeUninstall: Boolean;

@@ -1,28 +1,52 @@
 // Package update, GitHub'da daha yeni bir levi-dpi sürümü olup olmadığına
-// bakar. Mac'te uygulama yeni sürümü kullanıcı isteyince indirip kurabilir
-// (install_darwin.go); indirilen dosya sürümü yayınlayanın anahtarıyla
-// imzalı değilse kurulmaz.
+// bakar. Mac'te ve Windows'ta uygulama yeni sürümü kullanıcı isteyince
+// indirip kurabilir (install_darwin.go, install_windows.go); indirilen dosya
+// sürümü yayınlayanın anahtarıyla imzalı değilse kurulmaz.
 package update
 
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
 )
 
 const (
-	api = "https://api.github.com/repos/omeraydin00/levi-dpi/releases/latest"
-	// Page, son sürümün indirme sayfasıdır.
-	Page = "https://github.com/omeraydin00/levi-dpi/releases/latest"
+	api = "https://api.github.com/repos/omeraydin00/levi-dpi/releases?per_page=20"
+
+	macAsset     = "levi-dpi-mac.zip"
+	winAsset     = "levi-dpi-kur.exe"
+	androidAsset = "levi-dpi.apk"
 )
 
-// apiURL, son sürüm bilgisinin adresidir. Denemelerde
+// wanted, bir sürümün bu cihaza önerilmesi için içinde olması gereken
+// dosyalardır. Yalnızca bir cihaz için çıkan sürüm diğerlerine gösterilmez.
+// Windows'ta imza da aranır: dosya yüklenip imzası Mac'te sonradan eklenir.
+func wanted(goos string) []string {
+	switch goos {
+	case "darwin":
+		return []string{macAsset}
+	case "windows":
+		return []string{winAsset, winAsset + ".sig"}
+	case "android":
+		return []string{androidAsset}
+	}
+	return nil
+}
+
+// Page, bir sürümün indirme sayfasıdır.
+func Page(tag string) string {
+	return "https://github.com/omeraydin00/levi-dpi/releases/tag/" + tag
+}
+
+// apiURL, sürüm listesinin adresidir. Denemelerde
 // LEVI_DPI_GUNCELLEME_API ile yerel bir sunucuya çevrilebilir.
 func apiURL() string {
 	if v := os.Getenv("LEVI_DPI_GUNCELLEME_API"); v != "" {
@@ -37,7 +61,17 @@ type Release struct {
 	Assets map[string]string
 }
 
-// LatestRelease, son sürümün bilgisini döner.
+type releaseInfo struct {
+	Tag        string `json:"tag_name"`
+	Draft      bool   `json:"draft"`
+	Prerelease bool   `json:"prerelease"`
+	Assets     []struct {
+		Name string `json:"name"`
+		URL  string `json:"browser_download_url"`
+	} `json:"assets"`
+}
+
+// LatestRelease, bu cihaz için dosyası olan en yeni sürümün bilgisini döner.
 func LatestRelease(ctx context.Context) (Release, error) {
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
@@ -55,24 +89,38 @@ func LatestRelease(ctx context.Context) (Release, error) {
 	if resp.StatusCode != http.StatusOK {
 		return Release{}, fmt.Errorf("github: %s", resp.Status)
 	}
-	var r struct {
-		Tag    string `json:"tag_name"`
-		Assets []struct {
-			Name string `json:"name"`
-			URL  string `json:"browser_download_url"`
-		} `json:"assets"`
-	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&r); err != nil {
+	var list []releaseInfo
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&list); err != nil {
 		return Release{}, err
 	}
-	if r.Tag == "" {
-		return Release{}, fmt.Errorf("github: sürüm etiketi yok")
-	}
-	rel := Release{Tag: r.Tag, Assets: map[string]string{}}
-	for _, a := range r.Assets {
-		rel.Assets[a.Name] = a.URL
+	rel, ok := newest(list, wanted(runtime.GOOS))
+	if !ok {
+		return Release{}, errors.New("github: bu cihaz için sürüm yok")
 	}
 	return rel, nil
+}
+
+// newest, istenen dosyaların hepsi olan en yeni sürümü seçer.
+func newest(list []releaseInfo, want []string) (best Release, ok bool) {
+next:
+	for _, r := range list {
+		if _, valid := parse(r.Tag); !valid || r.Draft || r.Prerelease {
+			continue
+		}
+		assets := map[string]string{}
+		for _, a := range r.Assets {
+			assets[a.Name] = a.URL
+		}
+		for _, name := range want {
+			if assets[name] == "" {
+				continue next
+			}
+		}
+		if !ok || Newer(r.Tag, best.Tag) {
+			best, ok = Release{Tag: r.Tag, Assets: assets}, true
+		}
+	}
+	return best, ok
 }
 
 // Latest, son sürümün etiketini (ör. "v0.2.2") döner.

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -11,6 +12,7 @@ import (
 	"levi-dpi/desktop"
 	"levi-dpi/divert"
 	"levi-dpi/sysproxy"
+	"levi-dpi/update"
 )
 
 // Kurulum programının (packaging/windows/levi-dpi.iss) çağırdığı işler.
@@ -18,6 +20,9 @@ const (
 	setupAutostartOn  = "--acilis-ac"
 	setupAutostartOff = "--acilis-kapat"
 	setupCleanUp      = "--temizle"
+	// setupUpdateFailed ile program normal açılır, güncellemenin
+	// kurulamadığını menüde söyler.
+	setupUpdateFailed = "--guncelleme-basarisiz"
 )
 
 // setupCommand, program kurulum programından çağrıldıysa istenen işi yapar;
@@ -105,4 +110,34 @@ func onQuitRequest(quit func()) {
 			quit()
 		}
 	}()
+}
+
+func updateFailedArg(args []string) bool {
+	return len(args) == 1 && args[0] == setupUpdateFailed
+}
+
+// canUpdate, programın kendini güncelleyip güncelleyemeyeceğini söyler.
+// Kurulum programı indirildiği klasörden yönetici olarak çalışır; oraya
+// yalnızca yönetici yazabildiği için bu, kurulu kopyayla sınırlı.
+func canUpdate() bool { return installed() && divert.IsAdmin() }
+
+// installUpdate, son sürümü indirip kurar; indirme bitince installing'i
+// çağırır. Dönerse güncelleme olmamıştır.
+func installUpdate(installing func()) error {
+	dir, err := divert.InstallDir()
+	if err != nil {
+		return err
+	}
+	setup, err := update.Prepare(context.Background(), dir, version)
+	if err != nil {
+		return err
+	}
+	installing()
+	return update.Install(setup)
+}
+
+func cleanStaging() {
+	if dir, err := divert.InstallDir(); err == nil {
+		update.CleanStaging(dir)
+	}
 }

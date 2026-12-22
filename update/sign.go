@@ -11,8 +11,8 @@ var errBadKey = errors.New("anahtar okunamadı")
 
 // publicKey, sürümleri imzalayan anahtarın açık kısmıdır. Gizli kısmı
 // yalnızca sürümü yayınlayanın bilgisayarında durur
-// (go run ./cmd/levi-dpi-imzala). Mac uygulaması yalnızca bu anahtarla
-// imzalanmış güncellemeyi kurar.
+// (go run ./cmd/levi-dpi-imzala). Mac ve Windows uygulamaları yalnızca bu
+// anahtarla imzalanmış güncellemeyi kurar.
 var publicKey = "0fPklGnsXnmimX/wXXNx00DBgg4f8eHbdc115BK0Y7k="
 
 // Verify, data'nın imzasını (base64) açık anahtarla doğrular.

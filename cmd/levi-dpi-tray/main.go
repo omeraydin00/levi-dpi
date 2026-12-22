@@ -36,6 +36,10 @@ type app struct {
 	// schtasks çalıştırmamak için burada tutulur.
 	autostart bool
 	newTag    string
+	// updating, güncelleme sürerken menüde ne yapıldığını söyler; boşsa
+	// güncelleme yok. updateFailed, son denemenin kurulamadığını söyler.
+	updating     string
+	updateFailed bool
 	// conflict, levi-dpi ile çakışabilecek başka bir DPI aracını anlatır
 	// (ör. GoodbyeDPI açık); yoksa boş.
 	conflict string
@@ -76,8 +80,11 @@ func main() {
 		}
 	}
 	defer release()
-	a := &app{}
+	a := &app{updateFailed: updateFailedArg(os.Args[1:])}
 	a.openLog()
+	if a.updateFailed {
+		a.logf("güncelleme kurulamadı, eski sürümle devam ediliyor")
+	}
 	systray.Run(a.ready, a.exit)
 }
 
@@ -134,6 +141,7 @@ func (a *app) ready() {
 	a.render()
 	go a.watchUpdates()
 	go a.watchConflicts()
+	go a.cleanUpdate()
 	onQuitRequest(func() {
 		a.logf("kurulum programı için kapanıyor")
 		a.stop()
@@ -174,7 +182,7 @@ func (a *app) ready() {
 				a.applyAutostart(want)
 				a.render()
 			case <-a.mUpdate.ClickedCh:
-				openURL(update.Page)
+				a.updateClicked()
 			case <-a.mCheck.ClickedCh:
 				go a.checkNow()
 			case <-mLog.ClickedCh:
@@ -247,6 +255,61 @@ func (a *app) watchUpdates() {
 			}
 		}
 		time.Sleep(wait)
+	}
+}
+
+// updateClicked, "Yeni sürüm var" tıklanınca güncellemeyi başlatır. Program
+// kendini güncelleyemiyorsa (kurulu kopya değilse, yönetici değilse ya da az
+// önce denenip olmadıysa) indirme sayfasını açar.
+func (a *app) updateClicked() {
+	a.mu.Lock()
+	tag := a.newTag
+	busy := a.updating != ""
+	self := canUpdate() && !a.updateFailed
+	if !busy {
+		a.updateFailed = false
+		if self {
+			a.updating = "indiriliyor"
+		}
+	}
+	a.mu.Unlock()
+	if busy {
+		return
+	}
+	a.render()
+	if !self {
+		openURL(update.Page(tag))
+		return
+	}
+	go func() {
+		// Güncelleme olursa kurulum programı bu programı kapatır ve
+		// buradan dönülmez.
+		err := installUpdate(func() {
+			a.mu.Lock()
+			a.updating = "kuruluyor"
+			a.mu.Unlock()
+			a.render()
+		})
+		a.logf("güncellenemedi: %v", err)
+		a.mu.Lock()
+		a.updating = ""
+		a.updateFailed = true
+		a.mu.Unlock()
+		a.render()
+	}()
+}
+
+// cleanUpdate, önceki güncellemenin kurulum dosyasını siler. Program açılırken
+// kurulum programı henüz kapanmamış olabilir.
+func (a *app) cleanUpdate() {
+	if !canUpdate() {
+		return
+	}
+	time.Sleep(30 * time.Second)
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.updating == "" {
+		cleanStaging()
 	}
 }
 
@@ -363,7 +426,16 @@ func (a *app) render() {
 		a.mStart.Uncheck()
 	}
 	if a.newTag != "" {
-		a.mUpdate.SetTitle("Yeni sürüm var: " + a.newTag + ", indirmek için tıkla")
+		switch {
+		case a.updating != "":
+			a.mUpdate.SetTitle("Yeni sürüm " + a.updating + ": " + a.newTag)
+		case a.updateFailed:
+			a.mUpdate.SetTitle(a.newTag + " kurulamadı, elle indirmek için tıkla")
+		case canUpdate():
+			a.mUpdate.SetTitle("Yeni sürüm var: " + a.newTag + ", kurmak için tıkla")
+		default:
+			a.mUpdate.SetTitle("Yeni sürüm var: " + a.newTag + ", indirmek için tıkla")
+		}
 		a.mUpdate.Show()
 		a.mCheck.Hide()
 	} else {

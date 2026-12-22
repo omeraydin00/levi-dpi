@@ -1,5 +1,5 @@
-// levi-dpi-imzala, sürüm dosyalarını güncelleme anahtarıyla imzalar. Mac
-// uygulaması yalnızca bu imzayı taşıyan güncellemeyi kurar.
+// levi-dpi-imzala, sürüm dosyalarını güncelleme anahtarıyla imzalar. Mac ve
+// Windows uygulamaları yalnızca bu imzayı taşıyan güncellemeyi kurar.
 //
 //	go run ./cmd/levi-dpi-imzala -uret              anahtarı bir kez üretir
 //	go run ./cmd/levi-dpi-imzala dosya [dosya...]   dosya.sig yazar

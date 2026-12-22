@@ -2,9 +2,6 @@ package update
 
 import (
 	"context"
-	"encoding/json"
-	"net/http"
-	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -47,25 +44,11 @@ type fakeRelease struct {
 
 func serve(t *testing.T, r fakeRelease) {
 	t.Helper()
-	var srv *httptest.Server
-	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
-		switch req.URL.Path {
-		case "/latest":
-			assets := []map[string]string{{"name": macAsset, "browser_download_url": srv.URL + "/zip"}}
-			if !r.noSigURL {
-				assets = append(assets, map[string]string{"name": macAsset + ".sig", "browser_download_url": srv.URL + "/sig"})
-			}
-			json.NewEncoder(w).Encode(map[string]any{"tag_name": r.tag, "assets": assets})
-		case "/zip":
-			w.Write(r.zip)
-		case "/sig":
-			w.Write([]byte(r.sig))
-		default:
-			http.NotFound(w, req)
-		}
-	}))
-	t.Cleanup(srv.Close)
-	t.Setenv("LEVI_DPI_GUNCELLEME_API", srv.URL+"/latest")
+	assets := map[string]string{macAsset: "/zip"}
+	if !r.noSigURL {
+		assets[macAsset+".sig"] = "/sig"
+	}
+	serveReleases(t, map[string][]byte{"/zip": r.zip, "/sig": []byte(r.sig)}, testRelease{Tag: r.tag, Assets: assets})
 }
 
 func TestPrepare(t *testing.T) {
