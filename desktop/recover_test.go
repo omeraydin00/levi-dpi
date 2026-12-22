@@ -6,7 +6,10 @@ import (
 )
 
 func TestSavedPort(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	dir := t.TempDir()
+	t.Setenv("HOME", dir)
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	t.Setenv("AppData", dir)
 	if p := savedPort(); p != DefaultPort {
 		t.Fatalf("dosya yokken %d, beklenen %d", p, DefaultPort)
 	}
