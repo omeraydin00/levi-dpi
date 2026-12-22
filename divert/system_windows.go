@@ -3,54 +3,81 @@
 package divert
 
 import (
-	"bytes"
 	"context"
-	"embed"
-	"fmt"
+	"errors"
 	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
 	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/svc"
+	"golang.org/x/sys/windows/svc/mgr"
 )
 
-// WinDivert 2.2.2'nin resmi, imzalı dosyaları (LGPLv3). Kaynak:
-// https://github.com/basil00/WinDivert/releases/tag/v2.2.2
-//
-//go:embed bin/WinDivert.dll bin/WinDivert64.sys
-var driverFiles embed.FS
-
-// install, sürücü dosyalarını yalnızca yöneticinin yazabildiği Program
-// Files altına çıkarır ve klasörü döner. Kullanıcının yazabildiği bir
-// klasörden yönetici olarak DLL yüklemek güvenli olmaz.
-func install() (string, error) {
-	base := os.Getenv("ProgramFiles")
-	if base == "" {
-		base = `C:\Program Files`
-	}
-	dir := filepath.Join(base, "levi-dpi", "windivert-2.2.2")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+// InstallDir, kurulum programının levi-dpi'yi koyduğu klasördür.
+func InstallDir() (string, error) {
+	base, err := windows.KnownFolderPath(windows.FOLDERID_ProgramFiles, 0)
+	if err != nil {
 		return "", err
 	}
+	return filepath.Join(base, "levi-dpi"), nil
+}
+
+// driverDir, WinDivert dosyalarının klasörünü döner. Dosyaları kurulum
+// programı koyar (divert/bin: WinDivert 2.2.2'nin resmi dosyaları,
+// https://github.com/basil00/WinDivert/releases/tag/v2.2.2). Yalnızca
+// yöneticinin yazabildiği Program Files'a bakılır; kullanıcının yazabildiği
+// bir klasörden yönetici olarak DLL yüklemek güvenli olmaz.
+func driverDir() (string, error) {
+	base, err := InstallDir()
+	if err != nil {
+		return "", err
+	}
+	dir := filepath.Join(base, "windivert-2.2.2")
 	for _, name := range []string{"WinDivert.dll", "WinDivert64.sys"} {
-		data, err := driverFiles.ReadFile("bin/" + name)
-		if err != nil {
-			return "", err
-		}
-		p := filepath.Join(dir, name)
-		if old, err := os.ReadFile(p); err == nil && bytes.Equal(old, data) {
-			continue
-		}
-		if err := os.WriteFile(p, data, 0o644); err != nil {
-			// Sürücü çalışırken .sys dosyası kilitli olabilir.
-			return "", fmt.Errorf("%s yazılamadı: %w", name, err)
+		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
+			return "", errors.New("sürücü kurulu değil, levi-dpi'yi kurulum programıyla kur")
 		}
 	}
 	return dir, nil
+}
+
+// CleanUp, program kaldırılırken güvenlik duvarı iznini siler ve sürücüyü
+// durdurur; çalışan sürücünün dosyası silinemez. GoodbyeDPI gibi araçlar
+// aynı adlı sürücüyü kendi klasöründen yükler, ona dokunulmaz.
+func CleanUp() error {
+	hidden("netsh", "advfirewall", "firewall", "delete", "rule", "name="+firewallRule)
+
+	dir, err := InstallDir()
+	if err != nil {
+		return err
+	}
+	m, err := mgr.Connect()
+	if err != nil {
+		return err
+	}
+	defer m.Disconnect()
+	s, err := m.OpenService("WinDivert")
+	if err != nil {
+		return nil // sürücü yüklü değil
+	}
+	defer s.Close()
+	c, err := s.Config()
+	if err != nil {
+		return err
+	}
+	if !strings.Contains(strings.ToLower(c.BinaryPathName), strings.ToLower(dir)+`\`) {
+		return nil
+	}
+	if _, err := s.Control(svc.Stop); err != nil && !errors.Is(err, windows.ERROR_SERVICE_NOT_ACTIVE) {
+		return err
+	}
+	return nil
 }
 
 // IsAdmin, programın yönetici olarak çalışıp çalışmadığını söyler.

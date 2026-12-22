@@ -50,9 +50,9 @@ func Start(engine *core.Engine, logf func(format string, args ...any)) (*Runner,
 	if !IsAdmin() {
 		return nil, errors.New("yönetici izni gerekiyor")
 	}
-	dir, err := install()
+	dir, err := driverDir()
 	if err != nil {
-		return nil, fmt.Errorf("sürücü kurulamadı: %w", err)
+		return nil, err
 	}
 	w, err := loadDLL(dir)
 	if err != nil {

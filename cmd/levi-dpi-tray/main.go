@@ -54,6 +54,9 @@ type app struct {
 }
 
 func main() {
+	if code, ok := setupCommand(os.Args[1:]); ok {
+		os.Exit(code)
+	}
 	release, ok := acquireSingle()
 	if !ok {
 		showAlreadyRunning()
@@ -113,7 +116,7 @@ func (a *app) ready() {
 	a.mToggle = systray.AddMenuItem("Aç", "")
 	systray.AddSeparator()
 	a.mStart = systray.AddMenuItemCheckbox("Windows açılınca başlat", "", false)
-	if runtime.GOOS != "windows" {
+	if !installed() {
 		a.mStart.Hide()
 	}
 	systray.AddSeparator()
@@ -131,6 +134,11 @@ func (a *app) ready() {
 	a.render()
 	go a.watchUpdates()
 	go a.watchConflicts()
+	onQuitRequest(func() {
+		a.logf("kurulum programı için kapanıyor")
+		a.stop()
+		systray.Quit()
+	})
 
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
@@ -163,7 +171,7 @@ func (a *app) ready() {
 				a.mu.Lock()
 				want := !a.autostart
 				a.mu.Unlock()
-				a.applyAutostart(want, true)
+				a.applyAutostart(want)
 				a.render()
 			case <-a.mUpdate.ClickedCh:
 				openURL(update.Page)
@@ -187,45 +195,25 @@ func (a *app) ready() {
 	}()
 }
 
-// autostartPref, kullanıcının "açılınca başlat" tercihini okur; ilk
-// çalıştırmada açıktır.
-func autostartPref() bool {
-	b, err := os.ReadFile(filepath.Join(logDir(), "acilista-baslat"))
-	return err != nil || string(b) != "0"
-}
-
-func saveAutostartPref(on bool) {
-	v := "0"
-	if on {
-		v = "1"
-	}
-	os.WriteFile(filepath.Join(logDir(), "acilista-baslat"), []byte(v), 0o644)
-}
-
-// setUpAutostart, açılışta tercihi uygular. Görev her seferinde yeniden
-// yazılır; program taşınmış olabilir. Görevi kurmak yönetici izni ister.
+// setUpAutostart, açılış görevinin durumunu okur. Görev burada kurulmaz;
+// onu kullanıcı kurulumda ya da menüden açar. Açıksa, eski bir sürümün
+// görevi başka bir kopyayı gösteriyor olabileceği için yeniden yazılır.
 func (a *app) setUpAutostart() {
-	if runtime.GOOS != "windows" {
+	if !installed() {
 		return
 	}
-	if divert.IsAdmin() {
-		a.applyAutostart(autostartPref(), false)
+	on := desktop.Autostart()
+	if on && divert.IsAdmin() {
+		a.applyAutostart(true)
 		return
 	}
 	a.mu.Lock()
-	a.autostart = desktop.Autostart()
+	a.autostart = on
 	a.mu.Unlock()
 }
 
-func (a *app) applyAutostart(on, save bool) {
-	if save {
-		saveAutostartPref(on)
-	}
-	exe, err := os.Executable()
-	if err == nil {
-		err = desktop.SetAutostart(exe, on)
-	}
-	if err != nil {
+func (a *app) applyAutostart(on bool) {
+	if err := setAutostart(on); err != nil {
 		a.logf("açılışta başlatma ayarlanamadı: %v", err)
 	}
 	state := desktop.Autostart()
