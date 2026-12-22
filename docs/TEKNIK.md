@@ -29,13 +29,15 @@ Mac'te PAC'ı okumayan programlar (Discord'un kurucusu gibi) için HTTP ve HTTPS
 
 GoodbyeDPI, zapret, SpoofDPI, ByeDPI ya da gecit çalışıyorsa Mac panelinde ve Windows menüsünde tek satırlık bir uyarı çıkar; aynı anda çalışınca siteler açılmayabilir. Mac'te bu araçların arka plan servis dosyaları ve pf ayarındaki izleri de aranır (zapret 443 portunu pf kuralıyla kendi programına çevirir, program yoksa bağlantılar kopar). Hiçbir dosya silinmez, yalnızca söylenir.
 
-Mac'te açılışta başlatma bir kullanıcı LaunchAgent'ıdır (`open … --args --arka-plan`). Zip İndirilenler'de açılıp oradan çalıştırılırsa macOS uygulamayı geçici bir yoldan çalıştırır (App Translocation); kayıtlara bu yol değil uygulamanın asıl yeri yazılır ve uygulama kendini Uygulamalar klasörüne taşımayı önerir. Başka bir yerdeki kopya zaten açıksa yeni açılan kopya onun panelini gösterip kapanır. Windows'ta ise en yüksek yetkiyle çalışan bir zamanlanmış görevdir; bu sayede her açılışta yönetici onayı sorulmaz. Görev pilde de çalışacak biçimde kurulur. Üç uygulama da altı saatte bir GitHub'daki son sürüme bakar. Windows'ta ve Android'de yeni sürüm varsa indirme sayfası gösterilir. Android'in sürüm numarası da Makefile'daki `VERSION`'dan gelir.
+Mac'te açılışta başlatma bir kullanıcı LaunchAgent'ıdır (`open … --args --arka-plan`). Zip İndirilenler'de açılıp oradan çalıştırılırsa macOS uygulamayı geçici bir yoldan çalıştırır (App Translocation); kayıtlara bu yol değil uygulamanın asıl yeri yazılır ve uygulama kendini Uygulamalar klasörüne taşımayı önerir. Başka bir yerdeki kopya zaten açıksa yeni açılan kopya onun panelini gösterip kapanır. Windows'ta ise en yüksek yetkiyle çalışan bir zamanlanmış görevdir; bu sayede her açılışta yönetici onayı sorulmaz. Görevi kurulum programı sorarak kurar, sonradan ikonun menüsünden de değişir. Program yönetici yetkisiyle başladığı için görev yalnızca Program Files'taki kopyaya kurulur; masaüstündeki bir exe'yi herhangi bir program değiştirip yönetici olabilirdi. Görev pilde de çalışacak biçimde kurulur. Üç uygulama da altı saatte bir GitHub'daki son sürüme bakar. Windows'ta ve Android'de yeni sürüm varsa indirme sayfası gösterilir. Android'in sürüm numarası da Makefile'daki `VERSION`'dan gelir.
 
 Mac'te paneldeki "güncelle" düğmesi yeni sürümü uygulamanın içinden kurar (`update/install_darwin.go`). `levi-dpi-mac.zip` ve imzası `levi-dpi-mac.zip.sig` indirilir. İmza, uygulamaya gömülü ed25519 açık anahtarıyla doğrulanır; tutmazsa hiçbir şey kurulmaz. Zip uygulamanın yanındaki gizli bir klasöre açılır, paket kimliği ve sürümü kontrol edilir. Uygulama kapanınca bir betik eskisini yedeğe alır, yenisini yerine koyup açar. Yeni sürüm 60 saniye içinde açıldığını bildirmezse süreci kapatılır, eskisi geri konur ve o sürüm bir daha önerilmez. Yayın dosyası `make mac-zip` ile hazırlanır; bu komut uygulamayı Developer ID ile imzalar, Apple'a taratır (notarization), onayı uygulamaya ekler ve zip'i imzalar. Gizli anahtar yalnızca yayını yapan bilgisayarda durur (`~/.config/levi-dpi-imza/`), repoya girmez.
 
 Windows'ta Discord penceresi sistem proxy'sini kullanıyor, ama güncelleyicisi doğrudan bağlanıyor. Proxy'ye uymayan bu tür bağlantılar için yönetici izniyle bir de derin kip açılır (`divert/`). [WinDivert](https://github.com/basil00/WinDivert) ile sağlayıcının DNS yanıtları izlenir; engel sayfası dönen adlar DoH ile yeniden çözülür ve yanıtta yalnızca IPv4 adresleri bırakılır. Bu adreslere, bağlantısı RST ile kesilen ya da yanıtsız kalan adreslere giden 443 bağlantıları, WinDivert'in streamdump örneğindeki gibi yansıtılarak aynı motora verilir. Motorun kendi bağlantıları TTL 117 ile işaretlenir, filtreler onları yakalamaz. Diğer trafiğe dokunulmaz.
 
 Bazı hatlarda sağlayıcı RST yollamaz, ClientHello'yu sessizce yutar. Aynı ClientHello üçüncü kez gönderilirse (yaklaşık 0,6 saniye) site engelli sayılır, adın bütün IPv4 adresleri yönlendirmeye alınır ve takılan bağlantı uygulamaya RST verilerek kapatılır; uygulama yeniden bağlandığında motordan geçer. Motor, engelli olduğu bilinen sitede düz bağlantıyı en son dener.
+
+Windows sürümü bir kurulum programıyla gelir (`packaging/windows/levi-dpi.iss`, Inno Setup). Programı ve WinDivert dosyalarını `C:\Program Files\levi-dpi` altına koyar; exe kendi içinden sürücü çıkarmaz. Açık bir levi-dpi varsa zorla kapatmaz, kapanmasını ister, çünkü program kapanırken proxy ayarını geri alır. Windows ayarlarından kaldırılınca proxy ayarı geri alınır; açılış görevi, güvenlik duvarı izni, sürücü ve kayıtlar silinir. Aynı sürücüyü kendi klasöründen kullanan başka bir araca dokunulmaz.
 
 ### Komut satırı
 
@@ -68,9 +70,17 @@ Go 1.26+ gerekir.
 ```
 make test       # birim testleri
 make mac        # dist/levi-dpi ve dist/levi-dpi.app
-make windows    # dist/levi-dpi-cli.exe ve dist/levi-dpi.exe
+make windows    # dist/levi-dpi-cli.exe ve dist/levi-dpi.exe (kurulum programı hariç)
 make android    # dist/levi-dpi.apk (Android SDK, NDK ve gomobile gerekir)
 ```
+
+Windows kurulum programı yalnızca Windows'ta derlenir. Inno Setup 6.6+ gerekir (`winget install JRSoftware.InnoSetup`):
+
+```
+powershell -ExecutionPolicy Bypass -File packaging\windows\derle.ps1    # dist\levi-dpi-kur.exe
+```
+
+Her gönderimde GitHub Actions da derler. Windows olmayan bir bilgisayarda yayın için oradan alınabilir: `gh run download -n levi-dpi-windows -D dist`.
 
 ## Dizinler
 
@@ -81,5 +91,6 @@ make android    # dist/levi-dpi.apk (Android SDK, NDK ve gomobile gerekir)
 - `divert/` Windows derin kipi (WinDivert)
 - `cmd/levi-dpi`, `cmd/levi-dpi-tray` komut satırı ve Windows tepsi uygulaması
 - `mac/` macOS menü çubuğu uygulaması (Swift arayüz + Go çekirdeğine köprü)
+- `packaging/` ikon üretici, Mac paket bilgisi ve Windows kurulum programı
 - `android/` Android uygulaması
 - `ios/` iPhone uygulaması için başlangıç, henüz bitmedi
