@@ -31,6 +31,26 @@ func TestRecoverWith(t *testing.T) {
 	}
 }
 
+func TestReenableWith(t *testing.T) {
+	cases := []struct {
+		name         string
+		active       bool
+		enableErr    error
+		want, called bool
+	}{
+		{"kayıt yerinde", true, nil, false, false},
+		{"kayıt silinmiş", false, nil, true, true},
+		{"yeniden yapılamadı", false, errors.New("x"), false, true},
+	}
+	for _, c := range cases {
+		called := false
+		got, err := reenableWith(func() bool { return c.active }, func() error { called = true; return c.enableErr })
+		if got != c.want || called != c.called || (err != nil) != (c.enableErr != nil) {
+			t.Errorf("%s: sonuç=%v çağrıldı=%v hata=%v", c.name, got, called, err)
+		}
+	}
+}
+
 // İki süreç aynı anda ayara dokunamamalı: ikinci kilit, birincisi
 // bırakılana kadar beklemeli.
 func TestLockExclusive(t *testing.T) {

@@ -127,6 +127,29 @@ func recoverWith(active, alive func() bool, disable func() error) (bool, error) 
 	return true, nil
 }
 
+// Reenable, levi-dpi açıkken kayıt silinmişse (ayar başka bir süreçte geri
+// alınmışsa) ayarı baştan yapar ve true döner. Kayıt varsa bir şey yapmaz.
+func Reenable(pacURL string) (bool, error) {
+	defer lock()()
+	return reenableWith(Active, func() error {
+		cur, err := enable(pacURL)
+		if err != nil {
+			return err
+		}
+		return saveState(cur)
+	})
+}
+
+func reenableWith(active func() bool, enable func() error) (bool, error) {
+	if active() {
+		return false, nil
+	}
+	if err := enable(); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
 // Refresh, levi-dpi açıkken ayarı güncel tutar: Enable'dan sonra eklenen
 // ağ servislerine (USB ile bağlanan iPhone, takılan bir Ethernet adaptörü
 // gibi) de ayarı yapar ve onların eski ayarını kayda ekler; ayarı elle ya da

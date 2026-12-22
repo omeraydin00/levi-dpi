@@ -27,10 +27,12 @@ type Config struct {
 
 // Session, çalışan bir proxy'dir.
 type Session struct {
-	Engine *core.Engine
-	Proxy  *core.Proxy
-	system bool
-	done   chan struct{}
+	Engine  *core.Engine
+	Proxy   *core.Proxy
+	system  bool
+	done    chan struct{}
+	stopped chan struct{}
+	release func()
 }
 
 // Start, proxy'yi başlatır ve istenmişse sistem proxy ayarını yapar.
@@ -66,8 +68,10 @@ func Start(c Config) (*Session, error) {
 			return nil, fmt.Errorf("sistem proxy ayarı yapılamadı: %w", err)
 		}
 		s.system = true
+		s.release = holdOwner()
 		savePort(s.Proxy.Port())
 		s.done = make(chan struct{})
+		s.stopped = make(chan struct{})
 		go s.watch(c.Logf)
 	}
 	return s, nil
@@ -80,7 +84,11 @@ func Start(c Config) (*Session, error) {
 //
 // Mac'te ayar dosyası değişmediyse networksetup çalıştırılmaz (her kontrol
 // on kadar süreç başlatır); yine de beş dakikada bir tam kontrol yapılır.
+//
+// Ayar başka bir yerden tümüyle geri alınmışsa (ör. temizleyici uykuda
+// uygulamayı kapanmış sandıysa) baştan yapılır.
 func (s *Session) watch(logf func(string, ...any)) {
+	defer close(s.stopped)
 	t := time.NewTicker(10 * time.Second)
 	defer t.Stop()
 	var stamp string
@@ -92,6 +100,13 @@ func (s *Session) watch(logf func(string, ...any)) {
 		case <-t.C:
 			if now := sysproxy.Stamp(); now != "" && now == stamp && time.Since(full) < 5*time.Minute {
 				continue
+			}
+			again, err := sysproxy.Reenable(s.PACURL())
+			if again && logf != nil {
+				logf("geri alınmış proxy ayarı yeniden yapıldı")
+			}
+			if err != nil && logf != nil {
+				logf("proxy ayarı yeniden yapılamadı: %v", err)
 			}
 			added, fixed, err := sysproxy.Refresh(s.PACURL())
 			fixDNS(logf)
@@ -139,8 +154,12 @@ func (s *Session) Stop() error {
 	var err error
 	if s.system {
 		close(s.done)
+		// İzleme o an ayarı yeniden yapıyor olabilir; bitmesi beklenmezse
+		// geri alınan ayarı arkadan yeniden açabilir.
+		<-s.stopped
 		err = sysproxy.Disable()
 		clearPort()
+		s.release()
 		s.system = false
 	}
 	s.Proxy.Close()

@@ -61,12 +61,13 @@ func listening(port int) bool {
 }
 
 // Recover, levi-dpi kapanmadan çöktüyse ya da zorla kapatıldıysa geride
-// kalan sistem proxy ayarını geri alır. Proxy çalışıyorsa ya da geri
+// kalan sistem proxy ayarını geri alır. Ayarı yapan süreç hâlâ açıksa
+// (oturum kilidini tutuyorsa ya da port cevap veriyorsa) ya da geri
 // alınacak ayar yoksa bir şey yapmaz. Ayarı geri aldıysa true döner.
 //
 // Port dosyası burada silinmez: kilit bırakıldıktan sonra açılan bir
 // oturumun yazdığı dosyayı silebilir. Dosya yalnızca geri yüklenecek ayar
 // varken okunur, eski kalması zararsızdır.
 func Recover() (bool, error) {
-	return sysproxy.Recover(func() bool { return listening(savedPort()) })
+	return sysproxy.Recover(func() bool { return ownerAlive() || listening(savedPort()) })
 }
