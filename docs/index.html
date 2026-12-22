@@ -29,8 +29,9 @@ h1,h2,h3{font-family:var(--round);letter-spacing:-.025em;margin:0;text-wrap:bala
 h2{font-size:clamp(30px,4.6vw,48px);line-height:1.08;font-weight:800}
 h3{font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.015em}
 p{margin:0}
-/* Kenar boşluğu genişliğe eklenir; içinden alınırsa ekran büyüdükçe içerik daralır */
-.wrap{--gut:max(22px,4vw);max-width:calc(1080px + 2*var(--gut));margin:0 auto;padding-inline:var(--gut)}
+/* İçerik geniş ekranda ekranın %80'i. Kenar boşluğu genişliğe eklenir; içinden
+   alınırsa ekran büyüdükçe içerik daralır. --z, büyük ekrandaki ölçek (aşağıda). */
+.wrap{--gut:max(22px,4vw);max-width:calc(clamp(1080px,80vw/var(--z,1),1700px) + 2*var(--gut));margin:0 auto;padding-inline:var(--gut)}
 section{padding-block:clamp(72px,10vw,132px)}
 .sub{color:var(--muted);font-size:clamp(17px,1.7vw,19px);max-width:620px;margin-top:16px}
 :focus-visible{outline:3px solid var(--mint);outline-offset:3px;border-radius:8px}
@@ -192,10 +193,17 @@ details p{color:var(--muted);padding-bottom:24px;max-width:640px}
 @keyframes sway{from{transform:translate(0,0)}to{transform:translate(22px,-22px)}}
 footer{background:var(--night);color:#BDBCD0;font-size:15.5px}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;padding-block:30px}footer span{margin-right:auto}
 
-/* Büyük ekranlar: ölçüler üst sınırına geldiği için sayfa bütün olarak büyür */
-@media(min-width:1800px){body{zoom:1.15}}
-@media(min-width:2400px){body{zoom:1.35}}
-@media(min-width:3400px) and (min-height:1700px){body{zoom:1.8}}
+/* Büyük ekranlar: ölçüler üst sınırına geldiği için sayfa bütün olarak büyür,
+   giriş bölümü ekranı doldurur */
+@media(min-width:1800px){
+body{--z:1.15;zoom:var(--z)}
+.hero,.hero>.wrap{display:flex;flex-direction:column}
+.hero{min-height:min(100vh/var(--z),1200px)}.hero>.wrap{flex:1;width:100%}
+.split{flex:1;padding-block:24px 72px}
+h1{font-size:84px}.lead{font-size:23px;max-width:560px}.power{width:280px}
+}
+@media(min-width:2400px){body{--z:1.35}}
+@media(min-width:3400px) and (min-height:1700px){body{--z:1.8}}
 
 @media(max-width:860px){
 .split,.setup,.discord,.faq{grid-template-columns:minmax(0,1fr)}.split{padding-top:26px;gap:52px}
