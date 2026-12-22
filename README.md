@@ -54,6 +54,10 @@ Ayrıntılar, komut satırı ve derleme adımları [teknik notlarda](docs/TEKNIK
   <img src="docs/ekran-windows.webp" alt="Windows'ta saatin yanındaki ikon ve sağ tık menüsü" width="49%">
 </p>
 
+## In English
+
+levi-dpi opens Discord, Roblox and other sites blocked in Turkey with one button. It is not a VPN: it splits the site name in the first packet so the provider's DPI filter can't read it. It runs on macOS, Windows and Android, and works out which method your provider lets through. The idea comes from [GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI). [Download](https://github.com/omeraydin00/levi-dpi/releases/latest); the app itself is in Turkish.
+
 ## Lisans
 
 MIT. Windows sürümünün içindeki [WinDivert](https://github.com/basil00/WinDivert) sürücüsü kendi lisansıyla (LGPLv3) gelir.
