@@ -203,6 +203,8 @@ th,td{padding:13px 4px;font-size:14.5px}thead th{font-size:13.5px;width:18%}tbod
 }
 @media(max-width:560px){@keyframes pass-a{0%{transform:translateX(0);opacity:0}8%,14%{transform:translateX(0);opacity:1}74%,90%{transform:translateX(calc(100cqw - 120px));opacity:1}98%,100%{transform:translateX(calc(100cqw - 120px));opacity:0}}
 @keyframes pass-b{0%{transform:translateX(54px);opacity:0}8%,10%{transform:translateX(54px);opacity:1}52%,90%{transform:translateX(calc(100cqw - 66px));opacity:1}98%,100%{transform:translateX(calc(100cqw - 66px));opacity:0}}}
+/* Satırlar tek satırda kalsın ki cihaz seçince sekmeler oynamasın */
+@media(max-width:380px){.hero .seal{font-size:14px;gap:8px;white-space:nowrap;letter-spacing:-.01em}.hero .seal svg{width:20px}.cta{font-size:18px;gap:12px;padding-inline:16px 20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js .reveal{opacity:1;transform:none}
 .shut .pk{transform:translateX(calc(50cqw - 100% - 30px));background:var(--red)}.open .a{transform:translateX(60cqw)}.open .b{transform:translateX(calc(60cqw + 66px))}.arr{opacity:0}}
 </style>
@@ -226,6 +228,7 @@ th,td{padding:13px 4px;font-size:14.5px}thead th{font-size:13.5px;width:18%}tbod
 <a class="cta" data-for="windows" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.exe"><svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="dl" d="M14,2 V24 M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg><span>Windows için indir<small>Windows 10 ve 11</small></span></a>
 <a class="cta" data-for="mac" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi-mac.zip"><svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="dl" d="M14,2 V24 M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg><span>Mac için indir<small>macOS 12 ve üzeri</small></span></a>
           <p class="seal" data-for="mac"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12,2 L22,6 V13 C22,19.5 17.8,24 12,26 C6.2,24 2,19.5 2,13 V6 Z"/><path class="tick" d="M7.4,13.8 L10.8,17.2 L16.8,10.8" pathLength="1"/></svg><span>Apple'ın güvenlik taramasından geçti</span></p>
+          <p class="seal" data-for="android windows"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M7.5,7 L1.5,14 L7.5,21 M16.5,7 L22.5,14 L16.5,21"/><path class="tick" d="M13.8,5.5 L10.2,22.5" pathLength="1"/></svg><span>Kaynak kodu herkese açık</span></p>
           <div><div class="tabs" role="group" aria-label="Cihaz seç"><span class="pill" aria-hidden="true"></span><button type="button" data-os="android">Android</button><button type="button" data-os="windows">Windows</button><button type="button" data-os="mac">Mac</button></div></div>
         </div>
       </div>
