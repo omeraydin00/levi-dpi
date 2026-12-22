@@ -11,303 +11,251 @@
 <meta property="og:image" content="https://omeraydin00.github.io/levi-dpi/og.png">
 <meta property="og:url" content="https://omeraydin00.github.io/levi-dpi/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#07080D">
+<meta name="theme-color" content="#110F22">
 <link rel="icon" href="ikon.png">
 <script>document.documentElement.classList.add("js")</script>
 <style>
-  :root {
-    --purple: #7C5CFF; --blue: #4084F6; --teal: #16C8B0;
-    --bg: #07080D; --text: #F4F5F9; --muted: #969DB0; --line: rgba(255, 255, 255, .09);
-    --grad: linear-gradient(100deg, var(--purple), var(--blue) 50%, var(--teal));
-    --ease: cubic-bezier(.2, .7, .2, 1);
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text); overflow-x: hidden;
-    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-  }
-  a { color: #8DB9FF; text-underline-offset: 3px; }
-  img { max-width: 100%; height: auto; display: block; }
-  main { max-width: 1000px; margin: 0 auto; padding: 0 22px 72px; }
+:root{color-scheme:light dark;--blue:#2F5BEA;--mint:#2BE0C2;--red:#FF6B6B;--night:#110F22;--bg:#fff;--ink:#14122A;--muted:#5B596F;--tint:#EEF1FD;--panel:#110F22;--line:#DADDEB;--ease:cubic-bezier(.2,.7,.2,1);
+--round:ui-rounded,"SF Pro Rounded","Segoe UI Variable Display","Segoe UI",Roboto,system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#0C0B17;--ink:#F3F3FB;--muted:#A5A4BA;--tint:#17152B;--panel:#1E1B38;--line:#2B2943}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit;text-underline-offset:3px}
+h1,h2,h3{font-family:var(--round);letter-spacing:-.025em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.6vw,48px);line-height:1.08;font-weight:800}
+h3{font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.015em}
+p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(22px,4vw)}
+section{padding-block:clamp(72px,10vw,132px)}
+.sub{color:var(--muted);font-size:clamp(17px,1.7vw,19px);max-width:620px;margin-top:16px}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px;border-radius:8px}
 
-  /* Zemin: yavaşça gezinen ışıklar, hafif kumlanma */
-  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-  .bg i { position: absolute; border-radius: 50%; will-change: transform; }
-  .bg i:nth-child(1) { width: 80vmax; height: 80vmax; left: 38%; top: -46vmax;
-    background: radial-gradient(closest-side, rgba(124, 92, 255, .42), transparent); animation: drift-a 24s ease-in-out infinite alternate; }
-  .bg i:nth-child(2) { width: 70vmax; height: 70vmax; left: -34vmax; top: 4vmax;
-    background: radial-gradient(closest-side, rgba(64, 132, 246, .22), transparent); animation: drift-b 30s ease-in-out infinite alternate; }
-  .bg i:nth-child(3) { width: 76vmax; height: 76vmax; right: -36vmax; bottom: -40vmax;
-    background: radial-gradient(closest-side, rgba(22, 200, 176, .20), transparent); animation: drift-a 34s ease-in-out infinite alternate-reverse; }
-  .bg::after { content: ""; position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  @keyframes drift-a { to { transform: translate3d(-9vmax, 7vmax, 0) scale(1.12); } }
-  @keyframes drift-b { to { transform: translate3d(10vmax, -6vmax, 0) scale(1.08); } }
+/* Cihaza göre göster. Betik çalışmazsa hepsi alt alta görünür. */
+body[data-os="android"] [data-for]:not([data-for~="android"]),body[data-os="windows"] [data-for]:not([data-for~="windows"]),
+body[data-os="mac"] [data-for]:not([data-for~="mac"]),body[data-os="other"] [data-for]:not([data-for~="other"]),body:not([data-os]) [data-for~="other"]{display:none}
 
-  /* Cihaza göre göster: seçili olmayan cihazın bölümleri gizlenir. Betik
-     çalışmazsa hiçbiri gizlenmez, sayfa bütün cihazları alt alta gösterir. */
-  body[data-os="android"] [data-for]:not([data-for~="android"]),
-  body[data-os="windows"] [data-for]:not([data-for~="windows"]),
-  body[data-os="mac"] [data-for]:not([data-for~="mac"]),
-  body[data-os="other"] [data-for]:not([data-for~="other"]),
-  body:not([data-os]) [data-for~="other"] { display: none; }
-  [data-for] { animation: fade .5s var(--ease) both; }
-  @keyframes fade { from { opacity: 0; transform: translateY(10px); } }
+/* Kaydırınca belirme */
+.js .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--i,0)*90ms)}
+.js .reveal.in{opacity:1;transform:none}
 
-  /* Giriş ve kaydırınca belirme */
-  .rise { animation: rise .9s var(--ease) both; animation-delay: calc(var(--i, 0) * 90ms + 80ms); }
-  @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
-  .js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: calc(var(--i, 0) * 80ms); }
-  .js .reveal.in { opacity: 1; transform: none; }
+/* Giriş: düğmeye basınca renk düğmeden bütün ekrana yayılır */
+.hero{position:relative;overflow:hidden;background:var(--night);color:#fff;isolation:isolate}
+.flood{position:absolute;inset:0;z-index:-1;background:var(--blue);clip-path:circle(0 at var(--x,75%) var(--y,50%));transition:clip-path 1s cubic-bezier(.6,0,.3,1)}
+.on .flood{clip-path:circle(160vmax at var(--x,75%) var(--y,50%))}
+.big{position:absolute;z-index:-1;width:min(118vh,96vw);right:-16vw;bottom:-34vh;fill:none;stroke:#fff;stroke-width:76;stroke-linecap:round;stroke-linejoin:round;opacity:.055}
+.nav{display:flex;align-items:center;gap:clamp(14px,2.6vw,32px);padding-block:22px;font-size:15.5px;font-weight:600}
+.brand{display:flex;align-items:center;gap:10px;font:800 19px var(--round);margin-right:auto}
+.brand svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:84;stroke-linecap:round;stroke-linejoin:round}
+.nav a{text-decoration:none;opacity:.86;padding-block:10px}.nav a:hover{opacity:1;text-decoration:underline}
+.split{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center;padding-block:clamp(36px,6vw,84px) clamp(64px,8vw,116px)}
+h1{font-size:clamp(38px,5.7vw,70px);line-height:1.03;font-weight:800;letter-spacing:-.035em}
+h1 span{display:inline-block;overflow:clip;overflow-clip-margin:.18em;vertical-align:top}
+h1 b{display:inline-block;font-weight:inherit;animation:up .9s var(--ease) both;animation-delay:calc(var(--i)*70ms + 100ms)}
+@keyframes up{from{transform:translateY(110%);opacity:0}}
+.lead{font-size:clamp(18px,1.9vw,21px);line-height:1.5;max-width:500px;margin:22px 0 34px;opacity:.88}
+.enter{animation:enter .9s var(--ease) both;animation-delay:.55s}
+@keyframes enter{from{opacity:0;transform:translateY(20px)}}
+.cta{display:inline-flex;align-items:center;gap:16px;background:#fff;color:#14122A;text-decoration:none;border-radius:20px;padding:15px 30px 15px 22px;font:750 20px/1.25 var(--round);transition:transform .3s var(--ease),box-shadow .3s}
+.cta small{display:block;font:500 14px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif;opacity:.7}
+.cta svg{width:27px;height:35px;color:var(--blue);flex:none;overflow:visible}
+.cta:hover{transform:translateY(-3px);box-shadow:0 18px 34px -14px rgba(0,0,0,.55)}.cta:active{transform:scale(.98)}
+.cta:hover .dl{animation:drop .8s var(--ease) infinite}
+@keyframes drop{0%{transform:translateY(-7px);opacity:0}45%,75%{transform:none;opacity:1}100%{transform:translateY(5px);opacity:0}}
+.note{background:rgba(255,255,255,.12);border-radius:18px;padding:16px 20px;max-width:480px}
+.tabs{position:relative;display:inline-flex;padding:4px;border-radius:16px;background:rgba(255,255,255,.13);margin-top:18px}
+.tabs button{position:relative;font-family:inherit;font-size:15.5px;font-weight:600;line-height:1;color:inherit;background:none;border:0;border-radius:12px;padding:0 18px;height:44px;cursor:pointer;opacity:.8}
+.tabs button[aria-pressed="true"]{opacity:1}
+.pill{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:12px;background:rgba(255,255,255,.2);transition:transform .45s var(--ease),width .45s var(--ease)}
 
-  /* Üst çubuk */
-  .nav-wrap { position: sticky; top: 0; z-index: 10; padding: 14px 22px 0; }
-  .nav { display: flex; align-items: center; gap: 10px; margin: 0 auto; max-width: 1000px;
-    padding: 9px 10px 9px 12px; border: 1px solid var(--line); border-radius: 999px;
-    background: rgba(10, 12, 20, .62); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17.5px; letter-spacing: -.01em; }
-  .brand svg { width: 30px; height: 30px; border-radius: 9px; box-shadow: 0 4px 16px rgba(64, 132, 246, .45); }
-  .nav a { margin-left: auto; font-size: 14.5px; font-weight: 600; color: var(--text); text-decoration: none; padding: 7px 16px; border-radius: 999px;
-    border: 1px solid var(--line); background: rgba(255, 255, 255, .05); transition: background .2s; }
-  .nav a:hover { background: rgba(255, 255, 255, .12); }
+.app{display:grid;justify-items:center;text-align:center}
+.power{position:relative;width:clamp(176px,19vw,232px);aspect-ratio:1;border-radius:50%;border:0;background:#25223F;cursor:pointer;padding:0;display:grid;place-items:center;transition:transform .35s var(--ease),background .5s .1s;-webkit-tap-highlight-color:transparent;animation:enter .9s var(--ease) .35s both}
+.power svg{width:54%;fill:none;stroke:#A5A4BA;stroke-width:76;stroke-linecap:round;stroke-linejoin:round;transition:stroke .4s,transform .7s var(--ease)}
+.power:hover{transform:scale(1.035)}.power:active{transform:scale(.94)}
+.on .power{background:#fff}.on .power svg{stroke:var(--blue);transform:scale(1.07)}
+.power i{position:absolute;inset:0;border-radius:50%;border:2px solid #fff;opacity:0;pointer-events:none}
+.on .power i{animation:ripple 3s ease-out infinite;animation-delay:calc(var(--i)*1s)}
+@keyframes ripple{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(1.62)}}
+.state{margin:46px 0 0;font:800 32px/1.1 var(--round);letter-spacing:-.02em}
+.state+p{font-size:15.5px;opacity:.8;margin-top:6px}
+.sites{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 26px;font-weight:600;font-size:16.5px;text-align:left}
+.sites li{display:flex;align-items:center;gap:9px;opacity:.6;transition:opacity .4s;transition-delay:calc(var(--i)*160ms)}
+.sites svg{width:22px;height:22px;flex:none;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sites path{transition:stroke-dashoffset .45s var(--ease),opacity .25s;transition-delay:calc(var(--i)*160ms)}
+.sites .x{stroke:var(--red)}.sites .ok{stroke:var(--mint);stroke-dasharray:18;stroke-dashoffset:18}
+.on .sites li{opacity:1;transition-delay:calc(var(--i)*160ms + 450ms)}
+.on .sites .x{opacity:0;transition-delay:calc(var(--i)*160ms + 450ms)}.on .sites .ok{stroke-dashoffset:0;transition-delay:calc(var(--i)*160ms + 550ms)}
 
-  /* Giriş bölümü */
-  .hero { text-align: center; padding: 72px 0 0; }
-  h1 { font-size: clamp(40px, 8vw, 76px); line-height: 1.03; letter-spacing: -.04em; font-weight: 800; margin: 0 0 22px; text-wrap: balance;
-    background: linear-gradient(180deg, #fff 30%, #B9C0D4); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
-  h1 span { background: linear-gradient(100deg, var(--purple), var(--blue), var(--teal), var(--blue), var(--purple)); background-size: 250% 100%;
-    -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 9s linear infinite; }
-  @keyframes shimmer { to { background-position: -250% 0; } }
-  .lead { color: var(--muted); font-size: clamp(17px, 2.3vw, 21px); max-width: 540px; margin: 0 auto 34px; text-wrap: balance; }
-  .note { color: #C9CEDB; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); border-radius: 20px; padding: 15px 20px; max-width: 520px; margin: 0 auto 26px; }
+/* Engelin nasıl geçildiği */
+.lanes{display:grid;gap:20px;margin-top:48px}
+.lane{border-radius:28px;background:var(--panel);color:#fff;padding:26px clamp(20px,3vw,40px) 30px}
+.lane h3{font-size:19px}
+.track{position:relative;height:132px;container-type:inline-size;margin-top:8px}
+.track::before{content:"";position:absolute;left:0;right:0;top:66px;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.26) 0 7px,transparent 7px 15px)}
+.stop{position:absolute;top:104px;font-size:15px;font-weight:600;color:#BDBCD0}
+.stop:first-child{left:0}.stop.end{right:0}
+.stop::before{content:"";position:absolute;top:-47px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--panel)}
+.stop.end::before{right:0}
+.wall{position:absolute;left:50%;top:18px;height:80px;width:14px;margin-left:-7px;border-radius:7px;background:var(--red)}
+.wall+.stop{left:50%;transform:translateX(-50%)}.wall+.stop::before{display:none}
+.pk{position:absolute;left:0;top:47px;height:40px;display:flex;align-items:center;border-radius:12px;background:#fff;color:#14122A;font:700 16px/1 var(--round);padding:0 13px;white-space:nowrap}
+.shut .pk{animation:shut 4.4s infinite}
+.shut .wall{animation:hit 4.4s infinite}
+@keyframes shut{0%{transform:translateX(0);opacity:0;animation-timing-function:cubic-bezier(.4,0,.6,1)}8%{opacity:1}40%{transform:translateX(calc(50cqw - 100% - 9px));background:#fff}46%{transform:translateX(calc(50cqw - 100% - 30px));background:var(--red)}74%{transform:translateX(calc(50cqw - 100% - 30px));background:var(--red);opacity:1}84%,100%{transform:translateX(calc(50cqw - 100% - 30px)) translateY(22px);opacity:0;background:var(--red)}}
+@keyframes hit{0%,39%,52%,100%{transform:none}42%{transform:translateX(5px)}47%{transform:translateX(-3px)}}
+.open .wall{background:var(--mint);opacity:.4}
+.open .a{animation:pass-a 4.4s infinite;border-radius:12px 4px 4px 12px}.open .b{animation:pass-b 4.4s infinite;border-radius:4px 12px 12px 4px}
+.a,.b{width:62px;justify-content:center;padding:0}.b{width:78px}
+@keyframes pass-a{0%{transform:translateX(0);opacity:0}8%,14%{transform:translateX(0);opacity:1;animation-timing-function:cubic-bezier(.5,0,.4,1)}74%,90%{transform:translateX(calc(100cqw - 142px));opacity:1}98%,100%{transform:translateX(calc(100cqw - 142px));opacity:0}}
+@keyframes pass-b{0%{transform:translateX(64px);opacity:0}8%,10%{transform:translateX(64px);opacity:1;animation-timing-function:cubic-bezier(.4,0,.5,1)}52%,90%{transform:translateX(calc(100cqw - 78px));opacity:1}98%,100%{transform:translateX(calc(100cqw - 78px));opacity:0}}
 
-  .cta { position: relative; display: inline-flex; align-items: center; gap: 14px; text-align: left; text-decoration: none; color: #fff; isolation: isolate;
-    background: var(--grad); border-radius: 999px; padding: 16px 36px 16px 26px; font-weight: 700; font-size: 20px; letter-spacing: -.01em;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), inset 0 -2px 6px rgba(0, 0, 0, .18), 0 16px 44px -8px rgba(64, 132, 246, .6);
-    transition: transform .25s var(--ease), box-shadow .25s; overflow: hidden; }
-  .cta::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(-120%) skewX(-20deg);
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .38), transparent); animation: sweep 4.5s var(--ease) infinite; }
-  @keyframes sweep { 0%, 55% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(120%) skewX(-20deg); } }
-  .cta:hover { transform: translateY(-3px) scale(1.02); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), inset 0 -2px 6px rgba(0, 0, 0, .18), 0 22px 56px -8px rgba(64, 132, 246, .8); }
-  .cta:active { transform: scale(.98); }
-  .cta small { display: block; font-weight: 500; font-size: 13.5px; opacity: .9; letter-spacing: 0; }
-  .cta svg { width: 26px; height: 26px; flex: none; transition: transform .3s var(--ease); }
-  .cta:hover svg { transform: translateY(3px); }
+/* Özellikler */
+.feats{list-style:none;padding:0;margin:52px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 28px}
+.feats p{color:var(--muted);margin-top:8px}
+.art{display:block;width:100%;height:auto;margin-bottom:20px;border-radius:24px;background:var(--panel);transition:transform .5s var(--ease)}
+.feats li:hover .art{transform:translateY(-5px)}
+.art text{font-size:11px;font-weight:600;fill:#A5A4BA;text-anchor:middle}
+.art .knob{transform:translateX(40px);animation:sw-knob 5.5s var(--ease) infinite}
+.art .off{opacity:0;animation:sw-off 5.5s var(--ease) infinite}
+.art .go{animation:go 2.4s ease-in-out infinite}
+@keyframes sw-knob{0%,16%{transform:none}28%,80%{transform:translateX(40px)}92%,100%{transform:none}}
+@keyframes sw-off{0%,16%{opacity:1}28%,80%{opacity:0}92%,100%{opacity:1}}
+@keyframes go{0%{transform:none;opacity:0}12%,88%{opacity:1}100%{transform:translateX(160px);opacity:0}}
+.try{stroke-dasharray:1 2;animation:6s linear infinite}.mark{animation:6s linear infinite}
+.t1{animation-name:t1}.t2{animation-name:t2}.t3{animation-name:t3}.m1{animation-name:m1}.m2{animation-name:m2}.m3{animation-name:m3}
+@keyframes t1{0%,2%{stroke-dashoffset:1.1}14%,94%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes t2{0%,20%{stroke-dashoffset:1.1}34%,94%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes t3{0%,40%{stroke-dashoffset:1.1}60%,94%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes m1{0%,14%{opacity:0}16%,94%{opacity:1}98%,100%{opacity:0}}
+@keyframes m2{0%,34%{opacity:0}36%,94%{opacity:1}98%,100%{opacity:0}}
+@keyframes m3{0%,60%{opacity:0}62%,94%{opacity:1}98%,100%{opacity:0}}
+.sl{animation:5.5s var(--ease) infinite}.s1{animation-name:s1}.s2{animation-name:s2}.s3{animation-name:s3}
+@keyframes s1{0%,16%,72%,100%{transform:none}30%,56%{transform:translateX(64px);fill:#6E93FF}}
+@keyframes s2{0%,20%,76%,100%{transform:none}34%,60%{transform:translateX(-60px);fill:#6E93FF}}
+@keyframes s3{0%,24%,80%,100%{transform:none}38%,64%{transform:translateX(52px);fill:#6E93FF}}
+.ring{stroke-dasharray:1 2;animation:ring 5s infinite}.arr{animation:arr 5s infinite}.done{stroke-dasharray:1 2;animation:done 5s infinite}
+@keyframes ring{0%,8%{stroke-dashoffset:1.12;opacity:1}55%,92%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes arr{0%,50%{opacity:1;transform:none}25%{transform:translateY(4px)}58%,96%{opacity:0}100%{opacity:1}}
+@keyframes done{0%,58%{stroke-dashoffset:1.12;opacity:1}68%,92%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
 
-  .pick { margin: 34px 0 0; color: var(--muted); font-size: 14px; }
-  .tabs { position: relative; display: inline-flex; margin-top: 10px; padding: 5px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .04); }
-  .tabs .pill { position: absolute; left: 0; top: 5px; bottom: 5px; width: 0; border-radius: 999px; background: rgba(255, 255, 255, .13);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); transition: transform .45s var(--ease), width .45s var(--ease), opacity .3s; opacity: 0; }
-  .tabs button { position: relative; font: inherit; font-size: 15.5px; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 8px 20px; cursor: pointer; transition: color .25s; }
-  .tabs button:hover, .tabs button[aria-pressed="true"] { color: #fff; }
-  :focus-visible { outline: 2px solid #8DB9FF; outline-offset: 3px; }
+table{width:100%;border-collapse:collapse;margin-top:28px}
+.compare{margin-top:clamp(72px,9vw,112px)}
+.compare h2{font-size:clamp(26px,3.4vw,36px)}
+th,td{padding:15px 10px;border-top:1px solid var(--line);text-align:center}
+tr>:first-child{text-align:left;padding-left:0}
+tbody th{font-weight:500}thead th{border:0;font:700 16px var(--round);width:15%}thead th:first-child{width:auto}
+td{font-size:15px;color:var(--muted)}
+td svg{width:24px;height:24px;fill:none;stroke:var(--blue);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+@media(prefers-color-scheme:dark){td svg{stroke:#7C9BFF}}
+td i{display:block;width:10px;height:2px;border-radius:2px;background:var(--line);margin:auto}
+.js table td path{stroke-dasharray:1 2;stroke-dashoffset:1.1;transition:stroke-dashoffset .5s var(--ease);transition-delay:calc(var(--i)*70ms + 250ms)}
+.js table.in td path{stroke-dashoffset:0}
 
-  /* Cihaz sahnesi */
-  .stage { position: relative; margin: 60px auto 0; perspective: 1400px; }
-  .stage::before { content: ""; position: absolute; left: 50%; top: 46%; width: min(760px, 96%); aspect-ratio: 1.5; transform: translate(-50%, -50%);
-    background: radial-gradient(closest-side, rgba(124, 92, 255, .42), rgba(64, 132, 246, .16) 55%, transparent); animation: breathe 6s ease-in-out infinite; }
-  @keyframes breathe { 50% { opacity: .65; transform: translate(-50%, -50%) scale(1.08); } }
-  .tilt { position: relative; transform: rotateY(calc(var(--tx, 0) * 7deg)) rotateX(calc(var(--ty, 0) * -5deg)); transition: transform .5s var(--ease); transform-style: preserve-3d; }
-  .phones { display: flex; justify-content: center; align-items: flex-start; max-width: 620px; margin: 0 auto; }
-  .phones figure { margin: 0 -2%; flex: 1; animation: float 7s ease-in-out infinite; }
-  .phones figure:first-child { --r: -5deg; margin-top: 34px; }
-  .phones figure:last-child { --r: 5deg; animation-delay: -3.5s; }
-  .phones img { filter: drop-shadow(0 34px 44px rgba(0, 0, 0, .55)); }
-  @keyframes float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-14px) rotate(var(--r, 0deg)); } }
-  .laptop { max-width: min(900px, 100%); margin: 0 auto; filter: drop-shadow(0 40px 50px rgba(0, 0, 0, .5)); }
-  /* Dizüstü görselleri sabit durur; süzülme ve eğim yalnızca telefonlarda */
-  body:not([data-os="android"]) .tilt { transform: none; }
-  body:not([data-os="android"]) .stage::before { animation: none; }
+/* Kurulum */
+.install{background:var(--tint)}
+.install .tabs{background:var(--bg)}.install .pill{background:var(--blue)}.install .tabs [aria-pressed="true"]{color:#fff}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(32px,5vw,72px);align-items:center;margin-top:44px;animation:enter .6s var(--ease)}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:26px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:16px}
+.steps li::before{content:counter(s);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 19px var(--round)}
+.steps p,.after{color:var(--muted)}.steps p{margin-top:4px}.after{font-size:16px;margin-top:26px}
+.phones{display:flex;justify-content:center;max-width:520px;margin:auto}
+.phones img{width:52%;animation:float 7s ease-in-out infinite}.phones img:first-child{--r:-4deg;margin-top:36px}.phones img:last-child{--r:4deg;animation-delay:-3.5s;margin-left:-3%}
+@keyframes float{0%,100%{transform:rotate(var(--r))}50%{transform:translateY(-12px) rotate(var(--r))}}
+.discord{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(28px,5vw,72px);align-items:center;margin-top:72px}
+.discord img{border-radius:22px}.discord ol{padding-left:22px;margin:16px 0 0;color:var(--muted)}.discord li{margin-bottom:10px}.discord li b{color:var(--ink)}
 
-  /* Bölümler */
-  section { margin-top: 112px; }
-  h2 { font-size: clamp(28px, 4.6vw, 42px); line-height: 1.1; letter-spacing: -.03em; font-weight: 800; margin: 0 0 30px; text-wrap: balance; }
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .card { position: relative; overflow: hidden; border-radius: 26px; padding: 28px; border: 1px solid var(--line);
-    background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .018)); }
-  .card::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .35s;
-    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgba(124, 92, 255, .22), transparent 70%); }
-  .card::after { content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent); }
-  .card:hover { border-color: rgba(255, 255, 255, .2); }
-  .card:hover::before { opacity: 1; }
-  .card > * { position: relative; }
-  .card h3 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.015em; }
-  .card p { margin: 0; color: var(--muted); font-size: 16px; }
-  /* Özellik kartlarının üstündeki küçük çizimler */
-  .art { display: block; width: 100%; height: auto; margin-bottom: 22px; border-radius: 16px; background: rgba(0, 0, 0, .26); border: 1px solid var(--line); }
-  .art text { font-size: 11px; font-weight: 600; fill: var(--muted); text-anchor: middle; }
-  .art .knob { transform: translateX(40px); animation: sw-knob 5.5s var(--ease) infinite; }
-  .art .off { opacity: 0; animation: sw-off 5.5s var(--ease) infinite; }
-  .art .go { animation: go 2.4s ease-in-out infinite; }
-  @keyframes sw-knob { 0%, 16% { transform: none; } 28%, 80% { transform: translateX(40px); } 92%, 100% { transform: none; } }
-  @keyframes sw-off { 0%, 16% { opacity: 1; } 28%, 80% { opacity: 0; } 92%, 100% { opacity: 1; } }
-  @keyframes go { 0% { transform: none; opacity: 0; } 12%, 88% { opacity: 1; } 100% { transform: translateX(160px); opacity: 0; } }
-  .step .n { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; margin-bottom: 20px; font-weight: 800; font-size: 19px;
-    background: linear-gradient(#10121B, #10121B) padding-box, var(--grad) border-box; border: 2px solid transparent; box-shadow: 0 0 24px rgba(64, 132, 246, .35); }
-  .after { color: var(--muted); margin: 22px 4px 0; max-width: 760px; }
+/* Sorular */
+.faq{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(28px,5vw,80px)}
+details{border-bottom:1px solid var(--line);interpolate-size:allow-keywords}
+details::details-content{block-size:0;overflow:clip;transition:block-size .4s var(--ease),content-visibility .4s allow-discrete}
+details[open]::details-content{block-size:auto}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px 0;font:650 18.5px/1.35 var(--round)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:15px;height:15px;transition:transform .4s var(--ease);background:linear-gradient(currentColor,currentColor) center/100% 2.5px no-repeat,linear-gradient(currentColor,currentColor) center/2.5px 100% no-repeat}
+details[open] summary::after{transform:rotate(135deg)}
+summary:hover{color:var(--blue)}@media(prefers-color-scheme:dark){summary:hover{color:#7C9BFF}}
+details p{color:var(--muted);padding-bottom:24px;max-width:640px}
 
-  /* Canlı düğme önizlemesi */
-  .demo { display: grid; grid-template-columns: 1.05fr 1fr; gap: 28px; align-items: center; border-radius: 32px; padding: clamp(26px, 5vw, 54px);
-    border: 1px solid var(--line); background: linear-gradient(140deg, rgba(124, 92, 255, .13), rgba(255, 255, 255, .02) 45%, rgba(22, 200, 176, .09)); position: relative; overflow: hidden; }
-  .demo h2 { margin-bottom: 14px; }
-  .demo p { color: var(--muted); margin: 0; max-width: 380px; }
-  .demo .hint { font-size: 14.5px; margin-top: 14px; }
-  .app { display: grid; justify-items: center; text-align: center; padding: 34px 0 6px; }
-  .power { position: relative; width: 156px; height: 156px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .14); background: #151923; cursor: pointer; padding: 0;
-    display: grid; place-items: center; transition: transform .3s var(--ease), box-shadow .6s; -webkit-tap-highlight-color: transparent; }
-  .power::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--blue) 50%, var(--teal)); opacity: 0; transition: opacity .55s var(--ease); }
-  .power svg { position: relative; width: 84px; height: 84px; fill: none; stroke: #8D94A5; stroke-width: 76; stroke-linecap: round; stroke-linejoin: round; transition: stroke .5s, transform .6s var(--ease); }
-  .power:hover { transform: scale(1.04); }
-  .power:active { transform: scale(.95); }
-  .power i { position: absolute; inset: -1px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .1); transform: scale(1.22); transition: opacity .4s; }
-  .power i + i { transform: scale(1.46); }
-  .power b { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--blue); opacity: 0; }
-  .demo.on .power { box-shadow: 0 0 80px rgba(100, 110, 255, .6); }
-  .demo.on .power::before { opacity: 1; }
-  .demo.on .power svg { stroke: #fff; transform: scale(1.08); }
-  .demo.on .power i { opacity: 0; }
-  .demo.on .power b { animation: ripple 2.7s ease-out infinite; }
-  .demo.on .power b + b { animation-delay: .9s; }
-  .demo.on .power b + b + b { animation-delay: 1.8s; }
-  @keyframes ripple { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.75); } }
-  .state { margin-top: 48px; min-height: 62px; }
-  .state strong { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
-  .state span { color: var(--muted); font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
-  .demo.on .state span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
-  .sites { list-style: none; margin: 18px 0 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; min-height: 36px; }
-  .sites li { font-size: 14px; font-weight: 600; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .07); border: 1px solid var(--line);
-    opacity: 0; transform: translateY(8px) scale(.96); transition: opacity .45s var(--ease), transform .45s var(--ease); }
-  .demo.on .sites li { opacity: 1; transform: none; transition-delay: calc(var(--i) * 140ms + 350ms); }
+.last{background:var(--blue);color:#fff;position:relative;overflow:hidden;isolation:isolate}
+.last .wrap{display:flex;flex-wrap:wrap;gap:30px;justify-content:space-between;align-items:center}
+.last h2{max-width:620px}.last .big{width:560px;right:-70px;bottom:-250px;opacity:.1;animation:sway 9s ease-in-out infinite alternate}
+@keyframes sway{from{transform:translate(0,0)}to{transform:translate(22px,-22px)}}
+footer{background:var(--night);color:#BDBCD0;font-size:15.5px}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;padding-block:30px}footer span{margin-right:auto}
 
-  /* Discord */
-  .discord { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: center; }
-  .discord img { border-radius: 20px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7); }
-  ol { margin: 0; padding-left: 22px; }
-  ol li { margin-bottom: 12px; }
-  ol li::marker { color: #8DB9FF; font-weight: 700; }
-
-  /* Sık sorulanlar */
-  details { border: 1px solid var(--line); border-radius: 20px; padding: 0 22px; margin-bottom: 10px; background: rgba(255, 255, 255, .03); transition: background .3s, border-color .3s; }
-  details:hover, details[open] { background: rgba(255, 255, 255, .055); border-color: rgba(255, 255, 255, .16); }
-  summary { cursor: pointer; font-weight: 650; padding: 18px 0; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: ""; flex: none; width: 12px; height: 12px; transition: transform .35s var(--ease); opacity: .7;
-    background: linear-gradient(#fff, #fff) center / 100% 2px no-repeat, linear-gradient(#fff, #fff) center / 2px 100% no-repeat; }
-  details[open] summary::after { transform: rotate(135deg); }
-  details p { margin: 0 0 20px; color: var(--muted); max-width: 720px; animation: rise .45s var(--ease) both; }
-
-  footer { margin-top: 96px; padding-top: 26px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; text-align: center; }
-
-  @media (max-width: 760px) {
-    .cards, .discord, .demo { grid-template-columns: 1fr; }
-    .hero { padding-top: 48px; }
-    section { margin-top: 84px; }
-    .demo { text-align: center; }
-    .demo p { margin-left: auto; margin-right: auto; }
-    .card { padding: 24px; }
-    .step { display: grid; grid-template-columns: 46px 1fr; column-gap: 16px; }
-    .step .n { grid-row: span 2; margin: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-    .js .reveal { opacity: 1; transform: none; }
-  }
+@media(max-width:860px){
+.split,.setup,.discord,.faq{grid-template-columns:minmax(0,1fr)}.split{padding-top:26px;gap:52px}
+.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.setup>:last-child{order:-1}
+}
+@media(max-width:560px){
+.nav a:not(.gh){display:none}.feats{grid-template-columns:minmax(0,1fr);gap:40px}
+.pk{font-size:14px;padding:0 9px}.a{width:52px}.b{width:66px}
+th,td{padding:13px 4px;font-size:14.5px}thead th{font-size:13.5px;width:18%}tbody th{padding-right:10px}
+.cta{padding-right:24px}
+}
+@media(max-width:560px){@keyframes pass-a{0%{transform:translateX(0);opacity:0}8%,14%{transform:translateX(0);opacity:1}74%,90%{transform:translateX(calc(100cqw - 120px));opacity:1}98%,100%{transform:translateX(calc(100cqw - 120px));opacity:0}}
+@keyframes pass-b{0%{transform:translateX(54px);opacity:0}8%,10%{transform:translateX(54px);opacity:1}52%,90%{transform:translateX(calc(100cqw - 66px));opacity:1}98%,100%{transform:translateX(calc(100cqw - 66px));opacity:0}}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js .reveal{opacity:1;transform:none}
+.shut .pk{transform:translateX(calc(50cqw - 100% - 30px));background:var(--red)}.open .a{transform:translateX(60cqw)}.open .b{transform:translateX(calc(60cqw + 66px))}.arr{opacity:0}}
 </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
-
-<div class="nav-wrap">
-  <div class="nav rise">
-    <div class="brand">
-      <svg viewBox="0 0 1024 1024" aria-hidden="true">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/></linearGradient></defs>
-        <rect width="1024" height="1024" fill="url(#g)"/>
-        <g transform="translate(153.6,153.6) scale(.7) translate(-8.7,9)" fill="none" stroke="#fff" stroke-width="76" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/><path d="M434.22,589.78 L759.49,264.51"/><path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/>
-        </g>
-      </svg>
-      levi-dpi
+<header class="hero" id="ust">
+  <div class="flood" aria-hidden="true"></div>
+  <svg class="big" viewBox="150 150 724 724" aria-hidden="true"><g transform="translate(-8.7,9)"><path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/><path d="M434.22,589.78 L759.49,264.51"/><path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/></g></svg>
+  <div class="wrap">
+    <nav class="nav">
+      <span class="brand"><svg viewBox="180 180 664 664" aria-hidden="true"><g transform="translate(-8.7,9)"><path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/><path d="M434.22,589.78 L759.49,264.51"/><path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/></g></svg>levi-dpi</span>
+      <a href="#ozellikler">Özellikler</a><a href="#kurulum">Kurulum</a><a href="#sorular">Sorular</a><a class="gh" href="https://github.com/omeraydin00/levi-dpi">GitHub</a>
+    </nav>
+    <div class="split">
+      <div>
+        <h1><span><b style="--i:0">Discord'u</b></span> <span><b style="--i:1">ve</b></span> <span><b style="--i:2">engelli</b></span> <span><b style="--i:3">siteleri</b></span> <span><b style="--i:4">tek</b></span> <span><b style="--i:5">düğmeyle</b></span> <span><b style="--i:6">aç.</b></span></h1>
+        <p class="lead enter">Ücretsiz, küçük bir program. VPN değildir, internetini yavaşlatmaz, hesap istemez.</p>
+        <div class="enter">
+          <p class="note" data-for="other">Bu cihaz için henüz sürüm yok. Aşağıdan başka bir cihaz seçersen onun indirme düğmesini ve kurulum adımlarını görürsün.</p>
+          <a class="cta" data-for="android" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.apk"><svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="dl" d="M14,2 V24 M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg><span>Android için indir<small>Android 8 ve üzeri</small></span></a>
+<a class="cta" data-for="windows" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.exe"><svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="dl" d="M14,2 V24 M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg><span>Windows için indir<small>Windows 10 ve 11</small></span></a>
+<a class="cta" data-for="mac" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi-mac.zip"><svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="dl" d="M14,2 V24 M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg><span>Mac için indir<small>macOS 12 ve üzeri</small></span></a>
+          <div><div class="tabs" role="group" aria-label="Cihaz seç"><span class="pill" aria-hidden="true"></span><button type="button" data-os="android">Android</button><button type="button" data-os="windows">Windows</button><button type="button" data-os="mac">Mac</button></div></div>
+        </div>
+      </div>
+      <div class="app">
+        <button class="power" type="button" aria-pressed="false" aria-label="Önizleme düğmesi: aç ya da kapat">
+          <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i>
+          <svg viewBox="150 150 724 724" aria-hidden="true"><g transform="translate(-8.7,9)"><path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/><path d="M434.22,589.78 L759.49,264.51"/><path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/></g></svg>
+        </button>
+        <p class="state" aria-live="polite">Kapalı</p>
+        <p>Bu bir önizleme, düğmeye basıp dene</p>
+        <ul class="sites"><li style="--i:0"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="x" d="M6,6 L14,14 M14,6 L6,14"/><path class="ok" d="M4.5,10.5 L8.5,14.5 L15.5,6.5"/></svg>discord.com</li><li style="--i:1"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="x" d="M6,6 L14,14 M14,6 L6,14"/><path class="ok" d="M4.5,10.5 L8.5,14.5 L15.5,6.5"/></svg>roblox.com</li><li style="--i:2"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="x" d="M6,6 L14,14 M14,6 L6,14"/><path class="ok" d="M4.5,10.5 L8.5,14.5 L15.5,6.5"/></svg>wattpad.com</li><li style="--i:3"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="x" d="M6,6 L14,14 M14,6 L6,14"/><path class="ok" d="M4.5,10.5 L8.5,14.5 L15.5,6.5"/></svg>pastebin.com</li></ul>
+      </div>
     </div>
-    <a href="https://github.com/omeraydin00/levi-dpi">GitHub</a>
   </div>
-</div>
+</header>
 
 <main>
-  <header class="hero">
-    <h1 class="rise" style="--i:2">Discord ve engelli siteleri <span>tek düğmeyle</span> aç.</h1>
-    <p class="lead rise" style="--i:3">Hesap ya da ayar istemez. VPN değildir, internetini yavaşlatmaz.</p>
-
-    <div class="rise" style="--i:4">
-      <p class="note" data-for="other">Bu cihaz için henüz sürüm yok. Aşağıdan başka bir cihaz seçersen onun indirme düğmesini ve kurulum adımlarını görürsün.</p>
-
-      <a class="cta" data-for="android" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.apk">
-        <svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14,2 V24"/><path d="M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg>
-        <span>Android için indir<small>levi-dpi.apk, Android 8 ve üzeri</small></span>
-      </a>
-      <a class="cta" data-for="windows" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.exe">
-        <svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14,2 V24"/><path d="M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg>
-        <span>Windows için indir<small>levi-dpi.exe, Windows 10 ve 11</small></span>
-      </a>
-      <a class="cta" data-for="mac" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi-mac.zip">
-        <svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14,2 V24"/><path d="M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg>
-        <span>macOS için indir<small>levi-dpi-mac.zip, macOS 12 ve üzeri</small></span>
-      </a>
-    </div>
-
-    <div class="rise" style="--i:5">
-      <p class="pick">Başka bir cihaz için</p>
-      <div class="tabs" role="group" aria-label="Cihaz seç">
-        <span class="pill" aria-hidden="true"></span>
-        <button type="button" data-os="android">Android</button>
-        <button type="button" data-os="windows">Windows</button>
-        <button type="button" data-os="mac">macOS</button>
-      </div>
-    </div>
-
-    <div class="stage rise" style="--i:6" data-for="android windows mac">
-      <div class="tilt">
-        <div class="phones" data-for="android">
-          <figure><img src="telefon-kapali.webp" width="535" height="1050" alt="levi-dpi kapalıyken: ortada düğme, altında kullanım adımları"></figure>
-          <figure><img src="telefon-acik.webp" width="535" height="1050" alt="levi-dpi açıkken: açılan siteler listesi"></figure>
-        </div>
-        <img class="laptop" data-for="windows" src="dizustu-windows.webp" width="1671" height="990" alt="Windows'ta saatin yanındaki levi-dpi ikonu ve sağ tık menüsü">
-        <img class="laptop" data-for="mac" src="dizustu.webp" width="1671" height="990" alt="macOS'ta menü çubuğundaki ikondan açılan levi-dpi paneli">
-      </div>
-    </div>
-  </header>
-
-  <section class="demo reveal" id="dene">
-    <div>
-      <h2>Hepsi tek bir düğme.</h2>
-      <p>Açmak için bas, kapatmak için bir daha bas. Hesap, sunucu seçimi ya da ayar yok.</p>
-      <p class="hint">Düğmeye basıp dene. Bu yalnızca bir önizleme, uygulamadaki düğme de aynen böyle çalışır.</p>
-    </div>
-    <div class="app">
-      <button class="power" type="button" aria-pressed="false" aria-label="Önizleme düğmesi: aç ya da kapat">
-        <i></i><i></i><b></b><b></b><b></b>
-        <svg viewBox="150 150 724 724" aria-hidden="true"><g transform="translate(-8.7,9)"><path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/><path d="M434.22,589.78 L759.49,264.51"/><path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/></g></svg>
-      </button>
-      <div class="state" aria-live="polite"><strong>Kapalı</strong><span>Açmak için dokun</span></div>
-      <ul class="sites" aria-hidden="true"><li style="--i:0">discord.com</li><li style="--i:1">discord.gg</li><li style="--i:2">discordapp.com</li></ul>
+  <section class="wrap" id="nasil">
+    <h2 class="reveal">Engeli nasıl geçiyor?</h2>
+    <p class="sub reveal">Sağlayıcın, gönderdiğin ilk pakette yazan site adını okuyup bağlantıyı kesiyor. levi-dpi bu adı ortasından bölerek gönderiyor; engel adı tanıyamıyor, site ise parçaları birleştirip normal açılıyor.</p>
+    <div class="lanes">
+      <div class="lane shut reveal"><h3>levi-dpi kapalıyken</h3>
+        <div class="track"><span class="stop">Sen</span><span class="wall"></span><span class="stop">Sağlayıcı</span><span class="stop end">Discord</span><span class="pk" aria-hidden="true">discord.com</span></div></div>
+      <div class="lane open reveal"><h3>levi-dpi açıkken</h3>
+        <div class="track"><span class="stop">Sen</span><span class="wall"></span><span class="stop">Sağlayıcı</span><span class="stop end">Discord</span><span class="pk a" aria-hidden="true">disc</span><span class="pk b" aria-hidden="true">ord.com</span></div></div>
     </div>
   </section>
 
-  <section class="cards" aria-label="Özellikler">
-    <div class="card reveal" style="--i:0">
-      <svg class="art" viewBox="0 0 252 112" aria-hidden="true">
+  <section class="wrap" id="ozellikler" style="padding-top:0">
+    <h2 class="reveal">Neler yapıyor?</h2>
+    <ul class="feats">
+<li class="reveal" style="--i:0"><svg class="art" viewBox="0 0 252 112" aria-hidden="true">
         <defs><linearGradient id="fg1" gradientUnits="userSpaceOnUse" x1="84" y1="0" x2="168" y2="0"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/></linearGradient><linearGradient id="fg2" gradientUnits="userSpaceOnUse" x1="44" y1="0" x2="208" y2="0"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/></linearGradient></defs>
         <rect x="84" y="34" width="84" height="44" rx="22" fill="url(#fg1)"/>
         <rect class="off" x="83" y="33" width="86" height="46" rx="23" fill="#262B3A"/>
         <circle class="knob" cx="106" cy="56" r="17" fill="#fff"/>
-      </svg>
-      <h3>Tek düğme</h3><p>Aç, kapat. Başka ayar yok.</p>
-    </div>
-    <div class="card reveal" style="--i:1">
-      <svg class="art" viewBox="0 0 252 112" aria-hidden="true">
+      </svg><h3>Tek düğme</h3><p>Bas, siteler açılsın. Bir daha bas, kapansın. Seçmen gereken sunucu ya da ayar yok.</p></li>
+<li class="reveal" style="--i:1"><svg class="art" viewBox="0 0 252 112" aria-hidden="true">
         <path d="M46,66 C46,30 82,26 100,26 M152,26 C170,26 206,30 206,66" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.6" stroke-dasharray="3 5" stroke-linecap="round"/>
         <rect x="100" y="14" width="52" height="24" rx="8" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.4"/>
         <text x="126" y="30" style="fill:rgba(255,255,255,.38)">VPN</text>
@@ -317,11 +265,8 @@
         <circle cx="46" cy="74" r="7" fill="#151923" stroke="#fff" stroke-width="2.4"/>
         <circle cx="206" cy="74" r="7" fill="#151923" stroke="#fff" stroke-width="2.4"/>
         <text x="46" y="100">Sen</text><text x="206" y="100">Site</text>
-      </svg>
-      <h3>VPN değil</h3><p>Bağlantı doğrudan kurulur, hız düşmez.</p>
-    </div>
-    <div class="card reveal" style="--i:2">
-      <svg class="art" viewBox="0 0 252 112" aria-hidden="true">
+      </svg><h3>VPN değil</h3><p>Trafiğin başka bir ülkeden dolaşmaz, bağlantı doğrudan siteye kurulur. Hızın ve konumun aynı kalır.</p></li>
+<li class="reveal" style="--i:2"><svg class="art" viewBox="0 0 252 112" aria-hidden="true">
         <g opacity=".5">
           <rect x="56" y="15" width="140" height="24" rx="8" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.4"/>
           <rect x="68" y="24.5" width="58" height="5" rx="2.5" fill="rgba(255,255,255,.4)"/>
@@ -332,61 +277,71 @@
         </g>
         <path d="M44,100 L208,14" stroke="#11141D" stroke-width="9" stroke-linecap="round"/>
         <path d="M44,100 L208,14" stroke="url(#fg2)" stroke-width="3" stroke-linecap="round"/>
-      </svg>
-      <h3>Hesap yok</h3><p>Kayıt, giriş ve reklam yok.</p>
+      </svg><h3>Hesap yok</h3><p>Kayıt, giriş ve reklam yok. Veri toplamaz; kaynak kodu herkese açık.</p></li>
+<li class="reveal" style="--i:0"><svg class="art" viewBox="0 0 252 112" aria-hidden="true">
+<g fill="none" stroke-linecap="round" stroke-width="7"><path d="M52,30 H176 M52,56 H176 M52,82 H176" stroke="rgba(255,255,255,.12)"/>
+<path class="try t1" d="M52,30 H120" stroke="#FF6B6B" pathLength="1"/><path class="try t2" d="M52,56 H138" stroke="#FF6B6B" pathLength="1"/><path class="try t3" d="M52,82 H176" stroke="url(#fg2)" pathLength="1"/></g>
+<g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="mark m1" d="M194,25 L204,35 M204,25 L194,35" stroke="#FF6B6B"/><path class="mark m2" d="M194,51 L204,61 M204,51 L194,61" stroke="#FF6B6B"/><path class="mark m3" d="M192,82 L198,88 L208,76" stroke="#2BE0C2"/></g></svg><h3>Yöntemini kendisi bulur</h3><p>Her sağlayıcı siteleri farklı engelliyor. levi-dpi altı yöntemi sırayla dener, tutanı o site için hatırlar.</p></li>
+<li class="reveal" style="--i:1"><svg class="art" viewBox="0 0 252 112" aria-hidden="true">
+<g fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6" stroke-linecap="round"><path d="M62,34 H190 M62,56 H190 M62,78 H190"/></g>
+<g fill="#fff"><circle class="sl s1" cx="92" cy="34" r="9"/><circle class="sl s2" cx="156" cy="56" r="9"/><circle class="sl s3" cx="112" cy="78" r="9"/></g></svg><h3>Ayarlarını geri verir</h3><p>Kapatınca bilgisayarın ağ ayarları eski haline döner. Mac'te program çökse bile internetin birkaç saniyede düzelir.</p></li>
+<li class="reveal" style="--i:2"><svg class="art" viewBox="0 0 252 112" aria-hidden="true">
+<circle cx="126" cy="56" r="33" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/>
+<circle class="ring" cx="126" cy="56" r="33" fill="none" stroke="url(#fg2)" stroke-width="6" stroke-linecap="round" pathLength="1" transform="rotate(-90 126 56)"/>
+<path class="arr" d="M126,43 V67 M116,58 L126,68 L136,58" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="done" d="M113,57 L122,66 L140,47" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg><h3>Güncel kalır</h3><p>Yeni sürüm çıkınca haber verir. Mac'te tek tıkla kendisi kurar, Windows ve Android'de indirme sayfasını açar.</p></li>
+    </ul>
+    <div class="compare">
+      <h2 class="reveal">Hangi cihazda ne var?</h2>
+      <table class="reveal"><thead><tr><th scope="col"><span hidden>Özellik</span></th><th scope="col">Mac</th><th scope="col">Windows</th><th scope="col">Android</th></tr></thead><tbody><tr style="--i:0"><th scope="row">Engelli siteleri açar</th><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td></tr><tr style="--i:1"><th scope="row">Açılan siteleri gösterir</th><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td><td>Sayısını</td><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td></tr><tr style="--i:2"><th scope="row">Yeni sürümü haber verir</th><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td></tr><tr style="--i:3"><th scope="row">Kendini uygulamanın içinden günceller</th><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td><td><i role="img" aria-label="Yok"></i></td><td><i role="img" aria-label="Yok"></i></td></tr><tr style="--i:4"><th scope="row">Bilgisayar açılınca kendiliğinden başlar</th><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td><td><i role="img" aria-label="Yok"></i></td></tr><tr style="--i:5"><th scope="row">Discord'un bilgisayardaki güncelleyicisini de açar</th><td><i role="img" aria-label="Yok"></i></td><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td><td><i role="img" aria-label="Yok"></i></td></tr><tr style="--i:6"><th scope="row">Discord uygulamasını telefona kurar, imzasını kontrol eder</th><td><i role="img" aria-label="Yok"></i></td><td><i role="img" aria-label="Yok"></i></td><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td></tr><tr style="--i:7"><th scope="row">Başka bir engel açma programı çalışıyorsa uyarır</th><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td><td><i role="img" aria-label="Yok"></i></td></tr><tr style="--i:8"><th scope="row">Sonradan takılan ağ bağlantısını da ayarlar</th><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td><td><i role="img" aria-label="Yok"></i></td><td><i role="img" aria-label="Yok"></i></td></tr><tr style="--i:9"><th scope="row">Eski programlardan kalmış bozuk proxy ve DNS ayarını düzeltir</th><td><svg viewBox="0 0 20 20" role="img" aria-label="Var"><path d="M4.5,10.5 L8.5,14.5 L15.5,6.5" pathLength="1"/></svg></td><td><i role="img" aria-label="Yok"></i></td><td><i role="img" aria-label="Yok"></i></td></tr></tbody></table>
     </div>
   </section>
 
-  <!-- Android -->
-  <section data-for="android">
-    <h2 class="reveal">Android'e üç adımda kur.</h2>
-    <div class="cards">
-      <div class="card step reveal" style="--i:0"><span class="n">1</span><h3>İndir</h3><p>Yukarıdaki düğmeyle levi-dpi.apk dosyasını indir, inince dosyaya dokun.</p></div>
-      <div class="card step reveal" style="--i:1"><span class="n">2</span><h3>Kur</h3><p>Telefon bu kaynaktan uygulama yüklenemez derse Ayarlar'a girip izin ver, geri dön ve Yükle'ye bas.</p></div>
-      <div class="card step reveal" style="--i:2"><span class="n">3</span><h3>Aç</h3><p>levi-dpi'yi aç, ortadaki düğmeye dokun. İlk seferde telefon bağlantı izni sorar, Tamam de.</p></div>
-    </div>
-    <p class="after reveal">Play Protect bilinmeyen geliştirici diye sorarsa Yine de yükle de. Açıkken bildirim çubuğunda anahtar simgesi görünür; kapatmak için aynı düğmeye bir daha dokun.</p>
-  </section>
+  <section class="install" id="kurulum">
+    <div class="wrap">
+      <h2 class="reveal">Üç adımda kur.</h2>
+      <div class="tabs" role="group" aria-label="Cihaz seç"><span class="pill" aria-hidden="true"></span><button type="button" data-os="android">Android</button><button type="button" data-os="windows">Windows</button><button type="button" data-os="mac">Mac</button></div>
 
-  <section data-for="android">
-    <h2 class="reveal">Discord uygulamasını da kurar.</h2>
-    <div class="discord reveal">
-      <img src="discord-kart.png" width="760" height="460" alt="levi-dpi içindeki Discord kartı: Önce indir ve Sonra seç düğmeleri">
-      <div>
-        <p style="margin-top:0">Discord Türkiye'de Play Store'dan indirilemiyor. Kurulum dosyasını sen indirirsin, kurulumu levi-dpi yapar.</p>
-        <ol>
-          <li>levi-dpi'de en alttaki Discord kartında <b>Önce indir</b>'e dokun ve açılan sayfadan Discord'un kurulum dosyasını indir. Birden fazla seçenek varsa kartta yazan işlemci türünü seç.</li>
-          <li>levi-dpi'ye dön, <b>Sonra seç</b>'e dokun ve indirdiğin dosyayı göster.</li>
-          <li>Telefon kurulumu onaylamanı ister, Yükle de.</li>
-        </ol>
+      <div class="setup" data-for="android">
+        <div><ol class="steps">
+          <li><h3>İndir</h3><p>levi-dpi.apk dosyasını indir, inince dosyaya dokun.</p></li>
+          <li><h3>Kur</h3><p>Telefon bu kaynaktan uygulama yüklenemez derse Ayarlar'a girip izin ver, geri dön ve Yükle'ye bas.</p></li>
+          <li><h3>Aç</h3><p>Ortadaki düğmeye dokun. İlk seferde telefon bağlantı izni sorar, Tamam de.</p></li>
+        </ol><p class="after">Play Protect bilinmeyen geliştirici diye sorarsa Yine de yükle de. Açıkken bildirim çubuğunda anahtar simgesi görünür.</p></div>
+        <div class="phones"><img src="telefon-kapali.webp" width="535" height="1050" alt="levi-dpi kapalıyken: ortada düğme, altında kullanım adımları"><img src="telefon-acik.webp" width="535" height="1050" alt="levi-dpi açıkken: açılan siteler listesi"></div>
+      </div>
+      <div class="discord" data-for="android">
+        <div><h3>Discord uygulamasını da kurar</h3>
+          <ol>
+            <li>Discord, Türkiye'de Play Store'dan indirilemiyor. levi-dpi'deki Discord kartında <b>Önce indir</b>'e dokunup kurulum dosyasını indir. Birden fazla seçenek varsa kartta yazan işlemci türünü seç.</li>
+            <li>levi-dpi'ye dön, <b>Sonra seç</b>'e dokun ve dosyayı göster.</li>
+            <li>Telefon kurulumu onaylamanı ister, Yükle de.</li>
+          </ol>
+          <p class="after">Dosya Discord'un kendi imzasını taşımıyorsa levi-dpi kurmayı reddeder.</p></div>
+        <img src="discord-kart.png" width="760" height="460" alt="levi-dpi içindeki Discord kartı: Önce indir ve Sonra seç düğmeleri">
+      </div>
+
+      <div class="setup" data-for="windows">
+        <div><ol class="steps">
+          <li><h3>İndir</h3><p>levi-dpi.exe dosyasını indir. Kurulum yok, dosyanın kendisi program.</p></li>
+          <li><h3>Çalıştır</h3><p>Windows kişisel bilgisayarınızı korudu uyarısı çıkarsa Ek bilgi'ye, sonra Yine de çalıştır'a bas. İzin sorunca Evet de.</p></li>
+          <li><h3>Hazır</h3><p>Saatin yanında levi-dpi ikonu belirir ve hemen çalışır. Kapatmak için ikona sağ tıkla.</p></li>
+        </ol><p class="after">İzin, Discord'un masaüstü uygulaması için gerekiyor. Hayır dersen levi-dpi tarayıcıda yine çalışır. Bir sorun çıkarsa ikona sağ tıklayıp Günlüğü aç'a bas ve dosyayı <a href="https://github.com/omeraydin00/levi-dpi/issues">buraya</a> ekle.</p></div>
+        <img src="dizustu-windows.webp" width="1671" height="990" alt="Windows'ta saatin yanındaki levi-dpi ikonu ve sağ tık menüsü">
+      </div>
+
+      <div class="setup" data-for="mac">
+        <div><ol class="steps">
+          <li><h3>İndir</h3><p>Zip dosyasını indir, çift tıklayıp aç ve çıkan levi-dpi'yi Uygulamalar klasörüne sürükle.</p></li>
+          <li><h3>İlk açılış</h3><p>Apple doğrulayamadı uyarısı çıkarsa Bitti de, sonra Sistem Ayarları, Gizlilik ve Güvenlik'te en alta inip Yine de Aç'a bas.</p></li>
+          <li><h3>Hazır</h3><p>Menü çubuğunda levi-dpi ikonu belirir ve hemen çalışır. İkona tıklayınca açılan panelden kapatıp açabilirsin.</p></li>
+        </ol><p class="after">Uyarı yalnızca ilk açılışta çıkar.</p></div>
+        <img src="dizustu.webp" width="1671" height="990" alt="Mac'te menü çubuğundaki ikondan açılan levi-dpi paneli">
       </div>
     </div>
-    <p class="after reveal">Dosya Discord'un kendi imzasını taşımıyorsa levi-dpi kurmayı reddeder, yani başkasının kurcaladığı bir dosyayı yanlışlıkla kuramazsın.</p>
   </section>
 
-  <!-- Windows -->
-  <section data-for="windows">
-    <h2 class="reveal">Windows'a üç adımda kur.</h2>
-    <div class="cards">
-      <div class="card step reveal" style="--i:0"><span class="n">1</span><h3>İndir</h3><p>Yukarıdaki düğmeyle levi-dpi.exe dosyasını indir. Kurulum yok, dosyanın kendisi program.</p></div>
-      <div class="card step reveal" style="--i:1"><span class="n">2</span><h3>Çalıştır</h3><p>Çift tıkla. Windows kişisel bilgisayarınızı korudu uyarısı çıkarsa Ek bilgi'ye, sonra Yine de çalıştır'a bas. Değişiklik yapmasına izin vermek istiyor musun diye sorunca Evet de.</p></div>
-      <div class="card step reveal" style="--i:2"><span class="n">3</span><h3>Hazır</h3><p>Saatin yanında levi-dpi ikonu belirir ve hemen çalışmaya başlar. Kapatmak için ikona sağ tıklayıp Çıkış de.</p></div>
-    </div>
-    <p class="after reveal">Discord'un masaüstü uygulaması için o izin gerekiyor. Hayır dersen levi-dpi tarayıcıda yine çalışır. Bir sorun çıkarsa ikona sağ tıklayıp Günlüğü aç'a bas ve dosyayı <a href="https://github.com/omeraydin00/levi-dpi/issues">buraya</a> ekle.</p>
-  </section>
-
-  <!-- macOS -->
-  <section data-for="mac">
-    <h2 class="reveal">Mac'e üç adımda kur.</h2>
-    <div class="cards">
-      <div class="card step reveal" style="--i:0"><span class="n">1</span><h3>İndir</h3><p>Yukarıdaki düğmeyle zip dosyasını indir, çift tıklayıp aç ve çıkan levi-dpi'yi Uygulamalar klasörüne sürükle.</p></div>
-      <div class="card step reveal" style="--i:1"><span class="n">2</span><h3>İlk açılış</h3><p>Apple doğrulayamadı uyarısı çıkarsa Bitti de, sonra Sistem Ayarları, Gizlilik ve Güvenlik'te en alta inip Yine de Aç'a bas.</p></div>
-      <div class="card step reveal" style="--i:2"><span class="n">3</span><h3>Hazır</h3><p>Menü çubuğunda levi-dpi ikonu belirir ve hemen çalışmaya başlar. İkona tıklayınca açılan panelden kapatıp açabilirsin.</p></div>
-    </div>
-    <p class="after reveal">Uyarı yalnızca ilk açılışta çıkar. Nedeni, uygulamayı Apple'a ücretli geliştirici hesabıyla onaylatmamış olmam.</p>
-  </section>
-
-  <section>
+  <section class="wrap faq" id="sorular">
     <h2 class="reveal">Sık sorulanlar</h2>
     <div class="reveal">
       <details><summary>Güvenli mi?</summary><p>Bütün kaynak kodu GitHub'da açık. Uygulamanın kendi sunucusu yok; hesap açtırmaz, veri toplamaz. Site adlarını çözmek için Cloudflare, Google ve Quad9'un herkese açık DNS hizmetlerini kullanır.</p></details>
@@ -396,97 +351,75 @@
       <details><summary>Program kapanırsa internetim kesilir mi?</summary><p>Hayır. Kapanınca ayarlar eski haline döner. Program bir hatayla kapansa bile Mac'te birkaç saniye içinde internetin kendiliğinden düzelir. Başka bir programdan kalmış, artık çalışmayan bir proxy ayarı varsa onu da kapatır.</p></details>
       <details><summary>Bilgisayar açılınca kendiliğinden başlar mı?</summary><p>Evet, Mac'te ve Windows'ta ilk açılıştan sonra her seferinde kendiliğinden başlar. İstemezsen Mac'te paneldeki Mac açılınca başlat düğmesini, Windows'ta ikonun menüsündeki Windows açılınca başlat seçeneğini kapat.</p></details>
       <details><summary>Discord'da sesli sohbette ping yüksek, neden?</summary><p>Sesli sohbet levi-dpi'den geçmez, engelli de değil. Ping'i Discord'un seni bağladığı ses sunucusu belirler; sağlayıcın bazı sunuculara giden trafiği yurt dışından dolaştırdığı için kimi sunucu hızlı, kimi yavaş kalır. Ping yüksekse kanaldan çıkıp yeniden gir. Kanalı düzenleme yetkin varsa kanal ayarlarından bölgeyi Otomatik'ten çıkarıp ping'i en düşük olanı seç.</p></details>
-      <details><summary>Yeni sürüm çıkınca nasıl haberim olur?</summary><p>Mac'te panelin altında güncelleme düğmesi çıkar; tıklayınca levi-dpi yeni sürümü kendisi kurup yeniden açılır. Windows'ta ikonun menüsünde haber verir, tıklayınca indirme sayfası açılır.</p></details>
+      <details><summary>Yeni sürüm çıkınca nasıl haberim olur?</summary><p>Mac'te panelin altında güncelleme düğmesi çıkar; tıklayınca levi-dpi yeni sürümü kendisi kurup yeniden açılır. Windows'ta ikonun menüsünde, Android'de uygulamanın içinde haber verir; tıklayınca indirme sayfası açılır.</p></details>
     </div>
   </section>
 
-  <footer>
-    Kaynak kodu <a href="https://github.com/omeraydin00/levi-dpi">GitHub'da</a>, MIT lisanslı.
-  </footer>
+  <section class="last">
+    <svg class="big" viewBox="150 150 724 724" aria-hidden="true"><g transform="translate(-8.7,9)"><path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/><path d="M434.22,589.78 L759.49,264.51"/><path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/></g></svg>
+    <div class="wrap"><h2 class="reveal">İndir, bas, Discord açılsın.</h2>
+      <div class="reveal"><a class="cta" data-for="other" href="#ust"><span>Cihazını seç</span></a><a class="cta" data-for="android" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.apk"><svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="dl" d="M14,2 V24 M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg><span>Android için indir<small>Android 8 ve üzeri</small></span></a>
+<a class="cta" data-for="windows" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi.exe"><svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="dl" d="M14,2 V24 M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg><span>Windows için indir<small>Windows 10 ve 11</small></span></a>
+<a class="cta" data-for="mac" href="https://github.com/omeraydin00/levi-dpi/releases/latest/download/levi-dpi-mac.zip"><svg viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="dl" d="M14,2 V24 M4,15 L14,25 L24,15"/><path d="M2,34 H26"/></svg><span>Mac için indir<small>macOS 12 ve üzeri</small></span></a></div></div>
+  </section>
 </main>
-
+<footer><div class="wrap"><span>levi-dpi, MIT lisanslı açık kaynak</span><a href="https://github.com/omeraydin00/levi-dpi">Kaynak kodu</a><a href="https://github.com/omeraydin00/levi-dpi/releases">Sürümler</a><a href="https://github.com/omeraydin00/levi-dpi/issues">Sorun bildir</a></div></footer>
 <script>
-  (function () {
-    var known = ["android", "windows", "mac"];
-    var tabs = document.querySelectorAll(".tabs button");
-    var pill = document.querySelector(".tabs .pill");
-
-    function detect() {
-      var ua = navigator.userAgent;
-      if (/Android/i.test(ua)) return "android";
-      // iPad kendini Mac diye tanıtır; dokunmatik ekranından ayırt edilir.
-      if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return "other";
-      if (/Windows/i.test(ua)) return "windows";
-      if (/Macintosh|Mac OS X/i.test(ua)) return "mac";
-      return "other";
-    }
-    function movePill() {
-      var on = document.querySelector('.tabs button[aria-pressed="true"]');
-      if (!on) { pill.style.opacity = 0; return; }
-      pill.style.opacity = 1;
-      pill.style.width = on.offsetWidth + "px";
-      pill.style.transform = "translateX(" + on.offsetLeft + "px)";
-    }
-
-    // Kaydırınca belirme
-    var io = "IntersectionObserver" in window
-      ? new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-        }, { rootMargin: "0px 0px -8% 0px" })
-      : null;
-    function observe() {
-      document.querySelectorAll(".reveal:not(.in)").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
-    }
-
-    function show(os) {
-      document.body.dataset.os = os;
-      tabs.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.os === os)); });
-      movePill();
-      observe();
-    }
-    function fromHash() {
-      var h = location.hash.slice(1);
-      return known.indexOf(h) >= 0 ? h : null;
-    }
-
-    show(fromHash() || detect());
-    tabs.forEach(function (b) {
-      b.addEventListener("click", function () {
-        show(b.dataset.os);
-        history.replaceState(null, "", "#" + b.dataset.os);
-      });
+(function () {
+  var known = ["android", "windows", "mac"], groups = document.querySelectorAll(".tabs");
+  function detect() {
+    var ua = navigator.userAgent;
+    if (/Android/i.test(ua)) return "android";
+    // iPad kendini Mac diye tanıtır; dokunmatik ekranından ayırt edilir.
+    if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return "other";
+    if (/Windows/i.test(ua)) return "windows";
+    if (/Macintosh|Mac OS X/i.test(ua)) return "mac";
+    return "other";
+  }
+  function movePills() {
+    groups.forEach(function (g) {
+      var on = g.querySelector('[aria-pressed="true"]'), pill = g.querySelector(".pill");
+      pill.style.width = on ? on.offsetWidth + "px" : 0;
+      if (on) pill.style.transform = "translateX(" + on.offsetLeft + "px)";
     });
-    window.addEventListener("hashchange", function () { var h = fromHash(); if (h) show(h); });
-    window.addEventListener("resize", movePill);
+  }
+  function show(os) {
+    document.body.dataset.os = os;
+    document.querySelectorAll(".tabs button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.os === os)); });
+    movePills(); aim();
+  }
+  function fromHash() { var h = location.hash.slice(1); return known.indexOf(h) >= 0 ? h : null; }
 
-    // Düğme önizlemesi
-    var demo = document.querySelector(".demo"), power = demo.querySelector(".power");
-    var title = demo.querySelector(".state strong"), sub = demo.querySelector(".state span");
-    power.addEventListener("click", function () {
-      var on = demo.classList.toggle("on");
-      power.setAttribute("aria-pressed", String(on));
-      title.textContent = on ? "Açık" : "Kapalı";
-      sub.textContent = on ? "Bağlı" : "Açmak için dokun";
-    });
+  // Düğme önizlemesi: renk düğmenin ortasından yayılır
+  var hero = document.querySelector(".hero"), power = hero.querySelector(".power"), state = hero.querySelector(".state"), touched = false;
+  function aim() {
+    var h = hero.getBoundingClientRect(), b = power.getBoundingClientRect();
+    hero.style.setProperty("--x", b.left - h.left + b.width / 2 + "px");
+    hero.style.setProperty("--y", b.top - h.top + b.height / 2 + "px");
+  }
+  function set(on) {
+    aim();
+    hero.classList.toggle("on", on);
+    power.setAttribute("aria-pressed", String(on));
+    state.textContent = on ? "Açık" : "Kapalı";
+  }
+  power.addEventListener("click", function () { touched = true; set(!hero.classList.contains("on")); });
+  setTimeout(function () { if (!touched) set(true); }, 1500);
 
-    // Fareyle hafif eğim ve kartlarda ışık (yalnızca faresi olan cihazlarda)
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      var stage = document.querySelector(".stage"), tilt = stage.querySelector(".tilt");
-      stage.addEventListener("pointermove", function (e) {
-        var r = stage.getBoundingClientRect();
-        tilt.style.setProperty("--tx", ((e.clientX - r.left) / r.width - .5).toFixed(3));
-        tilt.style.setProperty("--ty", ((e.clientY - r.top) / r.height - .5).toFixed(3));
-      });
-      stage.addEventListener("pointerleave", function () { tilt.style.setProperty("--tx", 0); tilt.style.setProperty("--ty", 0); });
-      document.querySelectorAll(".card").forEach(function (c) {
-        c.addEventListener("pointermove", function (e) {
-          var r = c.getBoundingClientRect();
-          c.style.setProperty("--mx", (e.clientX - r.left) + "px");
-          c.style.setProperty("--my", (e.clientY - r.top) + "px");
-        });
-      });
-    }
-  })();
+  show(fromHash() || detect());
+  document.querySelectorAll(".tabs button").forEach(function (b) {
+    b.addEventListener("click", function () { show(b.dataset.os); history.replaceState(null, "", "#" + b.dataset.os); });
+  });
+  addEventListener("hashchange", function () { var h = fromHash(); if (h) show(h); });
+  addEventListener("resize", function () { movePills(); aim(); });
+
+  var items = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window)) { items.forEach(function (el) { el.classList.add("in"); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { rootMargin: "0px 0px -8% 0px" });
+  items.forEach(function (el) { io.observe(el); });
+})();
 </script>
 </body>
 </html>
