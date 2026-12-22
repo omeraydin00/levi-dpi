@@ -22,11 +22,15 @@ func TestPrepareWindows(t *testing.T) {
 	publicKey = pub
 	t.Cleanup(func() { publicKey = old })
 
-	// Sürüm bilgisi olan, her Windows'ta bulunan bir exe.
-	sample := filepath.Join(os.Getenv("SystemRoot"), "System32", "notepad.exe")
-	setup, err := os.ReadFile(sample)
+	// Sürüm bilgisi olan, her Windows'ta bulunan bir exe. Sürümü kopyasından
+	// okunur: sistem klasöründeki aslı başka bir sürüm bildirebiliyor.
+	setup, err := os.ReadFile(filepath.Join(os.Getenv("SystemRoot"), "System32", "notepad.exe"))
 	if err != nil {
 		t.Skip(err)
+	}
+	sample := filepath.Join(t.TempDir(), winAsset)
+	if err := os.WriteFile(sample, setup, 0o644); err != nil {
+		t.Fatal(err)
 	}
 	version, err := fileVersion(sample)
 	if err != nil {
