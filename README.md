@@ -14,6 +14,8 @@
 
 Hangisini indireceğinden emin değilsen [levi-dpi sitesi](https://omeraydin00.github.io/levi-dpi/) cihazını tanır, kurulum adımlarını da gösterir.
 
+Mac sürümü geliştirici sertifikamla imzalı ve Apple'ın zararlı yazılım taramasından geçti (notarization); ilk açılışta Gizlilik ve Güvenlik ayarlarına girmek gerekmiyor.
+
 ## Neler yapıyor
 
 <p align="center">
@@ -56,7 +58,7 @@ Ayrıntılar, komut satırı ve derleme adımları [teknik notlarda](docs/TEKNIK
 
 ## In English
 
-levi-dpi opens Discord, Roblox and other sites blocked in Turkey with one button. It is not a VPN: it splits the site name in the first packet so the provider's DPI filter can't read it. It runs on macOS, Windows and Android, and works out which method your provider lets through. The idea comes from [GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI). [Download](https://github.com/omeraydin00/levi-dpi/releases/latest); the app itself is in Turkish.
+levi-dpi opens Discord, Roblox and other sites blocked in Turkey with one button. It is not a VPN: it splits the site name in the first packet so the provider's DPI filter can't read it. It runs on macOS, Windows and Android, and works out which method your provider lets through. The Mac build is signed and notarized. The idea comes from [GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI). [Download](https://github.com/omeraydin00/levi-dpi/releases/latest); the app itself is in Turkish.
 
 ## Lisans
 
