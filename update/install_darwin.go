@@ -4,8 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
-	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -22,10 +20,8 @@ import (
 // açıldığını Confirm ile bildirmezse betik eskisini geri koyar.
 
 const (
-	macAsset    = "levi-dpi-mac.zip"
 	bundleID    = "app.levidpi.tray"
 	stagingName = ".levi-dpi-guncelleme"
-	maxDownload = 200 << 20
 	// confirmWait, yeni sürümün açıldığını bildirmesi için beklenen süredir.
 	// Yavaş bir Mac'te ilk açılış uzun sürebilir; başarılı güncellemede
 	// betik onay gelir gelmez çıktığı için uzun tutmanın bedeli yok.
@@ -55,30 +51,6 @@ func failedFile() string {
 		return ""
 	}
 	return filepath.Join(dir, "levi-dpi", "guncelleme-basarisiz")
-}
-
-func download(ctx context.Context, url string, limit int64) ([]byte, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("User-Agent", "levi-dpi")
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("indirilemedi: %s", resp.Status)
-	}
-	b, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
-	if err != nil {
-		return nil, err
-	}
-	if int64(len(b)) > limit {
-		return nil, errors.New("dosya beklenenden büyük")
-	}
-	return b, nil
 }
 
 func plistValue(app, key string) string {
@@ -128,16 +100,9 @@ func prepare(ctx context.Context, app, current, dir string) (string, error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
-	sig, err := download(ctx, sigURL, 4096)
+	data, err := downloadSigned(ctx, zipURL, sigURL)
 	if err != nil {
 		return "", err
-	}
-	data, err := download(ctx, zipURL, maxDownload)
-	if err != nil {
-		return "", err
-	}
-	if !Verify(data, string(sig)) {
-		return "", errors.New("güncellemenin imzası doğrulanamadı")
 	}
 	zipPath := filepath.Join(dir, macAsset)
 	if err := os.WriteFile(zipPath, data, 0o644); err != nil {

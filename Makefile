@@ -62,6 +62,23 @@ mac-zip: mac
 	ditto -c -k --keepParent $(APP) dist/levi-dpi-mac.zip
 	go run ./cmd/levi-dpi-imzala dist/levi-dpi-mac.zip
 
+# Kurulum programı yalnızca Windows'ta derlenir. Bu hedef, bulunulan commit
+# için GitHub Actions'ın derlediğini indirip güncelleme anahtarıyla imzalar;
+# Windows'ta da uygulama içinden güncelleme .sig dosyası olmadan yapılmaz.
+.PHONY: windows-imza yayin
+windows-imza:
+	rm -f dist/levi-dpi-kur.exe dist/levi-dpi-kur.exe.sig dist/levi-dpi-cli.exe
+	id=$$(gh run list --workflow test.yml --commit $$(git rev-parse HEAD) --status success --limit 1 --json databaseId --jq '.[].databaseId') && \
+	if [ -z "$$id" ]; then echo "Bu commit için biten bir derleme yok"; exit 1; fi && \
+	gh run download $$id --name levi-dpi-windows --dir dist
+	go run ./cmd/levi-dpi-imzala dist/levi-dpi-kur.exe
+
+# Bir sürümün bütün dosyaları. "Latest" işaretlenen sürümde hepsi olmalı:
+# sitedeki düğmeler ve 0.2.9'a kadarki uygulamalar oraya bakıyor.
+yayin: windows-imza mac-zip android
+	ls -l dist/levi-dpi-kur.exe dist/levi-dpi-kur.exe.sig dist/levi-dpi-cli.exe \
+		dist/levi-dpi-mac.zip dist/levi-dpi-mac.zip.sig dist/levi-dpi.apk
+
 # Windows: komut satırı + sistem tepsisi uygulaması (cgo gerekmez).
 # İlk adım ikonu, sürüm bilgisini ve manifesti .syso dosyalarına yazar; VERSION
 # değişince bu dosyalar da değişir, sürüm commit'ine eklenir.
