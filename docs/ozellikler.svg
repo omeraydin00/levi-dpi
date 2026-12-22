@@ -1,21 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 150" width="1200" height="150" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
-</linearGradient>
-<linearGradient id="gh" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
-</linearGradient></defs>
-<rect x="0.5" y=".5" width="375" height="149" rx="26" fill="#151923" stroke="#272C3A"/>
-<rect x="34" y="36" width="6" height="78" rx="3" fill="url(#g)"/>
-<text x="60" y="70" font-size="30" font-weight="800" fill="#F2F4F8">Tek düğme</text>
-<text x="60" y="106" font-size="20" fill="#8D94A5">Aç, kapat. Başka ayar yok.</text>
-<rect x="412.5" y=".5" width="375" height="149" rx="26" fill="#151923" stroke="#272C3A"/>
-<rect x="446" y="36" width="6" height="78" rx="3" fill="url(#g)"/>
-<text x="472" y="70" font-size="30" font-weight="800" fill="#F2F4F8">VPN değil</text>
-<text x="472" y="106" font-size="20" fill="#8D94A5">Bağlantı doğrudan, hız düşmez.</text>
-<rect x="824.5" y=".5" width="375" height="149" rx="26" fill="#151923" stroke="#272C3A"/>
-<rect x="858" y="36" width="6" height="78" rx="3" fill="url(#g)"/>
-<text x="884" y="70" font-size="30" font-weight="800" fill="#F2F4F8">Hesap yok</text>
-<text x="884" y="106" font-size="20" fill="#8D94A5">Kayıt, giriş ve reklam yok.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<style>text.l{font-size:11px;font-weight:600;fill:#A5A4BA;text-anchor:middle}
+.knob{transform:translateX(40px);animation:sw-knob 5.5s var(--ease) infinite}
+.off{opacity:0;animation:sw-off 5.5s var(--ease) infinite}
+.go{animation:go 2.4s ease-in-out infinite}
+@keyframes sw-knob{0%,16%{transform:none}28%,80%{transform:translateX(40px)}92%,100%{transform:none}}
+@keyframes sw-off{0%,16%{opacity:1}28%,80%{opacity:0}92%,100%{opacity:1}}
+@keyframes go{0%{transform:none;opacity:0}12%,88%{opacity:1}100%{transform:translateX(160px);opacity:0}}
+.try{stroke-dasharray:1 2;animation:6s linear infinite}.mark{animation:6s linear infinite}
+.t1{animation-name:t1}.t2{animation-name:t2}.t3{animation-name:t3}.m1{animation-name:m1}.m2{animation-name:m2}.m3{animation-name:m3}
+@keyframes t1{0%,2%{stroke-dashoffset:1.1}14%,94%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes t2{0%,20%{stroke-dashoffset:1.1}34%,94%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes t3{0%,40%{stroke-dashoffset:1.1}60%,94%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes m1{0%,14%{opacity:0}16%,94%{opacity:1}98%,100%{opacity:0}}
+@keyframes m2{0%,34%{opacity:0}36%,94%{opacity:1}98%,100%{opacity:0}}
+@keyframes m3{0%,60%{opacity:0}62%,94%{opacity:1}98%,100%{opacity:0}}
+.sl{animation:5.5s var(--ease) infinite}.s1{animation-name:s1}.s2{animation-name:s2}.s3{animation-name:s3}
+@keyframes s1{0%,16%,72%,100%{transform:none}30%,56%{transform:translateX(64px);fill:#6E93FF}}
+@keyframes s2{0%,20%,76%,100%{transform:none}34%,60%{transform:translateX(-60px);fill:#6E93FF}}
+@keyframes s3{0%,24%,80%,100%{transform:none}38%,64%{transform:translateX(52px);fill:#6E93FF}}
+.ring{stroke-dasharray:1 2;animation:ring 5s infinite}.arr{animation:arr 5s infinite}.done{stroke-dasharray:1 2;animation:done 5s infinite}
+@keyframes ring{0%,8%{stroke-dashoffset:1.12;opacity:1}55%,92%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes arr{0%,50%{opacity:1;transform:none}25%{transform:translateY(4px)}58%,96%{opacity:0}100%{opacity:1}}
+@keyframes done{0%,58%{stroke-dashoffset:1.12;opacity:1}68%,92%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
 
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.arr{opacity:0}}</style>
+<g transform="translate(0,0)"><rect x=".5" y=".5" width="375" height="319" rx="30" fill="#110F22" stroke="#2B2943"/><g transform="translate(-2,18) scale(1.508)">
+        <defs><linearGradient id="fg1" gradientUnits="userSpaceOnUse" x1="84" y1="0" x2="168" y2="0"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/></linearGradient><linearGradient id="fg2" gradientUnits="userSpaceOnUse" x1="44" y1="0" x2="208" y2="0"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/></linearGradient></defs>
+        <rect x="84" y="34" width="84" height="44" rx="22" fill="url(#fg1)"/>
+        <rect class="off" x="83" y="33" width="86" height="46" rx="23" fill="#262B3A"/>
+        <circle class="knob" cx="106" cy="56" r="17" fill="#fff"/>
+      </g><text x="30" y="246" font-size="28" font-weight="800" fill="#F3F3FB" letter-spacing="-.5">Tek düğme</text><text x="30" y="282" font-size="19" fill="#A5A4BA">Bas açılsın, bir daha bas kapansın.</text></g>
+<g transform="translate(412,0)"><rect x=".5" y=".5" width="375" height="319" rx="30" fill="#110F22" stroke="#2B2943"/><g transform="translate(-2,18) scale(1.508)">
+        <path d="M46,66 C46,30 82,26 100,26 M152,26 C170,26 206,30 206,66" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.6" stroke-dasharray="3 5" stroke-linecap="round"/>
+        <rect x="100" y="14" width="52" height="24" rx="8" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.4"/>
+        <text class="l" x="126" y="30" style="fill:rgba(255,255,255,.38)">VPN</text>
+        <path d="M108,26 H144" stroke="rgba(255,255,255,.5)" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M46,74 H206" stroke="url(#fg2)" stroke-width="2.6" stroke-linecap="round"/>
+        <circle class="go" cx="46" cy="74" r="4.5" fill="#fff"/>
+        <circle cx="46" cy="74" r="7" fill="#151923" stroke="#fff" stroke-width="2.4"/>
+        <circle cx="206" cy="74" r="7" fill="#151923" stroke="#fff" stroke-width="2.4"/>
+        <text class="l" x="46" y="100">Sen</text><text class="l" x="206" y="100">Site</text>
+      </g><text x="30" y="246" font-size="28" font-weight="800" fill="#F3F3FB" letter-spacing="-.5">VPN değil</text><text x="30" y="282" font-size="19" fill="#A5A4BA">Bağlantı doğrudan, hız düşmez.</text></g>
+<g transform="translate(824,0)"><rect x=".5" y=".5" width="375" height="319" rx="30" fill="#110F22" stroke="#2B2943"/><g transform="translate(-2,18) scale(1.508)">
+        <g opacity=".5">
+          <rect x="56" y="15" width="140" height="24" rx="8" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.4"/>
+          <rect x="68" y="24.5" width="58" height="5" rx="2.5" fill="rgba(255,255,255,.4)"/>
+          <rect x="56" y="45" width="140" height="24" rx="8" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.4"/>
+          <g fill="rgba(255,255,255,.5)"><circle cx="71" cy="57" r="2.6"/><circle cx="81" cy="57" r="2.6"/><circle cx="91" cy="57" r="2.6"/><circle cx="101" cy="57" r="2.6"/><circle cx="111" cy="57" r="2.6"/></g>
+          <rect x="56" y="75" width="140" height="24" rx="12" fill="rgba(255,255,255,.22)"/>
+          <rect x="104" y="84.5" width="44" height="5" rx="2.5" fill="rgba(255,255,255,.55)"/>
+        </g>
+        <path d="M44,100 L208,14" stroke="#11141D" stroke-width="9" stroke-linecap="round"/>
+        <path d="M44,100 L208,14" stroke="url(#fg2)" stroke-width="3" stroke-linecap="round"/>
+      </g><text x="30" y="246" font-size="28" font-weight="800" fill="#F3F3FB" letter-spacing="-.5">Hesap yok</text><text x="30" y="282" font-size="19" fill="#A5A4BA">Kayıt, giriş ve reklam yok.</text></g>
+<g transform="translate(0,340)"><rect x=".5" y=".5" width="375" height="319" rx="30" fill="#110F22" stroke="#2B2943"/><g transform="translate(-2,18) scale(1.508)">
+<g fill="none" stroke-linecap="round" stroke-width="7"><path d="M52,30 H176 M52,56 H176 M52,82 H176" stroke="rgba(255,255,255,.12)"/>
+<path class="try t1" d="M52,30 H120" stroke="#FF6B6B" pathLength="1"/><path class="try t2" d="M52,56 H138" stroke="#FF6B6B" pathLength="1"/><path class="try t3" d="M52,82 H176" stroke="url(#fg2)" pathLength="1"/></g>
+<g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="mark m1" d="M194,25 L204,35 M204,25 L194,35" stroke="#FF6B6B"/><path class="mark m2" d="M194,51 L204,61 M204,51 L194,61" stroke="#FF6B6B"/><path class="mark m3" d="M192,82 L198,88 L208,76" stroke="#2BE0C2"/></g></g><text x="30" y="246" font-size="28" font-weight="800" fill="#F3F3FB" letter-spacing="-.5">Yöntemini kendisi bulur</text><text x="30" y="282" font-size="19" fill="#A5A4BA">Sağlayıcında tutan yolu arar.</text></g>
+<g transform="translate(412,340)"><rect x=".5" y=".5" width="375" height="319" rx="30" fill="#110F22" stroke="#2B2943"/><g transform="translate(-2,18) scale(1.508)">
+<g fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6" stroke-linecap="round"><path d="M62,34 H190 M62,56 H190 M62,78 H190"/></g>
+<g fill="#fff"><circle class="sl s1" cx="92" cy="34" r="9"/><circle class="sl s2" cx="156" cy="56" r="9"/><circle class="sl s3" cx="112" cy="78" r="9"/></g></g><text x="30" y="246" font-size="28" font-weight="800" fill="#F3F3FB" letter-spacing="-.5">Ayarlarını geri verir</text><text x="30" y="282" font-size="19" fill="#A5A4BA">Kapatınca her şey eskisi gibi.</text></g>
+<g transform="translate(824,340)"><rect x=".5" y=".5" width="375" height="319" rx="30" fill="#110F22" stroke="#2B2943"/><g transform="translate(-2,18) scale(1.508)">
+<circle cx="126" cy="56" r="33" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/>
+<circle class="ring" cx="126" cy="56" r="33" fill="none" stroke="url(#fg2)" stroke-width="6" stroke-linecap="round" pathLength="1" transform="rotate(-90 126 56)"/>
+<path class="arr" d="M126,43 V67 M116,58 L126,68 L136,58" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="done" d="M113,57 L122,66 L140,47" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></g><text x="30" y="246" font-size="28" font-weight="800" fill="#F3F3FB" letter-spacing="-.5">Güncel kalır</text><text x="30" y="282" font-size="19" fill="#A5A4BA">Yeni sürümü haber verir.</text></g>
 </svg>
