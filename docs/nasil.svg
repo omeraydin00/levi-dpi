@@ -6,14 +6,14 @@
 @keyframes a{0%{transform:translateX(46px);opacity:0}8%,14%{transform:translateX(46px);opacity:1;animation-timing-function:cubic-bezier(.5,0,.4,1)}74%,90%{transform:translateX(970px);opacity:1}98%,100%{transform:translateX(970px);opacity:0}}
 @keyframes b{0%{transform:translateX(125px);opacity:0}8%,10%{transform:translateX(125px);opacity:1;animation-timing-function:cubic-bezier(.4,0,.5,1)}52%,90%{transform:translateX(1049px);opacity:1}98%,100%{transform:translateX(1049px);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.p{transform:translateX(412px)}.p rect{fill:#FF6B6B}.a{transform:translateX(720px)}.b{transform:translateX(799px)}}</style>
-<g transform="translate(0,0)"><rect x=".5" y=".5" width="1199" height="219" rx="30" fill="#110F22" stroke="#2B2943"/>
+<g transform="translate(0,0)"><rect x=".5" y=".5" width="1199" height="219" rx="30" fill="#1A1733" stroke="#312E50"/>
 <text x="44" y="52" font-size="23" font-weight="700" fill="#F3F3FB">levi-dpi kapalıyken</text>
 <path d="M70,122 H1130" stroke="#fff" stroke-opacity=".28" stroke-width="2.5" stroke-dasharray="7 8"/>
 <circle cx="58" cy="122" r="11" fill="#fff"/><circle cx="1142" cy="122" r="11" fill="#fff"/><rect class="w" x="591" y="72" width="18" height="100" rx="9" fill="#FF6B6B"/>
 <g font-size="19" font-weight="600" fill="#BDBCD0"><text x="46" y="184">Sen</text><text x="600" y="196" text-anchor="middle">Sağlayıcı</text><text x="1154" y="184" text-anchor="end">Discord</text></g><g class="p"><rect y="97" width="150" height="50" rx="14" fill="#fff"/><text x="75.0" y="129" font-size="21" font-weight="700" fill="#14122A" text-anchor="middle">discord.com</text></g></g>
-<g transform="translate(0,240)"><rect x=".5" y=".5" width="1199" height="219" rx="30" fill="#110F22" stroke="#2B2943"/>
+<g transform="translate(0,240)"><rect x=".5" y=".5" width="1199" height="219" rx="30" fill="#2F5BEA"/>
 <text x="44" y="52" font-size="23" font-weight="700" fill="#F3F3FB">levi-dpi açıkken</text>
 <path d="M70,122 H1130" stroke="#fff" stroke-opacity=".28" stroke-width="2.5" stroke-dasharray="7 8"/>
-<circle cx="58" cy="122" r="11" fill="#fff"/><circle cx="1142" cy="122" r="11" fill="#fff"/><rect x="591" y="72" width="18" height="100" rx="9" fill="#2BE0C2" fill-opacity=".45"/>
-<g font-size="19" font-weight="600" fill="#BDBCD0"><text x="46" y="184">Sen</text><text x="600" y="196" text-anchor="middle">Sağlayıcı</text><text x="1154" y="184" text-anchor="end">Discord</text></g><g class="a"><rect y="97" width="76" height="50" rx="14" fill="#fff"/><text x="38.0" y="129" font-size="21" font-weight="700" fill="#14122A" text-anchor="middle">disc</text></g><g class="b"><rect y="97" width="105" height="50" rx="14" fill="#fff"/><text x="52.5" y="129" font-size="21" font-weight="700" fill="#14122A" text-anchor="middle">ord.com</text></g></g>
+<circle cx="58" cy="122" r="11" fill="#fff"/><circle cx="1142" cy="122" r="11" fill="#fff"/><rect x="591" y="72" width="18" height="100" rx="9" fill="#2BE0C2" />
+<g font-size="19" font-weight="600" fill="#fff" fill-opacity=".9"><text x="46" y="184">Sen</text><text x="600" y="196" text-anchor="middle">Sağlayıcı</text><text x="1154" y="184" text-anchor="end">Discord</text></g><g class="a"><rect y="97" width="76" height="50" rx="14" fill="#fff"/><text x="38.0" y="129" font-size="21" font-weight="700" fill="#14122A" text-anchor="middle">disc</text></g><g class="b"><rect y="97" width="105" height="50" rx="14" fill="#fff"/><text x="52.5" y="129" font-size="21" font-weight="700" fill="#14122A" text-anchor="middle">ord.com</text></g></g>
 </svg>

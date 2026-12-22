@@ -1,101 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
-<defs>
-<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
-</linearGradient>
-<linearGradient id="gh" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
-</linearGradient>
-<radialGradient id="b1"><stop offset="0" stop-color="#7C5CFF" stop-opacity=".42"/><stop offset=".6" stop-color="#4084F6" stop-opacity=".1"/><stop offset="1" stop-color="#4084F6" stop-opacity="0"/></radialGradient>
-<radialGradient id="b2"><stop offset="0" stop-color="#16C8B0" stop-opacity=".3"/><stop offset="1" stop-color="#16C8B0" stop-opacity="0"/></radialGradient>
-<radialGradient id="b3"><stop offset="0" stop-color="#7C5CFF" stop-opacity=".16"/><stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/></radialGradient>
-<linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#23252B"/><stop offset=".04" stop-color="#8A8E99"/><stop offset=".1" stop-color="#3A3D46"/><stop offset=".5" stop-color="#2A2C33"/><stop offset=".9" stop-color="#3A3D46"/><stop offset=".96" stop-color="#7C808B"/><stop offset="1" stop-color="#1B1C21"/></linearGradient>
-<linearGradient id="shine" x1="1" y1="0" x2=".55" y2=".5"><stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<clipPath id="card"><rect width="1200" height="520" rx="36"/></clipPath>
-<clipPath id="screen"><rect x="786" y="64" width="276" height="600" rx="34"/></clipPath>
-</defs>
-<g clip-path="url(#card)">
-<rect width="1200" height="520" fill="#0B0D14"/>
-<circle cx="-40" cy="560" r="420" fill="url(#b3)"/>
-<circle cx="924.0" cy="256" r="460" fill="url(#b1)"/>
-<circle cx="1180" cy="500" r="300" fill="url(#b2)"/>
-<g fill="none" stroke="#F2F4F8" opacity=".05"><circle cx="924.0" cy="216" r="230"/><circle cx="924.0" cy="216" r="320"/><circle cx="924.0" cy="216" r="410"/></g>
-
-<text x="76" y="216" font-size="112" font-weight="800" fill="#F2F4F8" letter-spacing="-3">levi-dpi</text>
-<rect x="80" y="244" width="72" height="6" rx="3" fill="url(#gh)"/>
-<text x="80" y="296" font-size="30" fill="#8D94A5">Discord ve engelli siteleri açar.</text>
-<text x="80" y="334" font-size="30" fill="#8D94A5">Tek düğme, hesap ve ayar yok.</text>
-<rect x="80" y="372" width="96" height="42" rx="21" fill="#151923" stroke="#272C3A"/><text x="128.0" y="399" font-size="18" font-weight="600" fill="#F2F4F8" text-anchor="middle" opacity=".82">macOS</text>
-<rect x="188" y="372" width="116" height="42" rx="21" fill="#151923" stroke="#272C3A"/><text x="246.0" y="399" font-size="18" font-weight="600" fill="#F2F4F8" text-anchor="middle" opacity=".82">Windows</text>
-<rect x="316" y="372" width="110" height="42" rx="21" fill="#151923" stroke="#272C3A"/><text x="371.0" y="399" font-size="18" font-weight="600" fill="#F2F4F8" text-anchor="middle" opacity=".82">Android</text>
-
-<rect x="1072" y="200" width="9" height="86" rx="4" fill="#6A6E79"/>
-<rect x="1072" y="318" width="9" height="52" rx="4" fill="#6A6E79"/>
-<rect x="772" y="50" width="304" height="620" rx="48" fill="url(#metal)"/>
-<rect x="772.75" y="50.75" width="302.5" height="620" rx="47" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>
-<rect x="778" y="56" width="292" height="620" rx="42" fill="#000"/>
-<g clip-path="url(#screen)">
-<rect x="786" y="64" width="276" height="600" fill="#0B0D14"/>
-<text x="810" y="93" font-size="13" font-weight="600" fill="#F2F4F8">12:30</text>
-<g fill="#F2F4F8"><path d="M992,93 l14,-12 v12 z"/><rect x="1014" y="81" width="22" height="12" rx="3.5" fill="none" stroke="#F2F4F8" stroke-width="1.4"/><rect x="1016.5" y="83.5" width="13" height="7" rx="1.5"/></g>
-<g transform="translate(0,22)">
-<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.2;.26;.9;.96;1" dur="9s" begin="-0s" repeatCount="indefinite"/><circle cx="924.0" cy="216" r="150" fill="url(#b1)"/></g>
-<g transform="translate(871.73,82.28) scale(0.0312)" fill="none" stroke="#fff" stroke-width="76" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/>
-  <path d="M434.22,589.78 L759.49,264.51"/>
-  <path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/>
-</g>
-<text x="905.0" y="104" font-size="17" font-weight="600" fill="#F2F4F8">levi-dpi</text>
-
-<g fill="none" stroke="#272C3A" stroke-width="1.5"><animate attributeName="opacity" values="1;1;0;0;1;1" keyTimes="0;.2;.26;.9;.96;1" dur="9s" begin="-0s" repeatCount="indefinite"/><circle cx="924.0" cy="216" r="85"/><circle cx="924.0" cy="216" r="100"/></g>
-<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.2;.26;.9;.96;1" dur="9s" begin="-0s" repeatCount="indefinite"/><circle cx="924.0" cy="216" r="70" fill="none" stroke="url(#g)" stroke-width="2" opacity="0">
-  <animate attributeName="r" values="70;108" dur="2.7s" begin="0.0s" repeatCount="indefinite"/>
-  <animate attributeName="opacity" values=".7;0" dur="2.7s" begin="0.0s" repeatCount="indefinite"/>
-</circle><circle cx="924.0" cy="216" r="70" fill="none" stroke="url(#g)" stroke-width="2" opacity="0">
-  <animate attributeName="r" values="70;108" dur="2.7s" begin="0.9s" repeatCount="indefinite"/>
-  <animate attributeName="opacity" values=".7;0" dur="2.7s" begin="0.9s" repeatCount="indefinite"/>
-</circle><circle cx="924.0" cy="216" r="70" fill="none" stroke="url(#g)" stroke-width="2" opacity="0">
-  <animate attributeName="r" values="70;108" dur="2.7s" begin="1.8s" repeatCount="indefinite"/>
-  <animate attributeName="opacity" values=".7;0" dur="2.7s" begin="1.8s" repeatCount="indefinite"/>
-</circle></g>
-<circle cx="924.0" cy="216" r="70" fill="#151923" stroke="#272C3A" stroke-width="1.5"/>
-<circle cx="924.0" cy="216" r="70" fill="url(#g)" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.2;.26;.9;.96;1" dur="9s" begin="-0s" repeatCount="indefinite"/></circle>
-<g opacity=".45"><animate attributeName="opacity" values=".45;.45;1;1;.45;.45" keyTimes="0;.2;.26;.9;.96;1" dur="9s" begin="-0s" repeatCount="indefinite"/><g transform="translate(833.49,128.56) scale(0.1738)" fill="none" stroke="#fff" stroke-width="76" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/>
-  <path d="M434.22,589.78 L759.49,264.51"/>
-  <path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/>
-</g></g>
-<circle cx="924.0" cy="216" r="10" fill="#fff" opacity="0">
-  <animate attributeName="r" values="10;10;76;76" keyTimes="0;.15;.24;1" dur="9s" begin="-0s" repeatCount="indefinite"/>
-  <animate attributeName="opacity" values="0;0;.35;0;0" keyTimes="0;.15;.17;.24;1" dur="9s" begin="-0s" repeatCount="indefinite"/>
-</circle>
-
-<text x="924.0" y="336" font-size="30" font-weight="800" fill="#F2F4F8" text-anchor="middle"><animate attributeName="opacity" values="1;1;0;0;1;1" keyTimes="0;.2;.26;.9;.96;1" dur="9s" begin="-0s" repeatCount="indefinite"/>Kapalı</text>
-<text x="924.0" y="336" font-size="30" font-weight="800" fill="#F2F4F8" text-anchor="middle" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.2;.26;.9;.96;1" dur="9s" begin="-0s" repeatCount="indefinite"/>Açık</text>
-<text x="924.0" y="360" font-size="13" fill="#8D94A5" text-anchor="middle"><animate attributeName="opacity" values="1;1;0;0;1;1" keyTimes="0;.2;.26;.9;.96;1" dur="9s" begin="-0s" repeatCount="indefinite"/>Açmak için dokun</text>
-<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.2;.26;.9;.96;1" dur="9s" begin="-0s" repeatCount="indefinite"/><circle cx="894.0" cy="356" r="4" fill="#16C8B0"/><text x="930.0" y="360" font-size="13" fill="#8D94A5" text-anchor="middle">Bağlı</text></g>
-
-<rect x="792" y="380" width="264" height="230" rx="20" fill="#151923" stroke="#272C3A"/>
-<text x="808" y="406" font-size="10" font-weight="700" fill="#8D94A5" letter-spacing="1.2"><animate attributeName="opacity" values="1;1;0;0;1;1" keyTimes="0;.2;.26;.9;.96;1" dur="9s" begin="-0s" repeatCount="indefinite"/>NASIL KULLANILIR</text>
-<g><animate attributeName="opacity" values="1;1;0;0;1;1" keyTimes="0;.2;.26;.9;.96;1" dur="9s" begin="-0s" repeatCount="indefinite"/><circle cx="812" cy="424" r="4" fill="url(#g)"/><rect x="826" y="419" width="180" height="10" rx="5" fill="#272C3A"/><circle cx="812" cy="454" r="4" fill="url(#g)"/><rect x="826" y="449" width="140" height="10" rx="5" fill="#272C3A"/><circle cx="812" cy="484" r="4" fill="url(#g)"/><rect x="826" y="479" width="162" height="10" rx="5" fill="#272C3A"/></g>
-<text x="808" y="406" font-size="10" font-weight="700" fill="#8D94A5" letter-spacing="1.2" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.2;.26;.9;.96;1" dur="9s" begin="-0s" repeatCount="indefinite"/>AÇILAN SİTELER</text>
-<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.30;0.36;.9;.96;1" dur="9s" begin="-0s" repeatCount="indefinite"/>
-  <circle cx="818" cy="430" r="14" fill="#1B2742"/>
-  <text x="818" y="435" font-size="13" font-weight="700" fill="#4084F6" text-anchor="middle">D</text>
-  <text x="844" y="435" font-size="15" font-weight="600" fill="#F2F4F8">discord.com</text>
-</g><g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.37;0.43;.9;.96;1" dur="9s" begin="-0s" repeatCount="indefinite"/>
-  <circle cx="818" cy="470" r="14" fill="#1B2742"/>
-  <text x="818" y="475" font-size="13" font-weight="700" fill="#4084F6" text-anchor="middle">D</text>
-  <text x="844" y="475" font-size="15" font-weight="600" fill="#F2F4F8">discord.gg</text>
-</g><g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.44;0.50;.9;.96;1" dur="9s" begin="-0s" repeatCount="indefinite"/>
-  <circle cx="818" cy="510" r="14" fill="#1B2742"/>
-  <text x="818" y="515" font-size="13" font-weight="700" fill="#4084F6" text-anchor="middle">S</text>
-  <text x="844" y="515" font-size="15" font-weight="600" fill="#F2F4F8">sentry.io</text>
-</g>
-</g>
-<path d="M893.6,64 H1062 V350 Z" fill="url(#shine)"/>
-<circle cx="924.0" cy="88" r="8" fill="#000" stroke="#1E2028" stroke-width="1.5"/><circle cx="922.0" cy="86" r="2" fill="#2B3350"/>
-</g>
-</g>
-<rect x=".5" y=".5" width="1199" height="519" rx="36" fill="none" stroke="#272C3A"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<defs><clipPath id="k"><rect width="1200" height="540" rx="40"/></clipPath></defs>
+<style>
+.flood{animation:flood 10s infinite}.on{animation:on 10s infinite}.off{opacity:0;animation:off 10s infinite}.s{animation:s 10s infinite}
+.ok{stroke-dasharray:1 2;animation:ok 10s infinite}.press{animation:press 10s infinite}.r{opacity:0;animation:r 3s ease-out infinite}
+.big{animation:sway 10s ease-in-out infinite}.w{animation:w .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes flood{0%,16%{transform:scale(0);opacity:1;animation-timing-function:cubic-bezier(.6,0,.3,1)}27%,91%{transform:scale(1);opacity:1}97%{transform:scale(1);opacity:0}97.1%,100%{transform:scale(0);opacity:0}}
+@keyframes on{0%,16%{opacity:0}20%,91%{opacity:1}96%,100%{opacity:0}}
+@keyframes off{0%,16%{opacity:1}20%,91%{opacity:0}96%,100%{opacity:1}}
+@keyframes s{0%,19%{opacity:.6}23%,91%{opacity:1}96%,100%{opacity:.6}}
+@keyframes ok{0%,20%{stroke-dashoffset:1.12;opacity:1}25%,91%{stroke-dashoffset:0;opacity:1}96%{stroke-dashoffset:0;opacity:0}96.1%,100%{stroke-dashoffset:1.12;opacity:0}}
+@keyframes press{0%,12%{transform:none}15%{transform:scale(.92)}20%{transform:scale(1.04)}25%,100%{transform:none}}
+@keyframes r{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes sway{50%{transform:translate(16px,-14px)}}
+@keyframes w{from{opacity:0;transform:translateY(30px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<g clip-path="url(#k)">
+<rect width="1200" height="540" fill="#110F22"/>
+<g transform="translate(905,206)"><circle class="flood" r="1010" fill="#2F5BEA"/></g>
+<g class="big"><g transform="translate(1010,420) scale(1.2431) translate(-520.7,-503)" fill="none" stroke="#fff" stroke-width="76" stroke-linecap="round" stroke-linejoin="round" opacity=".055"><path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/><path d="M434.22,589.78 L759.49,264.51"/><path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/></g></g>
+<g transform="translate(84,72) scale(0.0635) translate(-520.7,-503)" fill="none" stroke="#fff" stroke-width="84" stroke-linecap="round" stroke-linejoin="round" ><path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/><path d="M434.22,589.78 L759.49,264.51"/><path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/></g><text x="118" y="81" font-size="26" font-weight="800" fill="#fff" letter-spacing="-.4">levi-dpi</text>
+<g font-size="70" font-weight="800" fill="#fff" letter-spacing="-2.6"><text class="w" x="60" y="202">Discord'u ve</text><text class="w" style="animation-delay:.12s" x="60" y="276">engelli siteleri</text><text class="w" style="animation-delay:.24s" x="60" y="350">tek düğmeyle aç.</text></g>
+<g font-size="24" fill="#fff" fill-opacity=".88"><text class="w" style="animation-delay:.4s" x="62" y="410">Ücretsiz, küçük bir program. VPN değildir,</text><text class="w" style="animation-delay:.46s" x="62" y="444">internetini yavaşlatmaz, hesap istemez.</text></g>
+<g transform="translate(905,206)">
+<g class="on" fill="none" stroke="#fff" stroke-width="2.4"><circle class="r" r="112"/><circle class="r" style="animation-delay:1s" r="112"/><circle class="r" style="animation-delay:2s" r="112"/></g>
+<g class="press"><circle r="112" fill="#25223F"/><g transform="translate(0,0) scale(0.1713) translate(-520.7,-503)" fill="none" stroke="#A5A4BA" stroke-width="76" stroke-linecap="round" stroke-linejoin="round" ><path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/><path d="M434.22,589.78 L759.49,264.51"/><path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/></g><g class="on"><circle r="112.5" fill="#fff"/><g transform="translate(0,0) scale(0.1796) translate(-520.7,-503)" fill="none" stroke="#2F5BEA" stroke-width="76" stroke-linecap="round" stroke-linejoin="round" ><path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/><path d="M434.22,589.78 L759.49,264.51"/><path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/></g></g></g></g>
+<g font-size="38" font-weight="800" fill="#fff" text-anchor="middle" letter-spacing="-.8"><text class="on" x="905" y="386">Açık</text><text class="off" x="905" y="386">Kapalı</text></g>
+<g transform="translate(742,430)"><g class="s" style="animation-delay:0.00s"><text x="32" y="7" font-size="21" font-weight="600" fill="#fff">discord.com</text></g><path class="off x" style="animation-delay:0.00s" d="M4,-6 L16,6 M16,-6 L4,6" fill="none" stroke="#FF6B6B" stroke-width="3.4" stroke-linecap="round"/><path class="ok" style="animation-delay:0.00s" pathLength="1" d="M2,1 L8,7 L19,-6" fill="none" stroke="#2BE0C2" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(934,430)"><g class="s" style="animation-delay:0.16s"><text x="32" y="7" font-size="21" font-weight="600" fill="#fff">roblox.com</text></g><path class="off x" style="animation-delay:0.16s" d="M4,-6 L16,6 M16,-6 L4,6" fill="none" stroke="#FF6B6B" stroke-width="3.4" stroke-linecap="round"/><path class="ok" style="animation-delay:0.16s" pathLength="1" d="M2,1 L8,7 L19,-6" fill="none" stroke="#2BE0C2" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(742,470)"><g class="s" style="animation-delay:0.32s"><text x="32" y="7" font-size="21" font-weight="600" fill="#fff">wattpad.com</text></g><path class="off x" style="animation-delay:0.32s" d="M4,-6 L16,6 M16,-6 L4,6" fill="none" stroke="#FF6B6B" stroke-width="3.4" stroke-linecap="round"/><path class="ok" style="animation-delay:0.32s" pathLength="1" d="M2,1 L8,7 L19,-6" fill="none" stroke="#2BE0C2" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(934,470)"><g class="s" style="animation-delay:0.48s"><text x="32" y="7" font-size="21" font-weight="600" fill="#fff">pastebin.com</text></g><path class="off x" style="animation-delay:0.48s" d="M4,-6 L16,6 M16,-6 L4,6" fill="none" stroke="#FF6B6B" stroke-width="3.4" stroke-linecap="round"/><path class="ok" style="animation-delay:0.48s" pathLength="1" d="M2,1 L8,7 L19,-6" fill="none" stroke="#2BE0C2" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g></svg>

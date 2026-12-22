@@ -1,16 +1,15 @@
 <p align="center">
-  <img src="docs/baslik.svg" alt="levi-dpi: Discord ve engelli siteleri açar" width="100%">
+  <img src="docs/baslik.svg" alt="levi-dpi: Discord'u ve engelli siteleri tek düğmeyle aç. Ücretsiz, VPN değil, hesap istemez." width="100%">
 </p>
 
 <p align="center">
-  Türkiye'de Discord gibi engelli sitelere ve uygulamalara girmek için yazdığım küçük bir araç.<br>
-  Tek düğmeyle açılıp kapanıyor, hesap ya da ayar istemiyor.
+  Türkiye'de Discord gibi engelli sitelere ve uygulamalara girmek için yazdığım küçük bir araç.
 </p>
 
 <p align="center">
   <a href="https://omeraydin00.github.io/levi-dpi/#android"><img src="docs/indir-android.svg" alt="Android için indir ve kur" width="32%"></a>
   <a href="https://omeraydin00.github.io/levi-dpi/#windows"><img src="docs/indir-windows.svg" alt="Windows için indir ve kur" width="32%"></a>
-  <a href="https://omeraydin00.github.io/levi-dpi/#mac"><img src="docs/indir-mac.svg" alt="macOS için indir ve kur" width="32%"></a>
+  <a href="https://omeraydin00.github.io/levi-dpi/#mac"><img src="docs/indir-mac.svg" alt="Mac için indir ve kur" width="32%"></a>
 </p>
 
 Hangisini indireceğinden emin değilsen [levi-dpi sitesi](https://omeraydin00.github.io/levi-dpi/) cihazını tanır, kurulum adımlarını da gösterir.

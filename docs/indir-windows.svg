@@ -1,22 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 232" width="384" height="232" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
-</linearGradient>
-<linearGradient id="gh" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#7C5CFF"/><stop offset=".5" stop-color="#4084F6"/><stop offset="1" stop-color="#16C8B0"/>
-</linearGradient>
-<radialGradient id="glow" cx=".15" cy="0" r="1"><stop offset="0" stop-color="#7C5CFF" stop-opacity=".22"/><stop offset=".7" stop-color="#4084F6" stop-opacity="0"/></radialGradient>
-<clipPath id="c"><rect width="384" height="232" rx="28"/></clipPath></defs>
-<g clip-path="url(#c)"><rect width="384" height="232" fill="#151923"/><rect width="384" height="232" fill="url(#glow)"/></g>
-<rect x=".5" y=".5" width="383" height="231" rx="28" fill="none" stroke="#272C3A"/>
-<rect x="28" y="28" width="72" height="72" rx="20" fill="url(#g)"/>
-<g transform="translate(28,28)"><g fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="15" width="50" height="33" rx="5"/><path d="M36,48 V58 M26,58 H46"/></g></g>
-<text x="120" y="60" font-size="30" font-weight="800" fill="#F2F4F8">Windows</text>
-<text x="120" y="88" font-size="17" fill="#8D94A5">Windows 10 ve 11</text>
-<rect x="28" y="132" width="328" height="68" rx="34" fill="url(#gh)"/>
-<g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(64,146)">
-  <path d="M14,2 V24"/><path d="M4,15 L14,25 L24,15"/><path d="M2,34 H26"/>
-</g>
-<text x="108" y="162" font-size="21" font-weight="700" fill="#fff">İndir ve kur</text>
-<text x="108" y="184" font-size="14" fill="#fff" opacity=".85">Kurulum adımlarıyla</text>
+<defs><clipPath id="c"><rect width="384" height="232" rx="30"/></clipPath></defs>
+<style>.d{animation:d 2.6s 0.3s cubic-bezier(.2,.7,.2,1) infinite}.g{animation:g 7s 0.8s ease-in-out infinite}
+@keyframes d{0%,45%,100%{transform:none;opacity:1}60%{transform:translateY(7px);opacity:0}61%{transform:translateY(-9px);opacity:0}80%{transform:none;opacity:1}}
+@keyframes g{50%{transform:translate(10px,-9px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<g clip-path="url(#c)"><rect width="384" height="232" fill="#2F5BEA"/><g class="g"><g transform="translate(318,150) scale(0.4558) translate(-520.7,-503)" fill="none" stroke="#fff" stroke-width="76" stroke-linecap="round" stroke-linejoin="round" opacity=".08"><path d="M741.12,532.05 A230,230 0 1,1 491.95,282.88"/><path d="M434.22,589.78 L759.49,264.51"/><path d="M619.49,264.51 L759.49,264.51 L759.49,404.51"/></g></g></g>
+<g transform="translate(24,24)" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="13" width="54" height="37" rx="5"/><path d="M36,50 V61 M24,61 H48"/></g>
+<text x="112" y="60" font-size="32" font-weight="800" fill="#fff" letter-spacing="-.7">Windows</text>
+<text x="112" y="87" font-size="17.5" fill="#fff" fill-opacity=".86">Windows 10 ve 11</text>
+<rect x="28" y="126" width="328" height="78" rx="22" fill="#fff"/>
+<g transform="translate(52,146)" fill="none" stroke="#2F5BEA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path class="d" d="M14,2 V24 M4,15 L14,25 L24,15"/><path d="M2,36 H26"/></g>
+<text x="100" y="162" font-size="23" font-weight="800" fill="#14122A" letter-spacing="-.3">İndir ve kur</text><text x="100" y="185" font-size="15.5" fill="#5B596F">Adım adım anlatımıyla</text>
 </svg>
