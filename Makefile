@@ -14,7 +14,7 @@ CODESIGN   = codesign --force $(if $(IMZA),--options runtime --timestamp --sign 
 # Apple onayı için bir kez: xcrun notarytool store-credentials levi-dpi
 NOTER     := levi-dpi
 
-.PHONY: all test mac mac-zip windows clean icons
+.PHONY: all test mac mac-zip mac-dmg windows clean icons
 
 all: mac windows
 
@@ -62,6 +62,21 @@ mac-zip: mac
 	ditto -c -k --keepParent $(APP) dist/levi-dpi-mac.zip
 	go run ./cmd/levi-dpi-imzala dist/levi-dpi-mac.zip
 
+# İndirme dosyası: uygulama ve Uygulamalar kısayolu. Uygulama içinden güncelleme
+# zip'i kullanmaya devam eder. İkisinin içindeki uygulama aynıdır.
+DMG := dist/levi-dpi-mac.dmg
+mac-dmg: mac-zip
+	rm -rf $(MACBUILD)/dmg $(DMG)
+	mkdir -p $(MACBUILD)/dmg
+	ditto $(APP) $(MACBUILD)/dmg/levi-dpi.app
+	ln -s /Applications $(MACBUILD)/dmg/Uygulamalar
+	hdiutil create -quiet -volname levi-dpi -srcfolder $(MACBUILD)/dmg -fs HFS+ -format UDZO $(DMG)
+	if [ -n "$(IMZA)" ]; then \
+		codesign --force --timestamp --sign "$(IMZA)" $(DMG) && \
+		xcrun notarytool submit $(DMG) --keychain-profile $(NOTER) --wait && \
+		xcrun stapler staple $(DMG); \
+	fi
+
 # Kurulum programı yalnızca Windows'ta derlenir. Bu hedef, bulunulan commit
 # için GitHub Actions'ın derlediğini indirip güncelleme anahtarıyla imzalar;
 # Windows'ta da uygulama içinden güncelleme .sig dosyası olmadan yapılmaz.
@@ -75,9 +90,9 @@ windows-imza:
 
 # Bir sürümün bütün dosyaları. "Latest" işaretlenen sürümde hepsi olmalı:
 # sitedeki düğmeler ve 0.2.9'a kadarki uygulamalar oraya bakıyor.
-yayin: windows-imza mac-zip android
+yayin: windows-imza mac-dmg android
 	ls -l dist/levi-dpi-kur.exe dist/levi-dpi-kur.exe.sig dist/levi-dpi-cli.exe \
-		dist/levi-dpi-mac.zip dist/levi-dpi-mac.zip.sig dist/levi-dpi.apk
+		$(DMG) dist/levi-dpi-mac.zip dist/levi-dpi-mac.zip.sig dist/levi-dpi.apk
 
 # Windows: komut satırı + sistem tepsisi uygulaması (cgo gerekmez).
 # İlk adım ikonu, sürüm bilgisini ve manifesti .syso dosyalarına yazar; VERSION

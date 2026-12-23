@@ -1,6 +1,6 @@
 import AppKit
 
-/// Zip, İndirilenler'de açılıp oradan çalıştırılınca macOS uygulamayı her
+/// Uygulama İndirilenler'den ya da dmg'nin içinden çalıştırılınca macOS uygulamayı her
 /// açılışta değişen geçici bir yoldan çalıştırır (App Translocation). O yol
 /// yeniden başlatınca kaybolur: kayıtlara yazılırsa açılışta başlatma ve
 /// temizleyici bozulur, güncelleme de yapılamaz. Bu yüzden kayıtlara asıl yol
@@ -10,6 +10,13 @@ enum Location {
 
     static var translocated: Bool {
         Bundle.main.bundlePath.contains("/AppTranslocation/")
+    }
+
+    /// Uygulamalar'a sürüklenmeden doğrudan dmg'nin içinden mi açıldı?
+    static var onDiskImage: Bool {
+        guard Bundle.main.bundlePath.hasPrefix("/Volumes/") else { return false }
+        let values = try? Bundle.main.bundleURL.resourceValues(forKeys: [.volumeIsReadOnlyKey])
+        return values?.volumeIsReadOnly ?? false
     }
 
     /// Kayıtlara yazılacak kalıcı yol.
@@ -32,11 +39,11 @@ enum Location {
     /// açılması ayarlanmıştır, uygulama kapanmalıdır; o zaman true döner.
     @MainActor
     static func offerMove() -> Bool {
-        guard translocated else { return false }
+        guard translocated || onDiskImage else { return false }
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = "levi-dpi'yi Uygulamalar klasörüne taşıyayım mı?"
-        alert.informativeText = "İndirilenler klasöründen açıldığı için Mac açılınca başlatma ve güncelleme düzgün çalışmaz. Taşıyınca levi-dpi yeniden açılır."
+        alert.informativeText = "Uygulamalar klasöründen açılmadığı için Mac açılınca başlatma ve güncelleme düzgün çalışmaz. Taşıyınca levi-dpi yeniden açılır."
         alert.addButton(withTitle: "Taşı")
         alert.addButton(withTitle: "Şimdi değil")
         guard alert.runModal() == .alertFirstButtonReturn else { return false }
