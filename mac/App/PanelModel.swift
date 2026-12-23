@@ -7,6 +7,7 @@ enum Core {
     struct State: Sendable {
         var running: Bool
         var error: String?
+        var needsAdmin = false
     }
 
     /// Çalışanı durdurur, isteniyorsa yeniden başlatır.
@@ -17,7 +18,25 @@ enum Core {
             error = String(cString: raw)
             free(raw)
         }
-        return State(running: LeviRunning() != 0, error: error)
+        return State(running: LeviRunning() != 0, error: error, needsAdmin: LeviNeedsAdmin() != 0)
+    }
+
+    enum HelperResult: Sendable {
+        case installed
+        case canceled
+        case failed(String)
+    }
+
+    /// Parola penceresini açar ve ağ ayarını yapan yardımcıyı kurar.
+    static func installHelper() -> HelperResult {
+        guard let path = Bundle.main.path(forResource: "levi-dpi-temizle", ofType: nil) else {
+            return .failed("uygulama eksik, yeniden indir")
+        }
+        let src = strdup(path)
+        defer { free(src) }
+        guard let raw = LeviInstallHelper(src) else { return .installed }
+        let err = take(raw)
+        return err.isEmpty ? .canceled : .failed(err)
     }
 
     /// Mac açılınca başlatmayı açar ya da kapatır; hata varsa metnini döner.
@@ -78,6 +97,8 @@ final class PanelModel: ObservableObject {
     @Published var since: Date?
     @Published var opened: [String] = []
     @Published var errorText: String?
+    /// Bu Mac ağ ayarı için yönetici izni istiyor, izin henüz verilmedi.
+    @Published var needsAdmin = false
     @Published var autostart = false
     /// GitHub'da daha yeni bir sürüm varsa etiketi (ör. "v0.2.2").
     @Published var newVersion: String?
@@ -112,6 +133,9 @@ final class PanelModel: ObservableObject {
 
     /// Açık/kapalı değişince çağrılır (menü çubuğu ikonu için).
     var onChange: ((Bool) -> Void)?
+    /// İzin verilince çağrılır: parola penceresi açılınca panel kapandığı için
+    /// yeniden gösterilir.
+    var onGranted: (() -> Void)?
 
     private var timer: Timer?
     private var updateTimer: Timer?
@@ -227,7 +251,31 @@ final class PanelModel: ObservableObject {
     }
 
     func toggle() {
-        apply(on: !isOn)
+        if needsAdmin && !isOn {
+            grantAccess()
+        } else {
+            apply(on: !isOn)
+        }
+    }
+
+    /// "İzin ver" düğmesi: parola bir kez sorulur, sonra levi-dpi açılır.
+    func grantAccess() {
+        guard !busy else { return }
+        busy = true
+        errorText = nil
+        Task.detached(priority: .userInitiated) {
+            let result = Core.installHelper()
+            await MainActor.run {
+                self.busy = false
+                switch result {
+                case .installed:
+                    self.apply(on: true)
+                    self.onGranted?()
+                case .canceled: break
+                case .failed(let err): self.errorText = err
+                }
+            }
+        }
     }
 
     private func apply(on: Bool) {
@@ -242,7 +290,8 @@ final class PanelModel: ObservableObject {
     private func finish(_ state: Core.State) {
         busy = false
         if state.running { checkConflict() }
-        errorText = state.error
+        needsAdmin = state.needsAdmin
+        errorText = state.needsAdmin ? nil : state.error
         if state.running != isOn {
             isOn = state.running
             since = state.running ? Date() : nil

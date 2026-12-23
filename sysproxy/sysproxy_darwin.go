@@ -3,12 +3,15 @@
 package sysproxy
 
 import (
+	"errors"
 	"fmt"
 	"os/exec"
 	"strings"
 )
 
 const networksetup = "/usr/sbin/networksetup"
+
+const needsAdminExit = 14
 
 // services, etkin ağ servislerinin adlarını döner (Wi-Fi, Ethernet...).
 func services() ([]string, error) {
@@ -81,6 +84,11 @@ func current(service string) (entry, error) {
 func run(args ...string) error {
 	out, err := exec.Command(networksetup, args...).CombinedOutput()
 	if err != nil {
+		// Yetki yetmediğinde networksetup 14 ile çıkar.
+		var exit *exec.ExitError
+		if errors.As(err, &exit) && exit.ExitCode() == needsAdminExit {
+			return ErrNeedsAdmin
+		}
 		return fmt.Errorf("networksetup %s: %v: %s", strings.Join(args, " "), err, strings.TrimSpace(string(out)))
 	}
 	return nil
@@ -108,7 +116,10 @@ func enable(pacURL string) (saved, error) {
 	// listesinde zaten var; proxy yerel adreslere de doğrudan bağlanır.
 	for svc := range prev {
 		if err := apply(svc, pacURL); err != nil {
-			restore(prev)
+			// İzin yoksa hiçbir şey değişmemiştir, geri alınacak ayar da yok.
+			if !errors.Is(err, ErrNeedsAdmin) {
+				restore(prev)
+			}
 			return nil, err
 		}
 	}

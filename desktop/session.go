@@ -4,6 +4,7 @@
 package desktop
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
@@ -33,6 +34,9 @@ type Session struct {
 	done    chan struct{}
 	stopped chan struct{}
 	release func()
+	// helper, ayarı yönetici izniyle yapan yardımcıya bağlantıdır; yalnızca
+	// izin gereken Mac'lerde kullanılır.
+	helper *helperConn
 }
 
 // Start, proxy'yi başlatır ve istenmişse sistem proxy ayarını yapar.
@@ -63,7 +67,13 @@ func Start(c Config) (*Session, error) {
 	s := &Session{Engine: engine, Proxy: proxy}
 	if c.System {
 		fixDNS(c.Logf)
-		if err := sysproxy.Enable(s.PACURL()); err != nil {
+		err := sysproxy.Enable(s.PACURL())
+		if errors.Is(err, sysproxy.ErrNeedsAdmin) {
+			if s.helper, err = dialHelper(proxy.Port(), c.Logf); err == nil {
+				return s, nil
+			}
+		}
+		if err != nil {
 			proxy.Close()
 			return nil, fmt.Errorf("sistem proxy ayarı yapılamadı: %w", err)
 		}
@@ -72,12 +82,15 @@ func Start(c Config) (*Session, error) {
 		savePort(s.Proxy.Port())
 		s.done = make(chan struct{})
 		s.stopped = make(chan struct{})
-		go s.watch(c.Logf)
+		go func() {
+			defer close(s.stopped)
+			keep(s.PACURL(), s.done, c.Logf)
+		}()
 	}
 	return s, nil
 }
 
-// watch, açıkken yeni eklenen ağ bağlantılarına da proxy ayarını yapar,
+// keep, done kapanana kadar yeni eklenen ağ bağlantılarına da proxy ayarını yapar,
 // sonradan değiştirilen ayarı geri yazar.
 // Ör. iPhone USB ile bağlanıp internet paylaşınca macOS yeni bir servis
 // açar; ayar yapılmazsa o bağlantıda engelli siteler açılmaz.
@@ -87,28 +100,27 @@ func Start(c Config) (*Session, error) {
 //
 // Ayar başka bir yerden tümüyle geri alınmışsa (ör. temizleyici uykuda
 // uygulamayı kapanmış sandıysa) baştan yapılır.
-func (s *Session) watch(logf func(string, ...any)) {
-	defer close(s.stopped)
+func keep(pacURL string, done <-chan struct{}, logf func(string, ...any)) {
 	t := time.NewTicker(10 * time.Second)
 	defer t.Stop()
 	var stamp string
 	var full time.Time
 	for {
 		select {
-		case <-s.done:
+		case <-done:
 			return
 		case <-t.C:
 			if now := sysproxy.Stamp(); now != "" && now == stamp && time.Since(full) < 5*time.Minute {
 				continue
 			}
-			again, err := sysproxy.Reenable(s.PACURL())
+			again, err := sysproxy.Reenable(pacURL)
 			if again && logf != nil {
 				logf("geri alınmış proxy ayarı yeniden yapıldı")
 			}
 			if err != nil && logf != nil {
 				logf("proxy ayarı yeniden yapılamadı: %v", err)
 			}
-			added, fixed, err := sysproxy.Refresh(s.PACURL())
+			added, fixed, err := sysproxy.Refresh(pacURL)
 			fixDNS(logf)
 			// Düzeltme dosyayı yeniden yazmış olabilir; damga ondan sonra alınır.
 			stamp, full = sysproxy.Stamp(), time.Now()
@@ -152,6 +164,10 @@ func (s *Session) PACURL() string {
 // Stop, sistem ayarını geri alır ve proxy'yi kapatır.
 func (s *Session) Stop() error {
 	var err error
+	if s.helper != nil {
+		err = s.helper.close()
+		s.helper = nil
+	}
 	if s.system {
 		close(s.done)
 		// İzleme o an ayarı yeniden yapıyor olabilir; bitmesi beklenmezse

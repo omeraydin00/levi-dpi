@@ -4,9 +4,20 @@ package sysproxy
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 )
+
+// ErrNeedsAdmin, ağ ayarını değiştirmek için yönetici izni gerektiğinde döner:
+// Mac'te sistem ayarları için parola istenmesi seçilmişse ya da kullanıcı
+// yönetici değilse.
+var ErrNeedsAdmin = errors.New("bu Mac'te ağ ayarını değiştirmek için yönetici izni gerekiyor")
+
+// StateDir boş değilse kayıtlar kullanıcının klasörü yerine burada tutulur.
+// Yönetici yetkisiyle çalışan yardımcı, kaydını kullanıcının değiştiremeyeceği
+// bir yerde tutmak için kullanır.
+var StateDir string
 
 // saved, açmadan önceki ayardır. Anahtar: macOS'ta ağ servisinin adı,
 // Windows'ta sabit "inet".
@@ -29,11 +40,14 @@ type hostPort struct {
 }
 
 func statePath() (string, error) {
-	dir, err := os.UserConfigDir()
-	if err != nil {
-		return "", err
+	dir := StateDir
+	if dir == "" {
+		conf, err := os.UserConfigDir()
+		if err != nil {
+			return "", err
+		}
+		dir = filepath.Join(conf, "levi-dpi")
 	}
-	dir = filepath.Join(dir, "levi-dpi")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}

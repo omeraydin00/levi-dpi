@@ -33,16 +33,22 @@ struct PanelView: View {
             Text(model.isOn ? "Açık" : "Kapalı")
                 .font(.system(size: 26, weight: .bold))
 
-            StatusLine(isOn: model.isOn, since: model.since, offHint: "Açmak için tıkla")
+            StatusLine(isOn: model.isOn, since: model.since, offHint: model.needsAdmin ? "İzin bekliyor" : "Açmak için tıkla")
                 .padding(.top, 4)
 
             ScrollView {
-                StatusCard(
-                    isOn: model.isOn,
-                    opened: model.opened,
-                    error: model.errorText,
-                    how: how
-                )
+                Group {
+                    if model.needsAdmin && !model.isOn {
+                        AccessCard(busy: model.busy, error: model.errorText) { model.grantAccess() }
+                    } else {
+                        StatusCard(
+                            isOn: model.isOn,
+                            opened: model.opened,
+                            error: model.errorText,
+                            how: how
+                        )
+                    }
+                }
                 .padding(.horizontal, 16)
                 .padding(.top, 20)
                 .padding(.bottom, 14)

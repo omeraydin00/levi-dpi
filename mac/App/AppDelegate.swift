@@ -41,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         popover.delegate = self
 
         model.onChange = { [weak self] on in self?.updateIcon(on) }
+        model.onGranted = { [weak self] in self?.showPanel() }
         updateIcon(false)
         model.turnOn()
         Cleaner.register()

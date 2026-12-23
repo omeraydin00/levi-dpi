@@ -22,6 +22,7 @@ import (
 	"syscall"
 
 	"levi-dpi/desktop"
+	"levi-dpi/sysproxy"
 	"levi-dpi/update"
 )
 
@@ -31,6 +32,8 @@ var (
 	// current, session'ın kilitsiz okunan kopyasıdır: panel her iki
 	// saniyede bunu okur, başlatma ya da kapatma sürerken beklememeli.
 	current atomic.Pointer[desktop.Session]
+	// needsAdmin, son başlatma yönetici izni gerektiği için olmadıysa true.
+	needsAdmin atomic.Bool
 )
 
 func init() {
@@ -58,12 +61,41 @@ func LeviStart() *C.char {
 	// yapan program hâlâ çalışıyorsa (ör. komut satırı) dokunulmaz.
 	desktop.Recover()
 	s, err := desktop.Start(desktop.Config{System: true})
+	needsAdmin.Store(errors.Is(err, sysproxy.ErrNeedsAdmin))
 	if err != nil {
 		return C.CString(err.Error())
 	}
 	session = s
 	current.Store(s)
 	return nil
+}
+
+// LeviNeedsAdmin, son başlatmanın yönetici izni gerektiği için yapılamadığını
+// söyler.
+//
+//export LeviNeedsAdmin
+func LeviNeedsAdmin() C.int {
+	if needsAdmin.Load() {
+		return 1
+	}
+	return 0
+}
+
+// LeviInstallHelper, macOS'un parola penceresini açar ve ağ ayarını yönetici
+// izniyle yapan yardımcıyı kurar. Kurulduysa NULL, kullanıcı vazgeçtiyse boş
+// dizgi, değilse hata metnini döner. Pencere kapanana kadar bekler; ana iş
+// parçacığında çağrılmaz.
+//
+//export LeviInstallHelper
+func LeviInstallHelper(src *C.char) *C.char {
+	err := desktop.InstallHelper(C.GoString(src))
+	switch {
+	case err == nil:
+		return nil
+	case errors.Is(err, desktop.ErrCanceled):
+		return C.CString("")
+	}
+	return C.CString(err.Error())
 }
 
 // LeviStop, sistem ayarını geri alır ve proxy'yi kapatır.
